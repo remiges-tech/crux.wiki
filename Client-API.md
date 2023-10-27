@@ -55,8 +55,11 @@ Either
   * sub-workflow name
 * nextstep name (optional)
 
-Or
+Or (when the root flow has reached its end)
 * workflow name
-* `completed = true`
+* `completed = true` 
 
+Or (when the current step or one of its ancestors is a member of a concurrent set and other steps are executing)
+* workflow name
+* `ok = true`
 In either case, the workflow name returned may not be the one sent in the request, in case sub-workflows are "rolled up" and parent workflows are reached.
