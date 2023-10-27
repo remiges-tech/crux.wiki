@@ -54,6 +54,7 @@ Either
   * stepname
   * sub-workflow name
 * nextstep name (optional)
+
 Or
 * workflow name
 * `completed = true`
