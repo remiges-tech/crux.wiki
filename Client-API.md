@@ -1,7 +1,7 @@
 ## The state table
 
 * `id`: internally generated unique integer
-* `instance`: unique ID supplied by caller in the `new()` call
+* `instance`: unique ID supplied by caller in the `new()` call. The uniqueness will not be enforced by Crux.
 * `workflow`: the nane or ID of the workflow ruleset which is being traversed
 * `step`: the current step which the instance is at, in the workflow
 * `next`: the tag or label of the next step the instance is supposed to go to **only in the case when concurrent steps have been initiated in this flow for this instance**, `null` otherwise
