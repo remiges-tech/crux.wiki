@@ -1,3 +1,15 @@
+## The state table
+
+* `id`: internally generated unique integer
+* `instance`: unique ID supplied by caller in the `new()` call
+* `workflow`: the nane or ID of the workflow ruleset which is being traversed
+* `step`: the current step which the instance is at, in the workflow
+* `next`: the tag or label of the next step the instance is supposed to go to **only in the case when concurrent steps have been initiated in this flow for this instance**, `null` otherwise
+* `done`: boolean, will be true when a step in a concurrent step is completed
+* `parent`: the `id` of the entry which fired a sub-workflow
+
+## The API
+
 The list of function calls the Crux client library will have. Some will make calls to the engine, others may not. All client state is maintained outside the engine, therefore, any workflow state to be maintained is done by the client library directly by storing data in a Crux-specific state table in a database.
 
 ### `new()`
