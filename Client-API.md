@@ -38,3 +38,34 @@ If the response from the engine is a set of steps and a `nextstep` label, then t
 
 If one of the steps returned has an associated sub-workflow, then additional records will be created in the state table, where these sub-workflow rows will have `parent = rowid` of the parent workflow, and the parent row will have its `subflow` column updated to hold the name of the sub-workflow.
 
+#### Response
+
+* array of step objects, each object with
+  * stepname
+  * sub-workflow name
+* nextstep name (optional)
+
+### `mark_done()`
+
+This will be called whenever one **atomic** step in a set of concurrent steps is completed. This call is not needed when an instance is executing just a single step and completes that step. (In such situations, the caller will call `get_next()`)
+
+#### Request
+
+#### Operation
+
+This call is needed only when an **atomic** step in a set of concurrent steps is completed.
+
+This call will identify the record by the unique 3-tuple of (instance ID, workflow, step), and mark `done = true`. It will then look through all other records with the same instance ID (these are the records which represent other concurrent steps being performed), and see if they are all `done = true`. If yes, then this call will call the workflow engine and specify
+* the current instance ID
+* the current workflow name
+* `step` as whatever is there in the `next` column
+and when it receives the response from the engine, it will delete/update records such that finally, just one record is left for this instance, with
+* instance ID as before
+* workflow as before
+* `step` being whatever the workflow engine returns from the query
+
+At this point, if the workflow engine returns a set of steps and a `nextstep` label, then once again a set of records will be created for the concurrent steps, as described in `get_next()`.
+
+#### Response
+
+The response will either be a severe critical error if some inconsistency is found in the data records in the state table, or just a boolean indicating success.
