@@ -1,4 +1,4 @@
-*(For a conceptual overview and design of Crux, see [[cruxdesign|this page]] if you haven't already.)*
+*(For a conceptual overview and design of Crux, see [[Conceptual Design|Conceptual-design]] if you haven't already.)*
 
 # Algorithms and data structures for the Crux BRE
 
