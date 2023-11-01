@@ -1,7 +1,5 @@
 # Algorithms and data structures for the flow engine
 
-{{>toc}}
-
 This page is best understood only after studyihg [[cruximplement|the algorithms and data structures of the BRE]].
 
 Here too, we need a rules schema, rulesets and a matching engine.
