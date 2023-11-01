@@ -1,6 +1,6 @@
 # Algorithms and data structures for the flow engine
 
-This page is best understood only after studyihg [[cruximplement|the algorithms and data structures of the BRE]].
+This page is best understood only after studyihg [[BRE Implementation|BRE-Implementation]].
 
 Here too, we need a rules schema, rulesets and a matching engine.
 
