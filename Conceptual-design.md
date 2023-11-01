@@ -150,4 +150,4 @@ If multiple actions emerge from the flow engine, in some cases a special action 
 
 ## Implementation
 
-The detailed software design is discussed in [[cruximplement|the algorithms and data structures page]].
+The detailed software design is discussed in [[the algorithms and data structures page|Conceptual-Design]].
