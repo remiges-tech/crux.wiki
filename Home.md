@@ -4,6 +4,8 @@ Welcome to the crux wiki!
 
 [[BRE Implementation|BRE-Implementation]]
 
+[[Workflow Engine Implementation|Workflow-Engine-Implementation]]
+
 [[Client API|client-api]]
 
 
