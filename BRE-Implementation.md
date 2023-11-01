@@ -404,7 +404,7 @@ endfor
 return true
 ```
 
-Note how the algorithm cycles through the `actionset` of the entity, trying to see of any of the tasks in `actionset` matches the `term`. This aspect of the matching algorithm has been discussed in [[Cruxdesign#Tags|the explanation of the idea of tasks as tags]].
+Note how the algorithm cycles through the `actionset` of the entity, trying to see of any of the tasks in `actionset` matches the `term`. This aspect of the matching algorithm has been discussed in [[the explanation of the idea of tasks as tags|Conceptual-design#tags]].
 
 ### Collecting the actions from one rule
 
