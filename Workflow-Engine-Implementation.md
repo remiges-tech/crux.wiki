@@ -143,19 +143,3 @@ Each rule can end with **either** the ID of a next step, **or** a ruleset to cal
 
 The step ID in `rulenextstep` can have a special value not listed in `flowschema.steps`. This value is `END`. If `rulenextstep` has this value, it tells the caller that the workflow for this process is complete. The caller then is expected to stop calling the flow engine asking for what-next.
 
-## The `queryWFE()` function (can be renamed...)
-
-
-```
-
-function queryWFE()
-input parameters: currstate, workflow
-    returns nextsteps: NextSteps
-
-for each rule in workflow
-    if matchPattern(currstate, rule.rulepattern) == true then
-        
-    endif
-endfor
-```
-
