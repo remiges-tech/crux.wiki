@@ -19,7 +19,12 @@ The core value proposition of any rules-based BRE or WFE is to make applications
 Crux runs as a standalone service, and accesses a private data store (a relational database) for storing its configuration information, rulesets, and transition state data. A Crux deployment includes
 * a server which offers the operations of the BRE and WFE as web service calls
 * a data store which is used by the server
+* a management interface *via* a browser-based GUI, for managing rulesets and workflows
 * a thin client library in Go and Java to facilitate calls to the service
+
+Crux can operate as a containerised service, and this is recommended for various reasons. A cluster of Crux servers can share heavy loads, provided a single shared data store is used. Accesses to the BRE do not trigger frequent database accesses. Each step of each workflow instance triggers database accesses. 
+
+Crux allows the system managers to define schema for the entities, rules and workflows, and allows rulesets to be defined.
 
 ## Open source
 
