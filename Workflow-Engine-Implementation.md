@@ -82,7 +82,7 @@ There are two other attributes in the schema, `step` and `stepfailed`. These are
 
 In addition there will always be one additional attribute in the pattern section of each rule -- the `step`. This will specify the current `step` the process is on. The matching engine will look at all the other attributes, the current step the process is at, and will attempt to come up with a specification of the next step (or set of concurrent steps) to execute. That's the entire *raison d'etre* for a workflow engine.
 
-## Specifying a workflow process
+## Specifying the workflow for a process
 
 What is called a ruleset in the context of the business rules engine is called a workflow in the context of the workflow engine. A workflow in  Crux defines the steps to be followed to execute a process in the real-world context. Hence, each workflow has a process name.
 
@@ -149,14 +149,27 @@ In the `rules` array, each element is a rule, and a rule has two parts:
 * `rulepattern` which lists various attributes to match
 * a what-to-do part, which is the `ruleactions` block
 
+The `ruleactions` block has the following members, some of which are mandatory:
+* `tasks`: mandatory, specifies which step or concurrent set of steps are to be performed next in the workflow by the instance
+* `properties`: mandatory, specifies just one property, called `nextstep`. This property specifies the name or label of the next step. This property is redundant in cases where the workflow engine is returning with just one next-step name in the `tasks` list, but is relevant where  multiple concurrent steps are being returned. In such a case, the value of this property tells the caller of the WFE what to specify in the `steps` attribute when the WFE is called next.
+* `return`: optional, boolean, specifies whether the matching engine will return immediately from the current workflow, omission implies `false`, implying that the matching process will continue to the next rule
+* `exit`: optional, boolean, specifies whether the matching engine will return from the matching process with the current result set accumulated so far. Omission implies a value of `false`, implying fall-through to the next rule.
+* `thencall`: optional, string, giving the name of a workflow to call. If this is present, and the pattern of this rule matches the instance, the matching engine does the equivalent of a subroutine call to the named workflow.
+* `elsecall`: optional, string, giving the name of a workflow to call in case the pattern fails to match the instance.
 
 ## Stepping through a workflow
 
 The workflow engine starts its work when it receives a workflow instance and a process. It steps through the rules in the process one at a time.
 
-The workflow instance carries values of all the attributes listed in the `flowschema`.
+The workflow instance carries values of all the attributes listed in the `flowschema`. It specifies a value for `step`, which tells the workflow engine what was the step this instance has just completed.
 
-The `rulepattern` of a rule has an array of attributes and values, which are used for matching. Every rule pattern will typically have an attribute called `step`, which matches the current step the instance has just completed before querying the WFE. Just like the special attribute `step`, there is another special attribute `stepfailed` which is automatically added in every `flowschema`. This is a special attribute of type `bool`. It may be specified by the caller when calling the flow engine, with `"stepfailed": true`. The meaning of this attribute is that the previous step failed. This is an extra facility for the workflow author to decide whether to take the flow engine along a different path and come up with a different value for the next step. The attribute may also be specified with `"stepfailed": "false"`, as needed. The term `"step": "aadhaarchk", "stepfailed": "true"` means that the last step in the workflow which was attempted was the Aadhaar identity check, and that step failed.
+The `rulepattern` of a rule has an array of attributes and values, which are used for matching against the attributes of the workflow instance. The `step` attribute in the rule matches against the current step the instance has just completed before querying the WFE. Like the special attribute `step`, there is another special attribute `stepfailed`, of type `bool` which is automatically added in every `patternschema`. The meaning of this attribute is that the previous step failed. This is an extra facility for the workflow author to decide whether to take the flow engine along a different path and come up with a different value for the next step, depending on the success or failure of the previous one. The terms `"step": "aadhaarchk", "stepfailed": "true"` means that the last step in the workflow which was attempted was the Aadhaar identity check, and that step failed.
+
+As the matching engine steps through rules in the workflow, optionally calling other sub-workflows it accumulates results in a result set as in the case of the `actionset` instance of the business rules engine.
+
+XXXXXXXXX
+
+NEED TO WRITE ABOUT HOW THE `tasks` IN THE WFE ARE NOT JUST WORDS BUT OBJECTS, WITH OPTIONAL SUB-WORKFLOW NAMES ATTACHED. ETC. ETC.
 
 Each rule can end with **either** the ID of a next step, **or** a ruleset to call. Since the matching engine for workflow follows the FIRST-MATCH algorithm, it unwinds from all subroutine calls and nestings as soon as it matches a rule with a `rulenextstep`.
 
