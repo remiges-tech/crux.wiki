@@ -51,7 +51,7 @@ In the flow engine, there is no `actionschema`, but a `flowschema`. The flow sch
 In the example above:
 * `class` of the business rules schema is replaced with `process`
 * `patternschema` remains unchanged
-* `actionschema` is replaced with `flowschema` and the structure of `flowschema` is just one array of words. Each word here is an ID of a step. So, the `flowschema.steps` lists all the valid steps which the flow engine may return after matching an entity with the rules. The array of words in the`steps` array is totally irrelevant; treat it as a set, not an array.
+* `actionschema` is replaced with `flowschema` and the structure of `flowschema` is just one array of words. Each word here is an ID of a step. So, the `flowschema.steps` lists all the valid steps which the flow engine may return after matching an entity with the rules. The sequence of words in the`steps` array is totally irrelevant; treat it as a set, not an array.
 
 The example above attempts to illustrate what a workflow may incorporate when a customer is applying to open a bank account and the workflow engine is guiding the processing centre about the sequence of steps to follow to complete the applicant's KYC (Know Your Customer) process. In this example, the workflow decisions will be taken based on the following parameters of the application:
 * `accttype`: whether the account being opened is a current account, a savings account, *etc*
