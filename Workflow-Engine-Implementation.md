@@ -19,6 +19,15 @@ In the flow engine, there is no `actionschema`, but a `flowschema`. The flow sch
     "process": "customerkyc",
     "patternschema": {
         "attr": [{
+            "name": "step",
+            "type": "enum",
+            "vals": [ "initialdoc", "aadhaarcheck", "creditbureauchk", "panchk", "bankdetails", "referenchk", "complete" ],
+            "descr": "Current step completed"
+        },{
+            "name": "stepfailed",
+            "type": "bool",
+            "descr": "Has the last step failed or succeeded"
+        },{
             "name": "accttype",
             "type": "enum",
             "vals": [ "savings", "current", "recurring", "fixeddeposit", "ppf" ],
@@ -50,7 +59,7 @@ In the flow engine, there is no `actionschema`, but a `flowschema`. The flow sch
         }]
     }
     "flowschema": {
-        "steps": [ "initialdoc", "aadhaarcheck", "creditbureauchk", "pancheck", "bankdetails", "referenchk", "complete" ]
+        "steps": [ "initialdoc", "aadhaarcheck", "creditbureauchk", "panchk", "bankdetails", "referenchk", "complete" ]
     }
 }
 ```
@@ -59,7 +68,7 @@ In the example above:
 * `patternschema` remains unchanged
 * `actionschema` is replaced with `flowschema` and the structure of `flowschema` is just one array of words. Each word here is an ID of a step. So, the `flowschema.steps` lists all the valid steps which the flow engine may return after matching an entity with the rules. The sequence of words in the`steps` array is totally irrelevant; treat it as a set, not an array. A word cannot have spaces or special characters, and is case-insensitive. The outer layers which allow users to maintain schema will forcibly convert all letters to lower-case.
 
-The example above attempts to illustrate what a workflow may incorporate when a customer is applying to open a bank account and the workflow engine is guiding the processing centre about the sequence of steps to follow to complete the applicant's KYC (Know Your Customer) process. In this example, the workflow decisions will be taken based on the following parameters of the application:
+The example above attempts to illustrate what a workflow may incorporate when a customer is applying to open a bank account and the workflow engine is guiding the processing centre about the sequence of steps to follow to complete the applicant's KYC (Know Your Customer) process. In this example, the workflow steps will be decided based on the following parameters of the application:
 * `accttype`: whether the account being opened is a current account, a savings account, *etc*
 * `acctholdertype`: whether the applicant is an individual, a Hindu Undivided Family, an incorporated company, a partnership firm, *etc*
 * `branchtype`: whether the branch is in an urban area, a semi-rural area or a rural area -- customer assessment norms may be relaxed or done quite differently for rural and urban areas
@@ -69,11 +78,15 @@ The example above attempts to illustrate what a workflow may incorporate when a 
 
 This set of six attributes of each account opening application can form a solid foundation to define a rich set of rules of how the KYC process will proceed.
 
-In addition there will always be one additional attribute in the pattern section of each rule -- the `step`. This will specify the current `step` the process is on. The ruleset(s) will look at all the other attributes, the current step the process is at, and will attempt to come up with a specification of the next step (or set of concurrent steps) to execute. That's the entire *raison d'etre* for a workflow engine.
+There are two other attributes in the schema, `step` and `stepfailed`. These are used by the rule engine to guide the flow of the workflow from one step to the next, and have been discussed below. They are present in all workflow schema. The list of possible values of the `steps` attribute is automatically set (by the rule manager layer of Crux) to the exact same set as given in `flowschema.steps` -- the human administrators of Crux are not given the option to violate these rules of the schema.
 
-## Specifying a ruleset
+In addition there will always be one additional attribute in the pattern section of each rule -- the `step`. This will specify the current `step` the process is on. The matching engine will look at all the other attributes, the current step the process is at, and will attempt to come up with a specification of the next step (or set of concurrent steps) to execute. That's the entire *raison d'etre* for a workflow engine.
 
-The following is a hyopthetical ruleset for the process `customerkyc`.
+## Specifying a workflow process
+
+What is called a ruleset in the context of the business rules engine is called a workflow in the context of the workflow engine. A workflow in  Crux defines the steps to be followed to execute a process in the real-world context. Hence, each workflow has a process name.
+
+The following is a hyopthetical set of rules for the workflow `customerkyc`.
 ``` json
 "ruleset": {
     "ver": 4,
@@ -81,8 +94,11 @@ The following is a hyopthetical ruleset for the process `customerkyc`.
     "setname": "prioritylending",
     "rules": [{
         "rulepattern": {
-            "step": "initialdoc",
             "attrs": [{
+                "attr": "step",
+                "op": "eq",
+                "val": "initialdoc"
+            },{
                 "attr": "branchtype",
                 "op": "eq",
                 "val": "rural",
@@ -92,12 +108,18 @@ The following is a hyopthetical ruleset for the process `customerkyc`.
                 "val": "savings"
             }]
         },
-        "rulenextstep": "aadharchk",
-        "call": ""
+        "ruleactions": {
+            "tasks": [ "aadhaarchk" ],
+            "properties": [{ "nextstep", "aadhaarchk" }],
+            "exit": true
+        }
     },{
         "rulepattern": {
-            "step": "initialdoc",
             "attrs": [{
+                "attr": "step",
+                "op": "eq",
+                "val": "initialdoc"
+            },{
                 "attr": "branchtype",
                 "op": "eq",
                 "val": "semirural"
@@ -107,9 +129,13 @@ The following is a hyopthetical ruleset for the process `customerkyc`.
                 "val": "ppf"
             }]
         },
-        "call": "overseaskyc",
-        "rulenextstep": ""
+        "ruleactions": {
+            "tasks": [ "creditbureauchk", "bankdetails", "panchk" ],
+            "properties": [{ "nextstep", "stage2done" }],
+            "exit": true
+        }
     },{
+        :
         :
     }],
 }
@@ -121,29 +147,16 @@ Each `ruleset` has a perpetually-incrementing integer attribute called `ver`. Th
 
 In the `rules` array, each element is a rule, and a rule has two parts:
 * `rulepattern` which lists various attributes to match
-* a what-to-do part, which means either a `rulenextstep` which specifies the next step or a `call` which specifies another ruleset to call
+* a what-to-do part, which is the `ruleactions` block
 
-Inside the `rulepattern`, there is an array of attributes and values, which are used for matching. There is one special attribute, called `step`, which specifies the state of the caller in the process. The attribute `step` is not listed in the `patternschema`. The term `"step": "initialdoc"` actually is a shorthand for
-``` json
-{
-    "attr": "step",
-    "op": "eq",
-    "val": "initialdoc"
-}
-```
 
-Just like the special attribute `step`, there is another special attribute `stepfailed` which is not listed in `patternschema`. This is a special attribute of type `bool`. It may be specified by the caller when calling the flow engine, with `"stepfailed": "true"`. The meaning of this attribute is that the previous step failed. This is an extra facility for the workflow author to decide whether to take the flow engine along a different path and come up with a different value for `rulenextstep`. The attribute may also be specified with `"stepfailed": "false"`, as needed. The term `"step": "aadhaarchk", "stepfailed": "true"` means that the last step in the workflow which was attempted was the Aadhaar identity check, and that step failed. It is shorthand for
-``` json
-[{
-    "attr": "step",
-    "op": "eq",
-    "val": "aadhaarchk"
-},{
-    "attr": "stepfailed",
-    "op": "eq",
-    "val": "true"
-}]
-```
+## Stepping through a workflow
+
+The workflow engine starts its work when it receives a workflow instance and a process. It steps through the rules in the process one at a time.
+
+The workflow instance carries values of all the attributes listed in the `flowschema`.
+
+The `rulepattern` of a rule has an array of attributes and values, which are used for matching. Every rule pattern will typically have an attribute called `step`, which matches the current step the instance has just completed before querying the WFE. Just like the special attribute `step`, there is another special attribute `stepfailed` which is automatically added in every `flowschema`. This is a special attribute of type `bool`. It may be specified by the caller when calling the flow engine, with `"stepfailed": true`. The meaning of this attribute is that the previous step failed. This is an extra facility for the workflow author to decide whether to take the flow engine along a different path and come up with a different value for the next step. The attribute may also be specified with `"stepfailed": "false"`, as needed. The term `"step": "aadhaarchk", "stepfailed": "true"` means that the last step in the workflow which was attempted was the Aadhaar identity check, and that step failed.
 
 Each rule can end with **either** the ID of a next step, **or** a ruleset to call. Since the matching engine for workflow follows the FIRST-MATCH algorithm, it unwinds from all subroutine calls and nestings as soon as it matches a rule with a `rulenextstep`.
 
