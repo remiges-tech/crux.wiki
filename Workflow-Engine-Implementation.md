@@ -21,26 +21,32 @@ In the flow engine, there is no `actionschema`, but a `flowschema`. The flow sch
         "attr": [{
             "name": "accttype",
             "type": "enum",
-            "vals": [ "savings", "current", "recurring", "fixeddeposit", "ppf" ]
+            "vals": [ "savings", "current", "recurring", "fixeddeposit", "ppf" ],
+            "descr": "Type of account"
         },{
             "name": "acctholdertype",
             "type": "enum",
-            "vals": [ "individual", "joint", "corporate", "hinduundivided", "partnership" ]
+            "vals": [ "individual", "joint", "corporate", "hinduundivided", "partnership" ],
+            "descr": "Category of account holder"
         },{
             "name": "branchtype",
             "type": "enum",
-            "vals": [ "urban", "semirural", "rural" ]
+            "vals": [ "urban", "semirural", "rural" ],
+            "descr": "The type of branch where the account is being opened"
         },{
             "name": "branchcode",
-            "type": "str"
+            "type": "str",
+            "descr": "The branch code, specified in the standard 13-char format used in Middle Earth"
         },{
             "name": "refererquality",
             "type": "int",
             "valmin": 0,
-            "valmax": 5
+            "valmax": 5,
+            "descr": "An integer indicating the credibility of the referer, 0 being lowest, 5 being totally trustworthy"
         },{
             "name": "districtcode",
-            "type": "int"
+            "type": "int",
+            "descr": "Two-character district code from the master table of districts"
         }]
     }
     "flowschema": {
@@ -51,7 +57,7 @@ In the flow engine, there is no `actionschema`, but a `flowschema`. The flow sch
 In the example above:
 * `class` of the business rules schema is replaced with `process`
 * `patternschema` remains unchanged
-* `actionschema` is replaced with `flowschema` and the structure of `flowschema` is just one array of words. Each word here is an ID of a step. So, the `flowschema.steps` lists all the valid steps which the flow engine may return after matching an entity with the rules. The sequence of words in the`steps` array is totally irrelevant; treat it as a set, not an array.
+* `actionschema` is replaced with `flowschema` and the structure of `flowschema` is just one array of words. Each word here is an ID of a step. So, the `flowschema.steps` lists all the valid steps which the flow engine may return after matching an entity with the rules. The sequence of words in the`steps` array is totally irrelevant; treat it as a set, not an array. A word cannot have spaces or special characters, and is case-insensitive. The outer layers which allow users to maintain schema will forcibly convert all letters to lower-case.
 
 The example above attempts to illustrate what a workflow may incorporate when a customer is applying to open a bank account and the workflow engine is guiding the processing centre about the sequence of steps to follow to complete the applicant's KYC (Know Your Customer) process. In this example, the workflow decisions will be taken based on the following parameters of the application:
 * `accttype`: whether the account being opened is a current account, a savings account, *etc*
@@ -63,7 +69,7 @@ The example above attempts to illustrate what a workflow may incorporate when a 
 
 This set of six attributes of each account opening application can form a solid foundation to define a rich set of rules of how the KYC process will proceed.
 
-In addition there will always be one additional attribute in the pattern section of each rule -- the `step`. This will specify the current `step` the process is on. The ruleset(s) will look at all the other attributes, the current step the process is at, and will attempt to come up with a specification of the next step to execute. That's the entire *raison d'etre* for a workflow engine.
+In addition there will always be one additional attribute in the pattern section of each rule -- the `step`. This will specify the current `step` the process is on. The ruleset(s) will look at all the other attributes, the current step the process is at, and will attempt to come up with a specification of the next step (or set of concurrent steps) to execute. That's the entire *raison d'etre* for a workflow engine.
 
 ## Specifying a ruleset
 
