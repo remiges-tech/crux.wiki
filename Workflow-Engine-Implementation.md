@@ -65,7 +65,7 @@ The example above attempts to illustrate what a workflow may incorporate when a 
 * `branchtype`: whether the branch is in an urban area, a semi-rural area or a rural area -- customer assessment norms may be relaxed or done quite differently for rural and urban areas
 * `branchcode`: an integer code which has been assigned for each branch. With this attribute, it is possible to define patterns which match specific branches
 * `refererquality`: an integer which, it is assumed, will have a higher value if the quality of the referer is higher in the bank's eyes
-* `districtcode: an integer uniquely identifying the district where the applicant is located; customer KYC norms may differ from district to district
+* `districtcode`: an integer uniquely identifying the district where the applicant is located; customer KYC norms may differ from district to district
 
 This set of six attributes of each account opening application can form a solid foundation to define a rich set of rules of how the KYC process will proceed.
 
