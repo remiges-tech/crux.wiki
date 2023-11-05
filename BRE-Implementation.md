@@ -190,7 +190,7 @@ For attributes which are of type `int`, `float`, `str` and `ts`, the following c
 
 Collation sequences for strings are system dependent, and will need to be standardised so that they work reliably across programming languages and Unicode strings in any language. That's an implementation issue.
 
-For `enum` and `bool` types, only `eq` and `ne` are available.
+For `enum` and `bool` types, only `eq` and `ne` are available. For `enum` types, the `eq` operator means "exists in the set", and `ne` means "does not exist in the set".
 
 ## Representing an action
 
