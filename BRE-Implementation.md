@@ -169,7 +169,6 @@ Below is an example of a pattern of a rule, which conforms to the schema example
         "attrname": "invitefordiwali",
         "op": "eq",
         "attrval": true
-    }
 }]
 ```
 
