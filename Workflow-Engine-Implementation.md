@@ -151,7 +151,7 @@ In the `rules` array, each element is a rule, and a rule has two parts:
 
 The `ruleactions` block has the following members, some of which are mandatory:
 * `tasks`: mandatory, specifies which step or concurrent set of steps are to be performed next in the workflow by the instance
-* `properties`: mandatory, specifies just one property, called `nextstep`. This property specifies the name or label of the next step. This property is redundant in cases where the workflow engine is returning with just one next-step name in the `tasks` list, but is relevant where  multiple concurrent steps are being returned. In such a case, the value of this property tells the caller of the WFE what to specify in the `steps` attribute when the WFE is called next.
+* `properties`: mandatory, contains a property called `nextstep`. This property specifies the name or label of the next step. This property is redundant in cases where the workflow engine is returning with just one next-step name in the `tasks` list, but is relevant where  multiple concurrent steps are being returned. In such a case, the value of this property tells the caller of the WFE what to specify in the `step` attribute when the WFE is called next. When the last step in a workflow is complete, `properties` will contain a property called `ENDFLOW`, whose value will be `"true"`.
 * `return`: optional, boolean, specifies whether the matching engine will return immediately from the current workflow, omission implies `false`, implying that the matching process will continue to the next rule
 * `exit`: optional, boolean, specifies whether the matching engine will return from the matching process with the current result set accumulated so far. Omission implies a value of `false`, implying fall-through to the next rule.
 * `thencall`: optional, string, giving the name of a workflow to call. If this is present, and the pattern of this rule matches the instance, the matching engine does the equivalent of a subroutine call to the named workflow.
@@ -159,13 +159,13 @@ The `ruleactions` block has the following members, some of which are mandatory:
 
 ## Stepping through a workflow
 
-The workflow engine starts its work when it receives a workflow instance and a process. It steps through the rules in the process one at a time.
+The workflow engine starts its work when it receives a workflow instance ("entity") and a process. It steps through the rules in the process one at a time.
 
 The workflow instance carries values of all the attributes listed in the `flowschema`. It specifies a value for `step`, which tells the workflow engine what was the step this instance has just completed.
 
 The `rulepattern` of a rule has an array of attributes and values, which are used for matching against the attributes of the workflow instance. The `step` attribute in the rule matches against the current step the instance has just completed before querying the WFE. Like the special attribute `step`, there is another special attribute `stepfailed`, of type `bool` which is automatically added in every `patternschema`. The meaning of this attribute is that the previous step failed. This is an extra facility for the workflow author to decide whether to take the flow engine along a different path and come up with a different value for the next step, depending on the success or failure of the previous one. The terms `"step": "aadhaarchk", "stepfailed": "true"` means that the last step in the workflow which was attempted was the Aadhaar identity check, and that step failed.
 
-As the matching engine steps through rules in the workflow, optionally calling other sub-workflows it accumulates results in a result set as in the case of the `actionset` instance of the business rules engine.
+As the matching engine steps through rules in the workflow, optionally calling other sub-workflows, it accumulates results in a result set as in the case of the `actionset` instance of the business rules engine.
 
 XXXXXXXXX
 
