@@ -12,6 +12,26 @@
 
 The list of function calls the Crux client library will have. Some will make calls to the engine, others may not. All client state is maintained outside the engine, therefore, any workflow state to be maintained is done by the client library directly by storing data in a Crux-specific state table in a database.
 
+### `schemaAdd()`
+
+### `schemaUpdate()`
+
+### `schemaDelete()`
+
+### `schemaDelete()`
+
+### `schemaGet()`
+
+### `workflowAdd()`
+
+### `workflowUpdate()`
+
+### `workflowDelete()`
+
+### `workflowDelete()`
+
+### `workflowGet()`
+
 ### `new()`
 
 This call will create a new record for a new instance in the workflow state table.
@@ -76,3 +96,13 @@ Or (when the current step or one of its ancestors is a member of a concurrent se
 * `ok = true`
 
 In any of these cases, the workflow name returned may not be the one sent in the request, in case sub-workflows are "rolled up" and parent workflows are reached.
+
+### `instanceList()`
+
+### `instanceAbort()`
+
+### `instanceGet()`
+
+### Auth set/get and config set/get calls
+
+These will be common for BRE and WFE.
