@@ -167,11 +167,6 @@ The `rulepattern` of a rule has an array of attributes and values, which are use
 
 As the matching engine steps through rules in the workflow, optionally calling other sub-workflows, it accumulates results in a result set as in the case of the `actionset` instance of the business rules engine.
 
-XXXXXXXXX
+A string in the `tasks` array in an `ActionSet` returned by `doMatch` may refer to either a singular step or to another workflow. It is the job of the caller of `doMatch` to determine whether it is a step or a workflow.
 
-NEED TO WRITE ABOUT HOW THE `tasks` IN THE WFE ARE NOT JUST WORDS BUT OBJECTS, WITH OPTIONAL SUB-WORKFLOW NAMES ATTACHED. ETC. ETC.
-
-Each rule can end with **either** the ID of a next step, **or** a ruleset to call. Since the matching engine for workflow follows the FIRST-MATCH algorithm, it unwinds from all subroutine calls and nestings as soon as it matches a rule with a `rulenextstep`.
-
-The step ID in `rulenextstep` can have a special value not listed in `flowschema.steps`. This value is `END`. If `rulenextstep` has this value, it tells the caller that the workflow for this process is complete. The caller then is expected to stop calling the flow engine asking for what-next.
-
+The `ActionSet` returned by `doMatch` may contain a property with name `ENDFLOW` (and value `"true"`), and this tells the caller that this workflow is complete. The caller then is expected to stop calling the flow engine asking for what-next.
