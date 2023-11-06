@@ -41,6 +41,7 @@ This call will create a new record for a new instance in the workflow state tabl
 * instance ID: string
 * workflow: string, name of the workflow set with which the traversal will be started
 * other administrative fields like who, which application, which module, blah blah
+* `trace`: boolean. If `true`, it will generate a trace data structure of everything done during the call, and return this in the response.
 
 #### Operation
 
@@ -61,6 +62,8 @@ This function will retrieve the current step of this workflow instance from the 
 * workflow: string, as supplied in the `new()` call or as returned from a previous call to `get_next()`
 * step: string, as returned from a previous call to `get_next()`
 * stepsucceeded: boolean, specifying whether the current step succeeded or failed
+* `trace`: boolean. If `true`, it will generate a trace data structure of everything done during the call, and return this in the response.
+
 
 #### Operation
 
