@@ -78,7 +78,7 @@ The example above attempts to illustrate what a workflow may incorporate when a 
 
 This set of six attributes of each account opening application can form a solid foundation to define a rich set of rules of how the KYC process will proceed.
 
-There are two other attributes in the schema, `step` and `stepfailed`. These are used by the rule engine to guide the flow of the workflow from one step to the next, and have been discussed below. They are present in all workflow schema. The list of possible values of the `steps` attribute is automatically set (by the rule manager layer of Crux) to the exact same set as given in `flowschema.steps` -- the human administrators of Crux are not given the option to violate these rules of the schema.
+There are two other attributes in the schema, `step` and `stepfailed`. These are used by the rule engine to guide the flow of the workflow from one step to the next, and have been discussed below. They are present in all workflow schema. The list of possible values of the `steps` attribute is automatically set (by the rule manager layer of Crux) to the exact same set as given in `flowschema.steps` plus an additional value, `START` -- the human administrators of Crux are not given the option to violate these rules.
 
 In addition there will always be one additional attribute in the pattern section of each rule -- the `step`. This will specify the current `step` the process is on. The matching engine will look at all the other attributes, the current step the process is at, and will attempt to come up with a specification of the next step (or set of concurrent steps) to execute. That's the entire *raison d'etre* for a workflow engine.
 
