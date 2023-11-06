@@ -551,14 +551,12 @@ The BRE must support the following set of operations:
   * `rulesetGet()`: get the full ruleset, given the class name and the ruleset name
 * Query the BRE and get the list of actions and attributes for an entity:
   * `applyRules()`: submit an entity and pull out the final set of tasks and properties. This call will fail unless the `inputentity` carries all the attributes listed in the schema of its class.
-  * `getAttrSet()`: take a class name, pull out from the `patternschema` all the attributes listed against that class, with full details. This is useful to let the caller know what attributes are to be specified when calling `doMatch()`.
 * Rule engine management:
   * `setConfig()`: set one or more global configuration parameters of the engine
   * `getConfig()`: get values of one or more global config parameters of the engine
   * `setAuth()`: set authorization rules to allow access to the engine
   * `getAuth()`: get authorization rules which control access to the engine
-  * `shutdown()`: shut down the engine
-  * `sysReset()`: the equivalent of a factory reset. All configuration reverts to that which is present in a fresh install, all currently active processing threads are aborted and all schema, rulesets and other information is lost.
+  * `activate()`/`deactivate()`: takes a `realm` and activates or deactivates the BRE for that realm
 
 The actual API specs will be on [[cruxapi|a separate page]], but the list of operations have been listed here in the typical syntax of API calls just to indicate the operations which the BRE will support. Only when we look at a complete list of operations do we see the entire scope of this system.
 
@@ -569,4 +567,8 @@ The database will be, by default, Postgres, but can be any other RDB which suppo
 The schema CRUD calls will take a `class` as parameter. A specific schema will have a unique `(realm,app,class)` tuple in the entire system.
 
 The CRUD calls for schema update and delete calls will supply a value of `ver` which will need to match the one in the DB. The call will return success and in the case of update, the new version, which will be one more than the one supplied in the request. The same version control will apply to rulesets.
+
+SetConfig() and GetConfig(): we don't know what configs to set, but in principle the calls are a good idea. The configs will apply only to the corresponding `realm`.
+
+SetAuth() and GetAuth(): we will support four capabilities: `root`, `schema`, `rules`, and `applyrules`. These capabilities will apply to a `realm`. These calls will grant or revoke access capabilities to specific users. These two calls themselves can only be called by a user with the `root` capability for that `realm`.
 
