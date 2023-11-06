@@ -21,7 +21,7 @@ In the flow engine, there is no `actionschema`, but a `flowschema`. The flow sch
         "attr": [{
             "name": "step",
             "type": "enum",
-            "vals": [ "initialdoc", "aadhaarcheck", "creditbureauchk", "panchk", "bankdetails", "referenchk", "complete" ],
+            "vals": [ "START", "initialdoc", "aadhaarcheck", "creditbureauchk", "panchk", "bankdetails", "referenchk", "complete" ],
             "descr": "Current step completed"
         },{
             "name": "stepfailed",
