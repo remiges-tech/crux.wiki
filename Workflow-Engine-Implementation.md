@@ -169,4 +169,4 @@ As the matching engine steps through rules in the workflow, optionally calling o
 
 A string in the `tasks` array in an `ActionSet` returned by `doMatch` may refer to either a singular step or to another workflow. It is the job of the caller of `doMatch` to determine whether it is a step or a workflow.
 
-The `ActionSet` returned by `doMatch` may contain a property with name `ENDFLOW` (and value `"true"`), and this tells the caller that this workflow is complete. The caller then is expected to stop calling the flow engine asking for what-next.
+The `ActionSet` returned by `doMatch` may contain a property with name `ENDFLOW` (and value `"true"`), and this tells the caller that this workflow is complete. The caller then is expected to stop calling the flow engine asking for what's-next.
