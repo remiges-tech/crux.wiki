@@ -550,7 +550,7 @@ The BRE must support the following set of operations:
   * `rulesetList()`: list all rulesets for a class
   * `rulesetGet()`: get the full ruleset, given the class name and the ruleset name
 * Query the BRE and get the list of actions and attributes for an entity:
-  * `applyRules()`: submit an entity and pull out the final set of tasks and properties. This call will fail unless the `inputentity` carries all the attributes listed in the schema of its class.
+  * `applyRules()`: submit an entity and pull out the final set of tasks and properties. This call will fail unless the `inputentity` carries all the attributes listed in the schema of its class. This call will take a parameter `trace`, type boolean, which, if `true`, will generate a big runtime trace data structure giving full details of the run of `applyRules()`
 * Rule engine management:
   * `setConfig()`: set one or more global configuration parameters of the engine
   * `getConfig()`: get values of one or more global config parameters of the engine
