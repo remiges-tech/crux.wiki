@@ -291,6 +291,7 @@ A schema manager will have the following features:
 The rule manager will allow a user to manage rules. Core functionality:
 * It will provide a user interface to let the user edit rules.
 * It will check each rule against the schema for the class, and will not give the user the opportunity to define any rule inconsistent with the schema.
+  * In the case of floats, depending on the programming language used, the rule manager may have a special role. If the schema for a particular attribute says that this attribute is a float, but the user's input (e.g. "30" instead of "30.0") defaults to an int, the rule manager may have to convert the int to a float, as the programming language may not allow a float vs. int comparison in `matchPattern()`.
 * It will allow the user to move a rule up or down in the sequence, since ordering is important.
 * If a rule is being defined with a `THENCALL/ELSECALL` action, then the rule manager will ensure that a ruleset with that target name exists.
 * Most important: it will provide a testing facility by which sample entities may be submitted to the rule engine for testing, and the rule manager will display a full trace showing which rules were attempted to match, which rules actually matched, and how the result set of tasks and properties grew with each step. This feature will be provided without having to save the rule changes.
