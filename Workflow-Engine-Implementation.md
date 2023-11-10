@@ -8,7 +8,7 @@ Here too, we need a rules schema, rulesets and a matching engine.
 
 In the BRE, each rules schema has two parts: the pattern schema and the action schema. Each `rulesschema` block is tagged with a `class` attribute, specifying which class the schema applies to. There is one rules schema for each class of entities.
 
-In the flow engine, there is no `class` -- there is a `process` instead. A workflow schema applies to a process.
+In the flow engine, there is a `process` instead of a `class`. A workflow schema applies to a `process`. However, the `doMatch()` function is common to both the BRE and the WFE, and the entity passed to `doMatch()` contains a `class`, so we store the `process` in the `class` field of this entity. The caller of `doMatch()` can do this "translation" from "process" to "class" for workflows.
 
 The pattern schema specification is identical here to that used in the BRE. 
 
@@ -16,7 +16,7 @@ In the flow engine, there is no `actionschema`, but a `flowschema`. The flow sch
 
 ``` json
 "ruleschema": {
-    "process": "customerkyc",
+    "class": "customerkyc",
     "patternschema": {
         "attr": [{
             "name": "step",
@@ -64,7 +64,7 @@ In the flow engine, there is no `actionschema`, but a `flowschema`. The flow sch
 }
 ```
 In the example above:
-* `class` of the business rules schema is replaced with `process`
+* `class` refers to process (please see explanation above)
 * `patternschema` remains unchanged
 * `actionschema` is replaced with `flowschema` and the structure of `flowschema` is just one array of words. Each word here is an ID of a step. So, the `flowschema.steps` lists all the valid steps which the flow engine may return after matching an entity with the rules. The sequence of words in the`steps` array is totally irrelevant; treat it as a set, not an array. A word cannot have spaces or special characters, and is case-insensitive. The outer layers which allow users to maintain schema will forcibly convert all letters to lower-case.
 
@@ -84,13 +84,13 @@ In addition there will always be one additional attribute in the pattern section
 
 ## Specifying the workflow for a process
 
-What is called a ruleset in the context of the business rules engine is called a workflow in the context of the workflow engine. A workflow in  Crux defines the steps to be followed to execute a process in the real-world context. Hence, each workflow has a process name.
+What is called a ruleset in the context of the business rules engine is called a workflow in the context of the workflow engine. A workflow in  Crux defines the steps to be followed to execute a process in the real-world context.
 
 The following is a hyopthetical set of rules for the workflow `customerkyc`.
 ``` json
 "ruleset": {
     "ver": 4,
-    "process": "customerkyc",
+    "class": "customerkyc",
     "setname": "prioritylending",
     "rules": [{
         "rulepattern": {
@@ -141,7 +141,7 @@ The following is a hyopthetical set of rules for the workflow `customerkyc`.
 }
 ```
 Each `ruleset` has a perpetually-incrementing integer attribute called `ver`. This tracks changes to the ruleset. The ruleset also has
-* `process`, which names a process, and
+* `class`, which names a process (see explanation above), and
 * `setname`, which specifies the ruleset name
 * `rules`, which is an array of rules.
 
