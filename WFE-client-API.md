@@ -24,6 +24,16 @@ The business application will need to have the following table to track half-com
 
 The list of concurrent steps to be completed cannot be tracked in a single simple field -- the completion of each of the concurrent steps will need to be tracked. So this probably needs to be a JSON field.
 
+If there is flexibility needed for controlling whether there will be a single checker step or two steps, etc, then a configuration table may be used of the following kind:
+* `class`: the name of the class, *e.g.* country, for which this configuration row applies
+* `fromstep`: the step to transition from, *e.g.* `pending_approval`
+* `tostep`: the step to transition to, *e.g.* `approved`
+* `role`: the list of roles who can perform this step
+* `maxdelay`: the delay in days which are allowed for this transition, as per SLN
+
+If a particular class needs just one checker step, then there will be one record in this table for that class. If there are two steps needed, then there will be two rows, two state transitions, in the table. There is no mechanism in this table to indicate that the transitions can be done in parallel.
+
+
 
 ## The API
 
