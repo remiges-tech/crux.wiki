@@ -150,7 +150,7 @@ In the `rules` array, each element is a rule, and a rule has two parts:
 * a what-to-do part, which is the `ruleactions` block
 
 The `ruleactions` block has the following members, some of which are mandatory:
-* `tasks`: mandatory, except when `properties` contains `ENDLOW=true` (see below). Specifies which step or concurrent set of steps are to be performed next in the workflow by the instance.
+* `tasks`: mandatory, but may be empty when `properties` contains `{ENDFLOW, "true"}` (see below). Specifies which step or concurrent set of steps are to be performed next in the workflow by the instance.
 * `properties`: mandatory, contains a property called `nextstep`. This property specifies the name or label of the next step. This property is redundant in cases where the workflow engine is returning with just one next-step name in the `tasks` list, but is relevant where  multiple concurrent steps are being returned. In such a case, the value of this property tells the caller of the WFE what to specify in the `step` attribute when the WFE is called next. When the last step in a workflow is complete, `properties` will contain a property called `ENDFLOW`, whose value will be `"true"`.
 * `return`: optional, boolean, specifies whether the matching engine will return immediately from the current workflow, omission implies `false`, implying that the matching process will continue to the next rule
 * `exit`: optional, boolean, specifies whether the matching engine will return from the matching process with the current result set accumulated so far. Omission implies a value of `false`, implying fall-through to the next rule.
