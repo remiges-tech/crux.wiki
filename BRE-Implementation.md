@@ -210,14 +210,14 @@ The action portion of a rule will have the following structure, shown here as an
 ``` json
 "ruleactions": {
     "tasks": [ "christmassale", "vipsupport" ],
-    "properties": [ {"shipby", "fedex" } ],
+    "properties": [ {"shipby", "fedex"}, {"reprimand", "This has got to STOP!"} ],
     "thencall": "internationalrules",
     "elsecall": "domesticrules",
     "return": true,
     "exit": false
 }
 ```
-This example shows all five fields of `ruleactions`, but in reality, some of the fields will typically be missing from most of the rules.
+This example shows all five fields of `ruleactions`, but none are mandatory. However, an empty action block will be invalid; it must have *something*. The matching engine will work just fine with a rule with an empty action block, but since such a rule does not make any sense at the functional level, the rule manager will prevent the creation of such a rule.
 
 ## An entire rule
 
@@ -415,9 +415,9 @@ If the pattern for one rule matches the entity being processed, then the tasks o
     "properties": [ {"shipby", "fedex"} ],
 }
 ```
-These two fields will always be present in the object. The `tasks` field will carry an array of strings, which will be a union set of all the tasks collected from rules matched so far. The `properties` field will carry an array of properties, which are objects containing two strings: property name and property value.
+These two fields will always be present in the object, though they may have null values initially. The `tasks` field will carry an array of strings, which will be a union set of all the tasks collected from rules matched so far. The `properties` field will carry an array of properties, which are objects containing two strings: property name and property value.
 
-Performing a set union of tasks is straightforward. Performing a set union of property assignments requires choosing one property value when a particular property already exists in the `actionset` and the current ruleaction also assigns a value to that property. In that case, the old value of the property will be overwritten by the new value.
+Performing a set union of tasks is straightforward. Performing a set union of property assignments requires choosing one property value when a particular property already exists in the `actionset` and the current rule-action also assigns a value to that property. In that case, the old value of the property will be overwritten by the new value.
 
 ```
 function collectActions()
