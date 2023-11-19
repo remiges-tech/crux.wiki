@@ -148,7 +148,7 @@ Putting the `patternschema` and `actionschema` blocks together, a better represe
 
 There will need to be one such `ruleschema` block for each class.
 
-## Representing a pattern
+## Representing a rule's pattern
 
 Below is an example of a pattern of a rule, which conforms to the schema example given above.
 
@@ -173,8 +173,8 @@ Below is an example of a pattern of a rule, which conforms to the schema example
 ```
 
 If a rule has this pattern, it will match any entity which falls in the class `inventoryitems` which
-* is of type textbook
-* has MRP (max retail price) greater than INR 2000
+* is of category `textbook`
+* has MRP (max retail price) greater than INR 2,000
 * has been in stock longer than 89 days 
 * one of the earlier rules matched against this entity has added the task `invitefordiwali` to the action set of this entity
 
@@ -192,16 +192,16 @@ Collation sequences for strings are system dependent, and will need to be standa
 
 For `enum` and `bool` types, only `eq` and `ne` are available. For `enum` types, the `eq` operator is like the `eq` for strings. Just see if the two words match.
 
-## Representing an action
+## Representing a rule's action block
 
-A rule has a set of one or more actions. The following are all examples of the action section of rules:
+A rule has a set of one or more actions, attribute-value pairs, *etc*. The following are all examples of the action section of rules:
 * `invitefordiwali`
 * `shipby=fedex`
 * `discount=7`
 * `shipwithoutpo`
-* `CALL=intlbiz`
+* `thenCall=intlbiz`
 
-The words that identify actions, *e.g.* `invitefordiwali`, will automatically be converted to lower-case and stored in the system. Reserved instruction names like `THENCALL`, `ELSECALL`, `RETURN`, `EXIT`, will always be in uppercase. Property assignments can include multi-word strings, *e.g.*
+The words that identify actions, *e.g.* `invitefordiwali`, will automatically be converted to lower-case and stored in the system. Reserved instruction names will be represented as separate attributes of the block. Property assignments can include multi-word strings, *e.g.*
 * `reprimand=This cannot go on any longer`
 
 The action portion of a rule can have zero or one occurrence of a `THENCALL`, `ELSECALL`, a `RETURN`, and an `EXIT`. If it contains both a `RETURN` and an `EXIT`, then the `RETURN` will be ignored.
