@@ -23,7 +23,7 @@ Given this, the rule schema for the WFE may look like this:
         "attr": [{
             "name": "step",
             "type": "enum",
-            "vals": [ "START", "initialdoc", "aadhaarcheck", "creditbureauchk", "panchk", "bankdetails", "referencechk", "complete" ],
+            "vals": [ "START", "initialdoc", "aadhaarcheck", "creditbureauchk", "panchk", "bankdetails", "referencechk", "stage2done", "complete" ],
             "descr": "Current step completed"
         },{
             "name": "stepfailed",
@@ -61,7 +61,7 @@ Given this, the rule schema for the WFE may look like this:
         }]
     }
     "actionschema": {
-        "tasks": [ "initialdoc", "aadhaarcheck", "creditbureauchk", "panchk", "bankdetails", "referencechk", "complete" ],
+        "tasks": [ "initialdoc", "aadhaarcheck", "creditbureauchk", "panchk", "bankdetails", "referencechk", "stage2done", "complete" ],
         "properties": [ "nextstep", "done" ]
     }
 }
@@ -92,6 +92,7 @@ This set of six attributes of each account opening application can form a solid 
 * `panchk`: a verification of the PAN issued by the Indian income tax authorities
 * `bankdetails`: a verification of an existing bank account which the applicant has
 * `referencechk`: a verification of the reference given about the applicant by an existing customer of the bank
+* `stage2done`: an aggregator step ID to indicate when a set of concurrent steps are completed
 * `complete`: the step which the process reaches upon completion, irrespective of the intermediate sequence of steps
 
 
