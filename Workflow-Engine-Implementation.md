@@ -8,11 +8,11 @@ Here too, we need a rules schema, rulesets and a matching engine.
 
 In the BRE, each rules schema has two parts: the pattern schema and the action schema. Each `rulesschema` block is tagged with a `class` attribute, specifying which class the schema applies to. There is one rules schema for each class of entities.
 
-In the flow engine, there is a `process` instead of a `class`. A workflow schema applies to a `process`. However, the `doMatch()` function is common to both the BRE and the WFE, and the entity passed to `doMatch()` contains a `class`, so we store the `process` in the `class` field of this entity. The caller of `doMatch()` can do this "translation" from "process" to "class" for workflows.
+Conceptually, we have workflow processes in a workflow engine. So, each ruleset in the rulebase defines a process.
 
 The pattern schema specification is identical here to that used in the BRE. 
 
-In the flow engine, there is no `actionschema`, but a `flowschema`. The flow schema is much simpler than an action schema. The output of a flow engine matching exercise is just the ID of one step. Therefore the flow schema here is a list of possible steps.
+In the flow engine, there is no `actionschema`, but a `flowschema`. The flow schema is much simpler than an action schema. The output of a flow engine matching exercise is just the ID of one or more steps. Therefore the flow schema here is a list of possible steps.
 
 ``` json
 "ruleschema": {
