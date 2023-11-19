@@ -69,13 +69,13 @@ Given this, the rule schema for the WFE may look like this:
 In the example above:
 * `class` refers to the workflow process (please see explanation above)
 * `patternschema` remains unchanged in semantics from that of the business rules engine, but there are the following new attributes always present, and are used by the rule engine to guide the flow of the workflow from one step to the next:
-  * `step`: The list of possible values of this attribute is set (by the rule manager layer of Crux) to the exact same set as given in `tasks` plus an additional value, `START`.
+  * `step`: The list of possible values of this attribute is set (by the rule manager layer of Crux) to the exact same set as given in `tasks` plus an additional value, `START`. The matching engine will look at all the other attributes, the current step the process is at, and will attempt to come up with a specification of the next step (or set of concurrent steps) to execute. That's the entire *raison d'etre* for a workflow engine.
   * `stepfailed`: always added by the rule manager to every schema, and always of type `boolean`.
-* `actionschema` has two fields, `tasks` and `properties`, just like in the BRE schema.
+* `actionschema` has two fields, `tasks` and `properties`, which basically mean the same things which they mean in the BRE schema.
   * Each word in the `tasks` array is an ID of a step in the workflow. So, the array lists all the valid steps which the flow engine may return after matching an entity with the rules. The sequence of words in the `tasks` array is irrelevant; treat it as a set, not an array. A word cannot have spaces or special characters, and is case-insensitive. The outer layers which allow users to maintain schema will forcibly convert all letters to lower-case.
   * the `properties` list will always have exactly two properties: `nextstep` and `done`.
-      * `nextstep`: The WFE outer layer returns the ID of the next step in the `nextstep` property in each response to queries from the engine. Each response from the WFE will carry one or more step IDs in the `tasks` array, and the value of `nextstep` will always be equal to one of these step IDs.
-      * `done`: Each ruleset is supposed to have at least one rule which sets `done=true` when it wishes to indicate to the client that this process flow is complete, and the client must not query the WFE any more, asking for further steps.
+      * `nextstep`: The WFE outer layer returns the ID of the next step in the `nextstep` property in each query response from the engine. Each response from the WFE will carry one or more step IDs in the `tasks` array, and the value of `nextstep` will always be equal to one of these step IDs.
+      * `done`: Each ruleset is supposed to have at least one rule which sets `done=true` when it wishes to indicate to the client that this process flow is complete, and after this, the client must not query the WFE any more, asking for further steps.
 
 The example above attempts to illustrate what a workflow may incorporate when a customer is applying to open a bank account and the workflow engine is guiding the processing centre about the sequence of steps to follow to complete the applicant's KYC (Know Your Customer) process. In this example, the workflow steps will be decided based on the following parameters of the application:
 * `accttype`: whether the account being opened is a current account, a savings account, *etc*
@@ -94,7 +94,6 @@ This set of six attributes of each account opening application can form a solid 
 * `referencechk`: a verification of the reference given about the applicant by an existing customer of the bank
 * `complete`: the step which the process reaches upon completion, irrespective of the intermediate sequence of steps
 
-In addition there will always be one additional attribute in the pattern section of each rule -- the `step`. This will specify the current `step` the process is on. The matching engine will look at all the other attributes, the current step the process is at, and will attempt to come up with a specification of the next step (or set of concurrent steps) to execute. That's the entire *raison d'etre* for a workflow engine.
 
 ## Specifying the workflow for a process
 
