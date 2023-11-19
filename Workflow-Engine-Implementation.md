@@ -12,7 +12,7 @@ Conceptually, we have workflow processes in a workflow engine. So, each ruleset 
 
 The pattern schema specification is identical here to that used in the BRE. 
 
-In a workflow engine, the action schema will specify an enumerated list of steps which the ruleset may return. It may also return a property -- only one property is allowed. This property will be called `nextstep`.
+In a workflow engine, the action schema will specify an enumerated list of steps which the rulesets may return. Rules may also return one or two properties. There are only two specific properties which are allowed, and in fact are mandatory, in all workflow schema.
 
 Given this, the rule schema for the WFE may look like this:
 
@@ -67,7 +67,7 @@ Given this, the rule schema for the WFE may look like this:
 }
 ```
 In the example above:
-* `class` refers to process (please see explanation above)
+* `class` refers to the workflow process (please see explanation above)
 * `patternschema` remains unchanged in semantics from that of the business rules engine, but there are the following new attributes always present, and are used by the rule engine to guide the flow of the workflow from one step to the next:
   * `step`: The list of possible values of this attribute is set (by the rule manager layer of Crux) to the exact same set as given in `tasks` plus an additional value, `START`.
   * `stepfailed`: always added by the rule manager to every schema, and always of type `boolean`.
