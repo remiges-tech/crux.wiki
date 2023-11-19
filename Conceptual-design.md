@@ -77,15 +77,15 @@ If an entity matches all the attributes of both the patterns, which of the rules
 
 A third approach is to not choose which rules match, but match all the matching rules, and make a union set of all the actions from all the matching rules. This may be referred to as the MATCH-ALL algorithm.
 
-For the BRE, we will follow the MATCH-ALL strategy till the end or till an `EXIT` action. For the flow engine (described below), we will follow the FIRST-MATCH algorithm which traverses rules in the order they are listed and returns on first match.
+Crux will always follow the MATCH-ALL algorithm.
 
 ### Rulesets
 
 Rules may be grouped into named sets. An action of one rule in one ruleset may trigger the equivalent of a subroutine call to a different ruleset, so that the matching algorithm continues with the rules of the second set. When the second ruleset runs to its end, the matching process returns to the point just after the calling rule in the first ruleset.
 
-The matching process will always begin with a `main` ruleset, and may just end at the end of this `main` ruleset in some cases. In some specific cases, an entity will match a rule in the `main` ruleset which will specify a `CALL` action, naming a second ruleset. In that case, the matching process will continue in the second ruleset immediately after completing the rule which had the `CALL` action. After the called ruleset completes, the matching continues with the rule just after the one which triggered the call.
+The matching process will always begin with a named ruleset which will be named by the client, and may just end at the end of this ruleset in some cases. In some specific cases, an entity will match a rule in the first ruleset which will specify a "call" action naming a second ruleset. In that case, the matching process will continue in the second ruleset immediately after completing the rule which had the "call" action. After the called ruleset completes, the matching returns to the first ruleset and continues with the rule just after the one which triggered the call.
 
-If the analogy of subroutine call is to be continued, then it must be noted that these subroutine calls are without any local variables, and the action list accumulated till the point of the `CALL` are globally visible within the called subroutines.
+If the analogy of subroutine call is to be continued, then it must be noted that these subroutine calls do not have local variables, and the action list accumulated till the point of the call are globally visible within the called subroutines.
 
 ### Tags
 
@@ -100,53 +100,57 @@ Thus, actions collected on the way during the matching process become dynamicall
 A rule may have an action which causes branching to one ruleset if the rule matches, and to another ruleset if it does not match. This is specified in the action section by having a `thenCall=ruleset1` field and an `elseCall=ruleset2` field.
 
 If such a rule is encountered, then
-* if the pattern matches the entity, the matching engine will trigger a `CALL` to `ruleset1`.
-* If the pattern does not match the entity, then the engine will trigger a `CALL` to `ruleset2`.
+* if the pattern matches the entity, the matching engine will trigger a "call" to `ruleset1`. We will call this a `thenCall` action.
+* If the pattern does not match the entity, then the engine will trigger a "call" to `ruleset2`. We call this an `elseCall` action.
 
-In both cases, after the `CALL`, the engine will return to the point just after the conditional rule and resume from there.
+In both cases, after the call, the engine will return to the point just after the conditional rule and resume from there.
 
 A particular rule's actions may contain only a `thenCall` without any `elseCall`, or vice-versa, or both. A rule's actions may also have neither a `thenCall` nor an `elseCall`, in which case the engine simply continues with the next rule after processing the current rule's actions.
 
 ### `RETURN` and `EXIT` actions
 
-When the matching engine is traversing a ruleset other than **`main`**, and it matches a rule which has the **`RETURN`** action, the engine will immediately exit the ruleset and return to the calling ruleset. If the matching engine encounters the **`EXIT`** action, it will immediately exit from the entire matching process and return to the client which had triggered the matching operation.
+When the matching engine is traversing a ruleset other than the very first one in its traversal, and it matches a rule which has the **`RETURN`** action, the engine will immediately exit the ruleset and return to the calling ruleset. If the matching engine encounters the **`EXIT`** action, it will immediately exit from the entire matching process and return to the client which had triggered the matching operation. So an **`EXIT`** is the equivalent to "do as many **`RETURN`** as necessary to exit from the entire matching process".
 
 When the matching engine is traversing the main ruleset, **`RETURN`** and **`EXIT`** are synonymous.
 
 ### Values of properties
 
-The action of a rule may not just specify a task, it may set a value of a property. Thus the rules matching algorithm may not just specify what task is permitted, but may specify the value of a variable too. For instance, for items in inventory, possible property-value settings could be:
+The action of a rule may not just specify a task, it may specify key-value pairs. Thus the rules-matching algorithm may not just specify what task is permitted, but may specify the value of an attribute too. For instance, for items in inventory, possible attribute-value settings could be:
 * `shipby=fedex`
 * `shipby=royalmail`
 * `hsncode=9543`
 
-## Rules engine as flow engine
+As the matching engine traverses rules one by one, it may encounter a `shipby=fedex` in an earlier rule, and then later a `shipby=dpd` in a rule it matches later. In that case, the earlier assignment will be overriden by the later one. The matching engine will never collect multiple values for one attribute.
 
-It is possible to use a rules engine to specify flow, as in task flow or work flow. A task flow basically answers the following question: *“I am entity X of class ABC, and I have just completed operation PQR. What next, for me?”* For example, *"I am vendor PAXX8423, and I have just completed the processing step of initial registration. What's the next step I need to execute?"* Here, the class is "vendor", the entity is PAXX8423, and the operation PQR is "initial registration".
+## Rules engine as workflow engine
+
+It is possible to use a rules engine to specify flow, as in task flow or work flow. A task flow basically answers the following question: *“I am entity X of class ABC, and I have just completed operation PQR. What next, for me?”* For example, *"I am vendor PAXX8423, and I have just completed the processing step of initial registration. What's the next step I need to execute?"* Here, the class is "vendor", the entity is PAXX8423, and the current (or just-completed) operation PQR is "initial registration".
 
 The basic question which a task flow or work flow answers at every step of a process is: *what next for me?*
 
-To support this, special types of rules will need to be defined. These rules will have the following special features:
-* The repository of flow rules will be separate from the business rules. There is no need for any overlap or mixing between the two sets, therefore they must be disjoint. However, the matching algorithm can be the same.
-* Features like rule chaining, named rulesets, etc, may all be present, to allow for expressive power.
+To support this, the same matching engine and the same syntax and semantics of rules and rulesets may be used. However,
+* The repository of flow rules will be separate from that of business rules. There is no need for any overlap or mixing between the two sets, therefore they will be disjoint. However, the matching algorithm can be the same.
+* Features like named rulesets, tags, etc, may all be present, to allow for expressive power.
 
-All business processes comprise a set of steps. This will reflect in the flow engine. All “flow” rulesets will have two special mandatory terms in their patterns:
-* `process`: which will be one value from an enumerated set of values. Examples of processes could be:
+
+All business processes comprise a set of steps. This will reflect in the flow engine. When talking about the rules in the context of the flow engine, we will use two new terms:
+
+* the `process`: Examples of processes could be:
   * Account creation
   * Asset liquidation
   * Identity verification
   * Any other multi-step business process
-* `step`: which will be one value from an enumerated set of values. Examples of `step` could be (taking the example of account creation in a bank):
+* the `step` in the process: which will be one value from an enumerated set of values. Examples of `step` could be (taking the example of account creation in a bank):
   * Initial personal details
   * Identity papers verification
   * Reference check
   * Initial amount deposit
 
-These two attributes will be essential to tell the flow engine which process the entity is executing and what is the current step of the process which the entity has just completed, after which it is asking *“what next for me”.*
+These two concepts will tell the flow engine which process the entity is executing and what is the current step of the process which the entity has just completed, after which it is asking *“what next for me”.*
 
-The flow engine will operate just like a rules engine, and will process rules in its repository,  and will arrive at a set of actions to be performed as the next step. If a single action emerges from the rule matching algorithm, then that step will need to be performed. If multiple actions emerge, then all those actions may be performed in parallel, asynchronously.
+The flow engine will operate just like a rules engine, and will process rules in its repository, and will arrive at a set of actions to be performed as the next step. If a single action emerges from the rule matching algorithm, then that step will need to be performed. If multiple actions emerge, then all those actions may be performed in parallel, asynchronously.
 
-If multiple actions emerge from the flow engine, in some cases a special action may be part of the result set: `NEXTSTEP=xyz`. When this appears, it indicates that the entity may execute all the listed actions asynchronously, but must wait for all these asynchronous actions to complete before querying the flow engine again. And when all the actions are complete, it must query the flow engine specifying `xyz` as the value of the `step` attribute. This is a facility to make the flow re-synchronise after breaking into asynchronous concurrent threads.
+If multiple actions emerge from the flow engine, in some cases a special attribute will be part of the result set: `nextstep=refcheck`. When this appears, it indicates that the entity may execute all the listed actions asynchronously, but must wait for all these asynchronous actions to complete before querying the flow engine again. And when all the actions are complete, it must query the flow engine specifying `refcheck` as the value of the `step` attribute. This is a facility to make the flow re-synchronise after breaking into asynchronous concurrent threads.
 
 ## Implementation
 
