@@ -18,7 +18,7 @@ Given this, the rule schema for the WFE may look like this:
 
 ``` json
 "ruleschema": {
-    "class": "customerkyc",
+    "class": "retailcustomer",
     "patternschema": {
         "attr": [{
             "name": "step",
@@ -100,11 +100,11 @@ This set of six attributes of each account opening application can form a solid 
 
 What is called a ruleset in the context of the business rules engine is called a workflow in the context of the workflow engine. A workflow in  Crux defines the steps to be followed to execute a process in the real-world context.
 
-The following is a hyopthetical set of rules for the workflow `customerkyc`.
+The following is a hyopthetical set of rules for the workflow `prioritylending` for entities of class `retailcustomer`.
 ``` json
 "ruleset": {
     "ver": 4,
-    "class": "customerkyc",
+    "class": "retailcustomer",
     "setname": "prioritylending",
     "rules": [{
         "rulepattern": {
@@ -171,6 +171,25 @@ The `ruleactions` block has the following members, some of which are mandatory:
 * `thencall`: optional, string, giving the name of a workflow to call. If this is present, and the pattern of this rule matches the instance, the matching engine does the equivalent of a subroutine call to the named workflow.
 * `elsecall`: optional, string, giving the name of a workflow to call in case the pattern fails to match the instance.
 
+## The step-workflow table
+
+A workflow can have a step which needs to be executed by traversing its own workflow. The Crux WFE can maintain this information, and will inform its client that one of the steps it is returning in its response is in fact supposed to be executed, not as an atomic operation, but as a sequence of steps as per its own workflow. It is up to the client to execute this sub-workflow, as we colloquially refer to it.
+
+This `step_workflow` table contains essentially three fields (plus the usual set of administrative fields):
+* `class`: one of the classes against which workflow schema and rulesets have been defined
+* `step`: one of the steps in the `actionschema.tasks` of the schema for this class. Note that `patternschema.step` has a similar array but also has an extra step ID called `START`. That special step is not acceptable in this column
+* `workflow`: the name of a ruleset
+
+Suppose the record contains the 3-tuple
+```
+("retailcustomer", "aadhaarchk", "aadhaarprocess")
+```
+this will mean that when any entity of class `retailcustomer` is informed that its next step in any workflow is `aadhaarchk`, then this step needs to be performed by the entity walking through the `aadhaarprocess` ruleset. This means that it must now query the WFE with 
+```
+class=retailcustomer, process=aadhaarprocess, step=START
+```
+and step through the ruleset from there, step by step, till it is told that the `aadhaarprocess` is complete. Once this is done, the client may deem that the `aadhaarchk` process of the main workflow is complete, and proceed with the next steps of the main workflow from there.
+
 ## Stepping through a workflow
 
 The workflow engine starts its work when it receives a workflow instance ("entity") and a process name (which is a ruleset name). It steps through the rules in the process one at a time.
@@ -181,6 +200,6 @@ The `rulepattern` of a rule has an array of attributes and values, which are use
 
 As the matching engine steps through rules in the workflow, optionally calling other sub-workflows, it accumulates results in a result set identical to the `actionset` instance of the business rules engine.
 
-XXXXXXXXXXX explain the sub-workflow table and its use XXXXXXXXXXXXXXX
+If the matching engine throws up a result set whose `tasks` list has a step for which there is an entry in the `step_workflow` table, then this auxilliary information too is returned to the client by the WSC outer layer.
 
 In one or other of the calls to the WFE, the matching engine responds with a result set where the properties array will have `done=true`. This is an indication to the client that this process has been traversed till its end, and no further steps remain.
