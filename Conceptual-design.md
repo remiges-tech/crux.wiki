@@ -115,12 +115,12 @@ When the matching engine is traversing the main ruleset, **`RETURN`** and **`EXI
 
 ### Values of properties
 
-The action of a rule may not just specify a task, it may specify key-value pairs. Thus the rules-matching algorithm may not just specify what task is permitted, but may specify the value of an attribute too. For instance, for items in inventory, possible attribute-value settings could be:
+The action of a rule may not just specify a task, it may specify key-value pairs. Thus the rules-matching algorithm may not just specify what task is permitted, but may specify the value of a property too. For instance, for items in inventory, possible property-value settings could be:
 * `shipby=fedex`
 * `shipby=royalmail`
 * `hsncode=9543`
 
-As the matching engine traverses rules one by one, it may encounter a `shipby=fedex` in an earlier rule, and then later a `shipby=dpd` in a rule it matches later. In that case, the earlier assignment will be overriden by the later one. The matching engine will never collect multiple values for one attribute.
+As the matching engine traverses rules one by one, it may encounter a `shipby=fedex` in an earlier rule, and then later a `shipby=dpd` in a rule it matches later. In that case, the earlier assignment will be overriden by the later one. The matching engine will never collect multiple values for one property.
 
 ## Rules engine as workflow engine
 
