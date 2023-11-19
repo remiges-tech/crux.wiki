@@ -173,14 +173,14 @@ The `ruleactions` block has the following members, some of which are mandatory:
 
 ## Stepping through a workflow
 
-The workflow engine starts its work when it receives a workflow instance ("entity") and a process. It steps through the rules in the process one at a time.
+The workflow engine starts its work when it receives a workflow instance ("entity") and a process name (which is a ruleset name). It steps through the rules in the process one at a time.
 
-The workflow instance carries values of all the attributes listed in the `flowschema`. It specifies a value for `step`, which tells the workflow engine what was the step this instance has just completed.
+The workflow instance carries values of all the attributes listed in the `patternschema`. It specifies a value for `step`, which tells the workflow engine what was the step this instance has just completed. The first time that the engine is called, the entity carries the value `START` for the `step` attribute.
 
-The `rulepattern` of a rule has an array of attributes and values, which are used for matching against the attributes of the workflow instance. The `step` attribute in the rule matches against the current step the instance has just completed before querying the WFE. Like the special attribute `step`, there is another special attribute `stepfailed`, of type `bool` which is automatically added in every `patternschema`. The meaning of this attribute is that the previous step failed. This is an extra facility for the workflow author to decide whether to take the flow engine along a different path and come up with a different value for the next step, depending on the success or failure of the previous one. The terms `"step": "aadhaarchk", "stepfailed": "true"` means that the last step in the workflow which was attempted was the Aadhaar identity check, and that step failed.
+The `rulepattern` of a rule has an array of attributes and values, which are used for matching against the attributes of the workflow instance. The `step` attribute in the rule matches against the current step the instance has just completed before querying the WFE. The special attribute `stepfailed`, of type `bool` indicates whether the previous step failed. This is an extra facility for the workflow author to decide whether to take the flow engine along a different path and come up with a different value for the next step, depending on the success or failure of the previous one. The terms `"step": "aadhaarchk", "stepfailed": "true"` means that the last step in the workflow which was attempted was the Aadhaar identity check, and that step failed.
 
-As the matching engine steps through rules in the workflow, optionally calling other sub-workflows, it accumulates results in a result set as in the case of the `actionset` instance of the business rules engine.
+As the matching engine steps through rules in the workflow, optionally calling other sub-workflows, it accumulates results in a result set identical to the `actionset` instance of the business rules engine.
 
-A string in the `tasks` array in an `ActionSet` returned by `doMatch` may refer to either a singular step or to another workflow. It is the job of the caller of `doMatch` to determine whether it is a step or a workflow.
+XXXXXXXXXXX explain the sub-workflow table and its use XXXXXXXXXXXXXXX
 
-The `ActionSet` returned by `doMatch` may contain a property with name `ENDFLOW` (and value `"true"`), and this tells the caller that this workflow is complete. The caller then is expected to stop calling the flow engine asking for what's-next.
+In one or other of the calls to the WFE, the matching engine responds with a result set where the properties array will have `done=true`. This is an indication to the client that this process has been traversed till its end, and no further steps remain.
