@@ -12,7 +12,9 @@ Conceptually, we have workflow processes in a workflow engine. So, each ruleset 
 
 The pattern schema specification is identical here to that used in the BRE. 
 
-In the flow engine, there is no `actionschema`, but a `flowschema`. The flow schema is much simpler than an action schema. The output of a flow engine matching exercise is just the ID of one or more steps. Therefore the flow schema here is a list of possible steps.
+In a workflow engine, the action schema will specify an enumerated list of steps which the ruleset may return. It may also return a property -- only one property is allowed. This property will be called `nextstep`.
+
+Given this, the rule schema for the WFE may look like this:
 
 ``` json
 "ruleschema": {
@@ -21,7 +23,7 @@ In the flow engine, there is no `actionschema`, but a `flowschema`. The flow sch
         "attr": [{
             "name": "step",
             "type": "enum",
-            "vals": [ "START", "initialdoc", "aadhaarcheck", "creditbureauchk", "panchk", "bankdetails", "referenchk", "complete" ],
+            "vals": [ "START", "initialdoc", "aadhaarcheck", "creditbureauchk", "panchk", "bankdetails", "referencechk", "complete" ],
             "descr": "Current step completed"
         },{
             "name": "stepfailed",
@@ -58,15 +60,22 @@ In the flow engine, there is no `actionschema`, but a `flowschema`. The flow sch
             "descr": "Two-character district code from the master table of districts"
         }]
     }
-    "flowschema": {
-        "steps": [ "initialdoc", "aadhaarcheck", "creditbureauchk", "panchk", "bankdetails", "referenchk", "complete" ]
+    "actionschema": {
+        "tasks": [ "initialdoc", "aadhaarcheck", "creditbureauchk", "panchk", "bankdetails", "referencechk", "complete" ],
+        "properties": [ "nextstep", "done" ]
     }
 }
 ```
 In the example above:
 * `class` refers to process (please see explanation above)
-* `patternschema` remains unchanged
-* `actionschema` is replaced with `flowschema` and the structure of `flowschema` is just one array of words. Each word here is an ID of a step. So, the `flowschema.steps` lists all the valid steps which the flow engine may return after matching an entity with the rules. The sequence of words in the`steps` array is totally irrelevant; treat it as a set, not an array. A word cannot have spaces or special characters, and is case-insensitive. The outer layers which allow users to maintain schema will forcibly convert all letters to lower-case.
+* `patternschema` remains unchanged in semantics from that of the business rules engine, but there are the following new attributes always present, and are used by the rule engine to guide the flow of the workflow from one step to the next:
+  * `step`: The list of possible values of this attribute is set (by the rule manager layer of Crux) to the exact same set as given in `tasks` plus an additional value, `START`.
+  * `stepfailed`: always added by the rule manager to every schema, and always of type `boolean`.
+* `actionschema` has two fields, `tasks` and `properties`, just like in the BRE schema.
+  * Each word in the `tasks` array is an ID of a step in the workflow. So, the array lists all the valid steps which the flow engine may return after matching an entity with the rules. The sequence of words in the `tasks` array is irrelevant; treat it as a set, not an array. A word cannot have spaces or special characters, and is case-insensitive. The outer layers which allow users to maintain schema will forcibly convert all letters to lower-case.
+  * the `properties` list will always have exactly two properties: `nextstep` and `done`.
+      * `nextstep`: The WFE outer layer returns the ID of the next step in the `nextstep` property in each response to queries from the engine. Each response from the WFE will carry one or more step IDs in the `tasks` array, and the value of `nextstep` will always be equal to one of these step IDs.
+      * `done`: Each ruleset is supposed to have at least one rule which sets `done=true` when it wishes to indicate to the client that this process flow is complete, and the client must not query the WFE any more, asking for further steps.
 
 The example above attempts to illustrate what a workflow may incorporate when a customer is applying to open a bank account and the workflow engine is guiding the processing centre about the sequence of steps to follow to complete the applicant's KYC (Know Your Customer) process. In this example, the workflow steps will be decided based on the following parameters of the application:
 * `accttype`: whether the account being opened is a current account, a savings account, *etc*
@@ -76,9 +85,14 @@ The example above attempts to illustrate what a workflow may incorporate when a 
 * `refererquality`: an integer which, it is assumed, will have a higher value if the quality of the referer is higher in the bank's eyes
 * `districtcode`: an integer uniquely identifying the district where the applicant is located; customer KYC norms may differ from district to district
 
-This set of six attributes of each account opening application can form a solid foundation to define a rich set of rules of how the KYC process will proceed.
-
-There are two other attributes in the schema, `step` and `stepfailed`. These are used by the rule engine to guide the flow of the workflow from one step to the next, and have been discussed below. They are present in all workflow schema. The list of possible values of the `steps` attribute is automatically set (by the rule manager layer of Crux) to the exact same set as given in `flowschema.steps` plus an additional value, `START` -- the human administrators of Crux are not given the option to violate these rules.
+This set of six attributes of each account opening application can form a solid foundation to define a rich set of rules of how the KYC process will proceed. As per the schema, the KYC process can nagivate through one or more of the following steps:
+* `initialdoc`: initial documentation step
+* `aadhaarcheck`: the Aadhaar identity check, applicable to all Indian resident individuals
+* `creditbureauchk`: a check of credit rating from a credit bureau
+* `panchk`: a verification of the PAN issued by the Indian income tax authorities
+* `bankdetails`: a verification of an existing bank account which the applicant has
+* `referencechk`: a verification of the reference given about the applicant by an existing customer of the bank
+* `complete`: the step which the process reaches upon completion, irrespective of the intermediate sequence of steps
 
 In addition there will always be one additional attribute in the pattern section of each rule -- the `step`. This will specify the current `step` the process is on. The matching engine will look at all the other attributes, the current step the process is at, and will attempt to come up with a specification of the next step (or set of concurrent steps) to execute. That's the entire *raison d'etre* for a workflow engine.
 
