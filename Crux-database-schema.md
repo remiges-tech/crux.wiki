@@ -1,0 +1,1 @@
+These are the database tables the Crux service uses.
