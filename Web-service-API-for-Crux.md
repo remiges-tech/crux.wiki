@@ -3,8 +3,8 @@ This page includes documentation for all web service calls for Crux, including o
 This page will only make sense after the following pages have been studied:
 * [Crux conceptual design](Conceptual-design)
 * [BRE implementation](BRE-Implementation)
-* [Workflow engine implementation)[Workflow-Engine-Implementation)
-* The [access control model)[access-control) for Crux, and for good measure
+* [Workflow engine implementation](Workflow-Engine-Implementation)
+* The [access control model](access-control) for Crux, and for good measure
 * The [Crux database schema](Crux-database-schema)
 
 ## Basic operations, for overall Crux
