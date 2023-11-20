@@ -27,8 +27,6 @@ The BRE must support the following set of operations:
 * Query the BRE and get the list of actions and attributes for an entity:
   * `applyRules()`: submit an entity and pull out the final set of tasks and properties. This call will fail unless the `inputentity` carries all the attributes listed in the schema of its class. This call will take a parameter `trace`, type boolean, which, if `true`, will generate a big runtime trace data structure giving full details of the run of `applyRules()`
 
-The actual API specs will be on [[cruxapi|a separate page]], but the list of operations have been listed here in the typical syntax of API calls just to indicate the operations which the BRE will support. Only when we look at a complete list of operations do we see the entire scope of this system.
-
 All the calls will take `realm` and `app` as parameters. The namespace of the objects will be divided based on this `(realm,app)` tuple.
 
 The database will be, by default, Postgres, but can be any other RDB which supports JSON columns.
