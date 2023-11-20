@@ -2,6 +2,13 @@ This page includes all web service calls for Crux, including the BRE and WFE.
 
 ## Basic operations, for overall Crux
 
+* Rule engine management:
+  * `setConfig()`: set one or more global configuration parameters of the engine
+  * `getConfig()`: get values of one or more global config parameters of the engine
+  * `setAuth()`: set authorization rules to allow access to the engine
+  * `getAuth()`: get authorization rules which control access to the engine
+  * `activate()`/`deactivate()`: takes a `realm` and activates or deactivates the BRE for that realm
+
 ## BRE API
 
 The BRE must support the following set of operations:
@@ -19,12 +26,6 @@ The BRE must support the following set of operations:
   * `rulesetGet()`: get the full ruleset, given the class name and the ruleset name
 * Query the BRE and get the list of actions and attributes for an entity:
   * `applyRules()`: submit an entity and pull out the final set of tasks and properties. This call will fail unless the `inputentity` carries all the attributes listed in the schema of its class. This call will take a parameter `trace`, type boolean, which, if `true`, will generate a big runtime trace data structure giving full details of the run of `applyRules()`
-* Rule engine management:
-  * `setConfig()`: set one or more global configuration parameters of the engine
-  * `getConfig()`: get values of one or more global config parameters of the engine
-  * `setAuth()`: set authorization rules to allow access to the engine
-  * `getAuth()`: get authorization rules which control access to the engine
-  * `activate()`/`deactivate()`: takes a `realm` and activates or deactivates the BRE for that realm
 
 The actual API specs will be on [[cruxapi|a separate page]], but the list of operations have been listed here in the typical syntax of API calls just to indicate the operations which the BRE will support. Only when we look at a complete list of operations do we see the entire scope of this system.
 
