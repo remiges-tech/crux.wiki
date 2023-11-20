@@ -13,3 +13,10 @@ Within a realm, an authorised user with sufficient rights can perform all operat
 Within a realm, Crux allows the creation of one or more "apps" or applications. Schema and rulesets belong to one or other app within a realm. No schema or rulesets can be defined in Crux unless it is tied to an app.
 
 Some users have realm-wide access privileges, which we call "capabilities". A capability is a right to perform a certain operation. If a user is assigned a capability, she can perform the corresponding operation. Some operations are realm-wide, and others are specific to one app. Querying the BRE or WFE for business rules or stepping through a workflow are app-level capabilities. Managing capabilities of users is a realm-level capability -- a user who has this capability can grant and revoke capabilities for any user in a realm.
+
+## Capabilities
+
+### `root`
+
+
+###
