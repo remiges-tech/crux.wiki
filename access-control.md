@@ -4,20 +4,27 @@
 
 This means that Crux is designed from Day 1 to run as a shared service and maintain water-tight separation between organisations or user-groups, each of whom will have full access to manage their own Crux data.
 
-## Of realms and applications
+## Of realms, applications and capabilities
 
-Crux supports the idea of **user realms**. A user is a member of one and only one realm. A realm may map onto an organisation or a user group.
+Crux supports the idea of **user realms**. A user is a member of one and only one realm. In the real world, a realm may map onto an organisation or a user group. If Crux is operated as a SaaS service, a realm may map onto a customer.
 
 Within a realm, an authorised user with sufficient rights can perform all operations which Crux supports. All data, configuration and resources used by Crux are owned by a realm. No user has rights to perform any operation across more than one realm.
 
-There is no capability which allows a user to define a new realm in Crux. Realms are defined *via* channels other than the Crux API. (This means a command-line program will be run on a server which has direct access to the Crux data store, and will add and remove realms.)
+No user may define a new realm in Crux. Realms are defined *via* channels other than the Crux API. (This typically means a command-line program will be run on a server which has direct access to the Crux data store, and will add and remove realms. Therefore, realm management will be done by the same team which installs new versions of Crux software, takes data backups, *etc*.)
 
 Within a realm, Crux allows the creation of one or more "apps" or applications. Schema and rulesets belong to one or other app within a realm. No schema or rulesets can be defined in Crux unless it is tied to an app.
 
-Some users have realm-wide access privileges, which we call "capabilities". A capability is a right to perform a certain operation. If a user is assigned a capability, she can perform the corresponding operation. Some operations are realm-wide, and others are specific to one app. Querying the BRE or WFE for business rules or stepping through a workflow are app-level capabilities. Managing capabilities of users is a realm-level capability -- a user who has this capability can grant and revoke capabilities for any user in a realm.
+The right to do something on a Crux system is called a "capability". Crux supports a set of capabilities; each has a name. Some capabilities are realm-wide, others are per-app. If a user is assigned a capability, she can perform the corresponding operations. Querying the BRE or WFE for business rules or stepping through a workflow are app-level capabilities. Managing capabilities of users is a realm-level capability -- a user who has this capability can grant and revoke capabilities for any user in a realm.
 
-## Capabilities
+## A fundamental view
 
+At the most fundamental level, Crux is all about operating a business rules engine or workflow engine -- everything else are wrappers. These engines work with rules which the client defines in Crux. All rules belong to one app or other. Users and apps belong to realms -- these are N-to-1 relationships.
+
+Therefore, when the Crux API is first used by a new organisation, this organisation must have a realm already defined, and one user with `root` privileges already defined in the identity management system which Crux is using. This is the starting point. From this point, this one user can create apps under her realm, and give users access to these apps, and then others can start creating rule schema, then rules, and then start querying the engine.
+
+## The list of capabilities
+
+This is the list of capabilities Crux supports:
 * **`root`**: Everything which the Crux API allows any user to do will be permitted for a user with this capability. This applies to a realm.
 * **`config`**: This allows the user to edit configuration parameters of the Crux instance. This applies at the realm level.
 * **`auth`**: allows the user to grant and revoke capabilities for a user. Realm-level capability.
