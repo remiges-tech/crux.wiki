@@ -172,7 +172,7 @@ Creates a new app in Crux.
     "descr": "KYC processing for account opening"
 }
 ```
-Both parameters are mandatory. `name` must be a one-word string.
+Both parameters are mandatory. `name` must be a one-word string, which will follow the syntax rules of identifiers in programming languages. `name` must not match any of the reserved names. (Currently, we have only one reserved name, `ALL`. We may add more.) This list of reserved names will be in a source-level constant, `RESERVED_APPNAMES`.
 
 #### Processing
 
@@ -247,7 +247,7 @@ The call will return a list of apps in the realm.
 
 ``` json
 {
-    "data": [{
+    "apps": [{
         "name": "retailbanking",
         "descr": "Retail banking for domestic accounts",
         "createdat": "2024-04-09T22:40:19Z",
@@ -317,7 +317,7 @@ The calling user must have `root` capability.
 The call will return an array something like this:
 ``` json
 {
-    "data": [{
+    "config": [{
         "attr": "LOG_EXPIRY_DAYS",
         "val": "10",
         "ver": 103,
@@ -328,14 +328,160 @@ The call will return an array something like this:
         "ver": 22,
         "by": "kattukaran@domicile.eu"
     }, {
-        "attr": "IP_WHITELIST",
+        "attr": "QUERY_IP_WHITELIST",
         "val": "10.3.100 10.3.97",
         "ver": 33,
         "by": "tonybenett@ipchk.com"
     }]
 }
 ```
-An empty array is an acceptable response from a call which succeeds. The `ver` attribute indicates the version number of the value of attribute, and is incremented with each `setConfig()`. The `by` names the user ID of the user who did the last `setConfig()`.
+An empty array is an acceptable response from a call which succeeds, typically for a new Crux realm. The `ver` attribute indicates the version number of the value of attribute, and is incremented with each `setConfig()`. The `by` names the user ID of the user who did the last `setConfig()`.
+
+All values are returned as strings, even if they semantically mean numeric or boolean quantitites. The Crux config store internally stores all data as strings, and leaves it to the modules which use the values to interpret them as other data types.
 
 ### `capGrant()`
+
+#### Request
+
+``` json
+{
+    "user": "bertramwooster@patchouli.in",
+    "app": [ "retailtrade" ],
+    "cap": [ "schema", "rules" ]
+}
+```
+where
+* `user`: mandatory, the user who is being granted these capabilities
+* `app`: optional, the array of apps for which the capabilities are being granted. For granting realm-level capabilities, the parameter may be omitted. The array, if present, cannot be zero-length.
+* `cap`: mandatory, the non-zero-length array of capabilities being granted. If *M* capabilities are listed in `cap` and *K* apps are in `app`, then each of the *M* capabilities will be granted to the user for each of the *K* apps.
+
+It is acceptable if the `app` parameter contains one or more apps, and the `cap` parameter lists a mix of realm-level and app-level capabilities. The call will intelligently assign the realm-level capabilities to the user and ignore the `app` array for this, and then grant the app-level capabilities for the apps listed.
+
+It is acceptable to grant a user a capability which he already had. The operation is idempotent.
+
+#### Processing
+
+The caller must have `root` or `auth` capabilities.
+
+#### Response
+
+The response will return an empty `data` block in the case of success. The list of errors includes `missing`, to indicate that one of the apps or one of the capabilities listed does not exist.
+
 ### `capRevoke()`
+
+#### Request
+
+``` json
+{
+    "user": "bertramwooster@patchouli.in",
+    "app": [ "retailtrade" ],
+    "cap": [ "schema", "rules" ]
+}
+```
+where the parameters mean exactly the same thing as for `capGrant()`. And like for `capGrant()`, this is an idempotent operation, and therefore it is acceptable to try to revoke a right from a user which she does not have.
+
+There is a special app name which may be passed in the `app` array: `ALL`. If this app name is passed, then all other app names passed are ignored, and the call will treat the request as applying to all apps for which the user has rights.
+
+There is a special capability name, `ALL`, which may be passed in the `cap` array, and this will be treated similarly to `ALL` apps.
+
+#### Processing
+
+The caller must have `root` or `auth` capability.
+
+#### Response
+
+If the call succeeds, the response will have an empty `data` block.
+
+### `capList()`
+
+This call will list the users who have any or all of the capabilities specified.
+
+#### Request
+
+``` json
+{
+    "app": [ "accounts", "sales" ],
+    "cap": [ "root", "rules" ]
+}
+```
+where
+* `app`: optional parameter, an array of apps
+* `cap`: optional, the list of capabilities we are interested in.
+
+Yes, an empty request is acceptable, and it will imply "get all the damned capability grants in the system for everyone, everywhere, for everything".
+
+#### Processing
+
+The caller must have `root` or `auth` capability.
+
+The call will find any user who has been granted any of the `(app, app-level capability)` tuples generated from the `app` and `cap` arrays, and add those details to the result set. After this, the call will see if any of the the capabilities requested is a realm-level one. If yes, it will include all the users who have any of these capabilities.
+
+If the request does not have an `app` parameter, it implies `"app": [ "ALL" ]`. If the request omits the `cap` parameter, ditto.
+
+#### Response
+
+``` json
+{
+    "capabilities": [{
+        "user": "derek@notateam.com",
+        "app": "accounts",
+        "cap": "rules"
+    }, {
+        "user": "derek@notateam.com",
+        "app": "accounts",
+        "cap": "schema"
+    }, {
+        "user": "derek@notateam.com",
+        "cap": "config"
+    }]
+}
+```
+where
+* `caps` is an array of matching user details, and each element specifies
+  * `user`: the user ID
+  * `app`: the app name, in case it's an app-level capability
+  * `cap`: the capability the user has
+
+As is shown here, realm-level capabilities will be reported without the `app` attribute.
+
+It is acceptable for a successful response to have an empty `data` block, if no user has been granted any of the capabilities specified in the request.
+
+Possible errors from this call can be
+* `auth`: for insufficient privilege to perform this operation
+* `missing`: if one of the apps or capabilities named is incorrect or invalid
+
+### `capGet()`
+
+This call will get all the capabilities a user has.
+
+#### Request
+
+``` json
+{
+    "user": "theoden@rohan.middleearth.nz"
+}
+```
+where `user` is a mandatory parameter specifying a user ID whose capabilities are sought.
+
+#### Processing
+
+The caller must have `root` or `auth` capabilities.
+
+#### Response
+
+``` json
+{
+    "capabilities": [{
+        "app": "retail",
+        "cap": "rules"
+    }, {
+        "app": "retail",
+        "cap": "schema"
+    }, {
+        "cap": "auth"
+    }]    
+}
+```
+where the capabilities, with their optional app associations, are listed in an array. It is acceptable for a successful call to respond with an empty `data` object.
+
+The only possible errors from this call will be `auth` (for insufficient privileges) or `missing` (for invalid user ID).
