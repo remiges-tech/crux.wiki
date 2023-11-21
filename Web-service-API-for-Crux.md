@@ -28,7 +28,7 @@ Since all calls are authenticated, all users already operate within their own re
   * `capRevoke()`: revote a user's capability
   * `userDeact()`: inform Crux that this user will not be able to perform any operations on Crux. All capabilities associated with the user will be retained and remembered.
   * `userActivate()`: activate a user, the reverse of `userDeact()`. All capabilities associated with the user will be remembered and will become active.
-  * `activate()`/`deactivate()`: activates or deactivates the BRE for the calling user's realm
+  * `activate()`/`deactivate()`: activates or deactivates Crux for the calling user's realm. A deactivated Crux will allow exactly one call: `activate()`.
 
 ### BRE API
 
