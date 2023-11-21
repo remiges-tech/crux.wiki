@@ -16,11 +16,11 @@ Within a realm, Crux allows the creation of one or more "apps" or applications. 
 
 The right to do something on a Crux system is called a "capability". Crux supports a set of capabilities; each has a name. Some capabilities are realm-wide, others are per-app. If a user is assigned a capability, she can perform the corresponding operations. Querying the BRE or WFE for business rules or stepping through a workflow are app-level capabilities. Managing capabilities of users is a realm-level capability -- a user who has this capability can grant and revoke capabilities for any user in a realm.
 
-## A fundamental view
+## How a Crux instance is bootstrapped
 
 At the most fundamental level, Crux is all about operating a business rules engine or workflow engine -- everything else are wrappers. These engines work with rules which the client defines in Crux. All rules belong to one app or other. Users and apps belong to realms -- these are N-to-1 relationships.
 
-Therefore, when the Crux API is first used by a new organisation, this organisation must have a realm already defined, and one user with `root` privileges already defined in the identity management system which Crux is using. This is the starting point. From this point, this one user can create apps under her realm, and give users access to these apps, and then others can start creating rule schema, then rules, and then start querying the engine.
+Therefore, when the Crux API is first used by a new organisation, this organisation must have a realm already defined, and one user with `root` privileges belonging to this realm already defined in the identity management system (IMS) which Crux is using. This is the starting point. From this point, this one user can create apps under her realm, and give users access to these apps, and then others can start creating rule schema, then rules, and then start querying the engine.
 
 ## The list of capabilities
 
@@ -39,8 +39,8 @@ There are no capabilities which allow a user to create other user accounts, dele
 
 ## Web service calls and capabilities
 
-Capabilities are the gates which web service calls impose when a client makes a request to Crux.
+Capabilities are the gates which web service calls enforce when a client makes a request to Crux.
 
-Every web service call in Crux is authenticated. This means that the caller must have a record in the identity management system (IMS) integrated with Crux, and must first authenticate herself using that IMS, and get a token which must be passed on to Crux for every call. 
+Every web service call in Crux is authenticated. This means that the caller must have a record in the IMS integrated with Crux, and must first authenticate herself using that IMS, and get a token which must be passed on to Crux for every call. 
 
 WHen Crux receives a request, it checks whether the calling user has the capability to perform the operation requested. Some calls require realm-level capabilities, others require app-level ones. Those WSC which require app-level capabilities will always accept an app as a parameter, and will match the calling user's capabilities against that app.
