@@ -280,6 +280,8 @@ An empty array is possible, with `"status": "success"`, if there are no app in t
 
 Every realm in Crux has some configuration parameters which can be set by the authorised user. The meaning of each config parameter is not documented here, only a generic way in which those parameters may be modified. These parameters have a realm-wide scope.
 
+Configuration parameters are persistent, and persist across restarts of Crux. They also carry a version number which auto-increments, indicating that the value has changed.
+
 #### Request
 
 ``` json
@@ -318,15 +320,22 @@ The call will return an array something like this:
     "data": [{
         "attr": "LOG_EXPIRY_DAYS",
         "val": "10",
+        "ver": 103,
+        "by": "davidnichols@tantamount.xyz"
     }, {
         "attr": "RATE_THROTTLE_PER_CALLER",
-        "val": "20"
+        "val": "20",
+        "ver": 22,
+        "by": "kattukaran@domicile.eu"
     }, {
         "attr": "IP_WHITELIST",
-        "val": "10.3.100, 10.3.97"
+        "val": "10.3.100 10.3.97",
+        "ver": 33,
+        "by": "tonybenett@ipchk.com"
     }]
 }
 ```
+An empty array is an acceptable response from a call which succeeds. The `ver` attribute indicates the version number of the value of attribute, and is incremented with each `setConfig()`. The `by` names the user ID of the user who did the last `setConfig()`.
 
 ### `capGrant()`
 ### `capRevoke()`
