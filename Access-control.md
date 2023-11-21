@@ -31,7 +31,8 @@ This is the list of capabilities Crux supports:
 * **`app`**: allows the user to manage apps under the user's realm. Realm-level capability.
 * **`schema`**: allows the user to manage the rule schema for a given app. This user will be able to define and edit the schema. This is an **app-level capability**, *i.e.* the capability will apply only for one or more apps.
 * **`rules`**: allows the user to manage the rulesets for a given app. This user will be able to define and edit rules and rulesets. App-level capability.
-* **`query`**: allows the user to query the rules engine, for both workflow and business rules. App-level capability.
+
+There is no capability to allow a user to query the Crux engine. Any business application can query the Crux engine, with the right credentials, but without user-level capabilities.
 
 None of the capabilities imply any other capability, they are all orthogonal to each other. Of course, in reality, any user with the `root` or `auth` capability can grant himself or herself any other capability, therefore these two capabilities indirectly imply the potential to own all other capabilities.
 
