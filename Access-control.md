@@ -58,4 +58,4 @@ The following operations must be supported by the IMS to integrate with Crux:
 
 The first version of Crux will be released with an integration with IDshield. A future version will offer an optional simple IMS which will be based on a relational database and a set of basic features.
 
-Crux does not create users, delete users, or provide a login screen to allow a user to log in. Crux expects the IMS to provide these functions.
+Crux does not create users, delete users, or provide a login screen to allow a user to log in. Crux expects the IMS to provide these functions and handle these operations.  If the IMS stores personally identifiable information about users, Crux does not require access to those attributes.
