@@ -33,6 +33,6 @@ This is the list of capabilities Crux supports:
 * **`rules`**: allows the user to manage the rulesets for a given app. This user will be able to define and edit rules and rulesets. App-level capability.
 * **`query`**: allows the user to query the rules engine, for both workflow and business rules. App-level capability.
 
-None of the capabilities imply any other capability, they are all orthogonal to each other. Of course, in reality, any user with the `root` or `auth` capability can grant himself or herself any other capability, therefore these capabilities indirectly imply the potential to own all other capabilities.
+None of the capabilities imply any other capability, they are all orthogonal to each other. Of course, in reality, any user with the `root` or `auth` capability can grant himself or herself any other capability, therefore these two capabilities indirectly imply the potential to own all other capabilities.
 
 There are no capabilities which allow a user to create other user accounts, delete user accounts, *etc*. This is because user management is not part of the functional scope of Crux. Users will need to be managed in an identity  management system and Crux will use its services.
