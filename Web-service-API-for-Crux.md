@@ -363,6 +363,8 @@ It is acceptable to grant a user a capability which he already had. The operatio
 
 The caller must have `root` or `auth` capabilities.
 
+The call will check with the IMS (Identity Management System) which Crux is integrated with, to verify that the user ID specified in this call is a valid ID and belongs to the calling user's realm.
+
 #### Response
 
 The response will return an empty `data` block in the case of success. The list of errors includes `missing`, to indicate that one of the apps or one of the capabilities listed does not exist.
@@ -387,6 +389,8 @@ There is a special capability name, `ALL`, which may be passed in the `cap` arra
 #### Processing
 
 The caller must have `root` or `auth` capability.
+
+The call will check with the IMS (Identity Management System) which Crux is integrated with, to verify that the user ID specified in this call is a valid ID and belongs to the calling user's realm.
 
 #### Response
 
@@ -466,6 +470,8 @@ where `user` is a mandatory parameter specifying a user ID whose capabilities ar
 #### Processing
 
 The caller must have `root` or `auth` capabilities.
+
+The call will check with the IMS (Identity Management System) which Crux is integrated with, to verify that the user ID specified in this call is a valid ID and belongs to the calling user's realm.
 
 #### Response
 
