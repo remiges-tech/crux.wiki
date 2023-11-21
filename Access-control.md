@@ -44,3 +44,18 @@ Capabilities are the gates which web service calls enforce when a client makes a
 Every web service call in Crux is authenticated. This means that the caller must have a record in the IMS integrated with Crux, and must first authenticate herself using that IMS, and get a token which must be passed on to Crux for every call. 
 
 WHen Crux receives a request, it checks whether the calling user has the capability to perform the operation requested. Some calls require realm-level capabilities, others require app-level ones. Those WSC which require app-level capabilities will always accept an app as a parameter, and will match the calling user's capabilities against that app.
+
+## Identity management
+
+Crux integrates with any identity management system which can offer a set of services which fit into Crux. Crux defines an interface which the identity management system must implement.
+
+The following operations must be supported by the IMS to integrate with Crux:
+* verify an authentication token submitted by a caller to Crux
+* fetch the list of users belonging to a realm
+* add/delete apps under a given realm
+* grant/revoke capabilities for users
+* fetch a user's account details including the realm the user belongs to and list of capabilities
+
+The first version of Crux will be released with an integration with IDshield. A future version will offer an optional simple IMS which will be based on a relational database and a set of basic features.
+
+Crux does not create users, delete users, or provide a login screen to allow a user to log in. Crux expects the IMS to provide these functions.
