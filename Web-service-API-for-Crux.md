@@ -7,16 +7,30 @@ This page will only make sense after the following pages have been studied:
 * The [access control model](access-control) for Crux, and for good measure
 * The [Crux database schema](Crux-database-schema)
 
-## Basic operations, for overall Crux
+## Authentication and access control
 
-* Rule engine management:
+All web service calls are authenticated. The authentication token is obtained from the Identity Management System (IMS) integrated with your Crux installation. Crux checks that the token is valid, by querying the IMS.
+
+Since all calls are authenticated, all users already operate within their own realm. All operations have their realm as an implicit outer border of their scope.
+
+## Summary of calls
+
+### Basic operations, for overall Crux
+
+* System management:
+  * `appNew()`: create a new app
+  * `appUpdate()`: update any of the attributes of an app
+  * `appDelete()`: delete an existing app
+  * `appList()`: get a list of apps from Crux
   * `setConfig()`: set one or more global configuration parameters of the engine
   * `getConfig()`: get values of one or more global config parameters of the engine
-  * `setAuth()`: set authorization rules to allow access to the engine
-  * `getAuth()`: get authorization rules which control access to the engine
-  * `activate()`/`deactivate()`: takes a `realm` and activates or deactivates the BRE for that realm
+  * `capGrant()`: grant a capability to a user
+  * `capRevoke()`: revote a user's capability
+  * `userDeact()`: inform Crux that this user will not be able to perform any operations on Crux. All capabilities associated with the user will be retained and remembered.
+  * `userActivate()`: activate a user, the reverse of `userDeact()`. All capabilities associated with the user will be remembered and will become active.
+  * `activate()`/`deactivate()`: activates or deactivates the BRE for the calling user's realm
 
-## BRE API
+### BRE API
 
 The BRE must support the following set of operations:
 * Schema management:
@@ -46,7 +60,7 @@ SetConfig() and GetConfig(): we don't know what configs to set, but in principle
 
 SetAuth() and GetAuth(): we will support four capabilities: `root`, `schema`, `rules`, and `applyrules`. These capabilities will apply to a `realm`. These calls will grant or revoke access capabilities to specific users. These two calls themselves can only be called by a user with the `root` capability for that `realm`.
 
-## WFE API
+### WFE API
 
 The list of function calls the Crux client library will have. Some will make calls to the engine, others may not. All client state is maintained outside the engine, therefore, any workflow state to be maintained is done by the client library directly by storing data in a Crux-specific state table in a database.
 
@@ -144,6 +158,120 @@ In any of these cases, the workflow name returned may not be the one sent in the
 
 ### `instanceGet()`
 
-### Auth set/get and config set/get calls
+## Detailed specs
 
-These will be common for BRE and WFE.
+### `appNew()`
+
+Creates a new app in Crux.
+
+#### Request
+
+``` json
+{
+    "name": "acctkyc",
+    "descr": "KYC processing for account opening"
+}
+```
+Both parameters are mandatory. `name` must be a one-word string.
+
+#### Processing
+
+The calling user must have `root` capability.
+
+The call will fail if there is an existing app with the same `name`.
+
+#### Response
+
+If the call succeeds, the response will carry no data. If it fails, then the errors it may return include the usual set of errors plus
+* `exists`: an app with this name already exists
+
+### `appUpdate()`
+
+#### Request
+
+``` json
+{
+    "name": "retailbanking",
+    "descr": "Retail Banking for domestic market"
+}
+```
+Both parameters are mandatory. The `name` must identify an existing app, and the description will be updated to the new value.
+
+#### Processing
+
+The calling user must have `root` capability.
+
+The call will fail if there is no app with the `name` specified.
+
+#### Response
+
+The call will return no data in the response if it succeeds. If it fails, the response will carry the usual set of possible, including:
+* `missing`: there is no app in the system with the `name` given
+
+### `appDelete()`
+
+#### Request
+
+``` json
+{
+    "name": "retailbanking"
+}
+```
+The parameter is mandatory.
+
+#### Processing
+
+The calling user must have `root` capability.
+
+The call will fail if there is no app with the `name` specified, or if there are assets attached to the app. Assets include rule schema and rulesets.
+
+#### Response
+
+The call will return no data if it succeeds. If it fails, the errors it may return will include
+* `missing` for a non-existent app name
+* `nonempty` for when the app has assets attached with it
+
+### `appList()`
+
+#### Request
+
+The call will not take any parameters.
+
+#### Processing
+
+The calling user must have `root` capability.
+
+The call will return a list of apps in the realm.
+
+#### Response
+
+``` json
+{
+    "data": [{
+        "name": "retailbanking",
+        "descr": "Retail banking for domestic accounts",
+        "createdat": "2024-04-09T22:40:19Z",
+        "createdby": "alansoames@kentuckydarbar.com",
+        "nusers": 12,
+        "nrulesetsbre": 5,
+        "nrulesetswfe": 2
+    }, {
+        "name": "logistics",
+        "descr": "Logistics and Shipping",
+        "createdat": "2024-04-09T22:15:43Z",
+        "createdby": "alansoames@kentuckydarbar.com",
+        "nusers": 7,
+        "nrulesetsbre": 3,
+        "nrulesetswfe": 12
+    }]
+}
+```
+where the response carries an array of apps, and for each app, the following details are returned
+* `name`: the unique name of that app
+* `descr`: the description
+* `createdat`, `createdby`: the creation timestamp and username for the app
+* `nusers`: the number of users who have app-specific capabilities for this app
+* `nrulesetsbre`: the number of BRE rulesets for this app
+* `nrulesetswfe`: the number of WFE rulesets for this app
+
+An empty array is possible, with `"status": "success"`, if there are no app in the caller's realm.
