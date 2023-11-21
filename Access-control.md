@@ -53,9 +53,8 @@ Crux integrates with any identity management system which can offer a set of ser
 The following operations must be supported by the IMS to integrate with Crux:
 * verify an authentication token submitted by a caller to Crux
 * fetch the list of users belonging to a realm
-* add/delete apps under a given realm
-* grant/revoke capabilities for users
-* fetch a user's account details including the realm the user belongs to and list of capabilities
+* verify that a given user belongs to a given realm
+* fetch a user's account details including the realm the user belongs to
 
 The first version of Crux will be released with an integration with IDshield. A future version will offer an optional simple IMS which will be based on a relational database and a set of basic features.
 
