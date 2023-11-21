@@ -21,7 +21,7 @@ Since all calls are authenticated, all users already operate within their own re
   * `appNew()`: create a new app
   * `appUpdate()`: update any of the attributes of an app
   * `appDelete()`: delete an existing app
-  * `appList()`: get a list of apps from Crux
+  * `appList()`: get a list of apps
   * `setConfig()`: set one or more global configuration parameters of the engine
   * `getConfig()`: get values of one or more global config parameters of the engine
   * `capGrant()`: grant a capability to a user
@@ -275,3 +275,58 @@ where the response carries an array of apps, and for each app, the following det
 * `nrulesetswfe`: the number of WFE rulesets for this app
 
 An empty array is possible, with `"status": "success"`, if there are no app in the caller's realm.
+
+### `setConfig()`
+
+Every realm in Crux has some configuration parameters which can be set by the authorised user. The meaning of each config parameter is not documented here, only a generic way in which those parameters may be modified. These parameters have a realm-wide scope.
+
+#### Request
+
+``` json
+{
+    "attr": "LOG_EXPIRY_DAYS",
+    "val": "10"
+}
+```
+Both the parameters are mandatory. The first parameter names a configuration attribute and the second supplies a value.
+
+#### Processing
+
+The calling user must have `root` capability.
+
+The attribute internally is set to the value given.
+
+#### Response
+
+The response will carry no data if the call succeeds. The error codes, if the call fails, are the usual suspects.
+
+### `getConfig()`
+
+#### Request
+
+This call will not accept any parameters.
+
+#### Processing
+
+The calling user must have `root` capability.
+
+#### Response
+
+The call will return an array something like this:
+``` json
+{
+    "data": [{
+        "attr": "LOG_EXPIRY_DAYS",
+        "val": "10",
+    }, {
+        "attr": "RATE_THROTTLE_PER_CALLER",
+        "val": "20"
+    }, {
+        "attr": "IP_WHITELIST",
+        "val": "10.3.100, 10.3.97"
+    }]
+}
+```
+
+### `capGrant()`
+### `capRevoke()`
