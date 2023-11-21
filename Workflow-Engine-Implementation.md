@@ -1,6 +1,6 @@
 # Algorithms and data structures for the flow engine
 
-This page is best understood only after studyihg [[BRE Implementation|BRE-Implementation]].
+This page is best understood only after studying [[BRE Implementation|BRE-Implementation]].
 
 Here too, we need a rules schema, rulesets and a matching engine.
 
