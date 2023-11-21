@@ -363,7 +363,7 @@ It is acceptable to grant a user a capability which he already had. The operatio
 
 The caller must have `root` or `auth` capabilities.
 
-The call will check with the IMS (Identity Management System) which Crux is integrated with, to verify that the user ID specified in this call is a valid ID and belongs to the calling user's realm.  If the user ID is invalid in the IMS and Crux had earlier assigned some capabilities to this user, then the call will revoke all capabilities from the user, irrespective of what has been requested.
+The call will check with the IMS (Identity Management System) which Crux is integrated with, to verify that the user ID specified in this call is a valid ID and belongs to the calling user's realm.  If the user ID is invalid in the IMS and Crux had earlier assigned some capabilities to this user, then the call will revoke all capabilities from the user, irrespective of what has been requested. If such a condition occurs, it will be logged in the activity log with high severity and also in the data-change log.
 
 #### Response
 
@@ -390,7 +390,7 @@ There is a special capability name, `ALL`, which may be passed in the `cap` arra
 
 The caller must have `root` or `auth` capability.
 
-The call will check with the IMS (Identity Management System) which Crux is integrated with, to verify that the user ID specified in this call is a valid ID and belongs to the calling user's realm. If the user ID is invalid in the IMS and Crux had earlier assigned some capabilities to this user, then the call will revoke all capabilities from the user, irrespective of what has been requested.
+The call will check with the IMS (Identity Management System) which Crux is integrated with, to verify that the user ID specified in this call is a valid ID and belongs to the calling user's realm. If the user ID is invalid in the IMS and Crux had earlier assigned some capabilities to this user, then the call will revoke all capabilities from the user, irrespective of what has been requested.  If such a condition occurs, it will be logged in the activity log with high severity and also in the data-change log.
 
 #### Response
 
@@ -471,7 +471,7 @@ where `user` is a mandatory parameter specifying a user ID whose capabilities ar
 
 The caller must have `root` or `auth` capabilities.
 
-The call will check with the IMS (Identity Management System) which Crux is integrated with, to verify that the user ID specified in this call is a valid ID and belongs to the calling user's realm.  If the user ID is invalid in the IMS and Crux had earlier assigned some capabilities to this user, then the call will revoke all capabilities from the user, irrespective of everything else.
+The call will check with the IMS (Identity Management System) which Crux is integrated with, to verify that the user ID specified in this call is a valid ID and belongs to the calling user's realm.  If the user ID is invalid in the IMS and Crux had earlier assigned some capabilities to this user, then the call will revoke all capabilities from the user, irrespective of everything else. If such a condition occurs, it will be logged in the activity log with high severity and also in the data-change log.
 
 #### Response
 
