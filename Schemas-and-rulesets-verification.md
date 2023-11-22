@@ -22,5 +22,5 @@ _What about the UI metadata_
 
 ## RuleActions
 
-* Any `thenCall` and `elseCall` values must be the names of rulesets that exist
+* Any rulesets in the `thenCall` and `elseCall` fields must actually exist
 * Any rulesets in the `thenCall` and `elseCall` fields must be for the same class of entities as the current ruleset
