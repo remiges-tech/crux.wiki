@@ -219,7 +219,7 @@ where
 * `app`: optional, the array of apps for which the capabilities are being granted. For granting realm-level capabilities, the parameter may be omitted. The array, if present, cannot be zero-length.
 * `cap`: mandatory, the non-zero-length array of capabilities being granted. If *M* capabilities are listed in `cap` and *K* apps are in `app`, then each of the *M* capabilities will be granted to the user for each of the *K* apps.
 
-It is acceptable if the `app` parameter contains one or more apps, and the `cap` parameter lists a mix of realm-level and app-level capabilities. The call will intelligently assign the realm-level capabilities to the user and ignore the `app` array for this, and then grant the app-level capabilities for the apps listed.
+It is acceptable if the `app` parameter contains one or more apps, and the `cap` parameter lists a mix of realm-level and app-level capabilities. The call will intelligently assign the realm-level capabilities to the user while ignoring the `app` array for this, and then grant the app-level capabilities for the apps listed.
 
 It is acceptable to grant a user a capability which he already had. The operation is idempotent.
 
@@ -228,6 +228,8 @@ It is acceptable to grant a user a capability which he already had. The operatio
 The caller must have `root` or `auth` capabilities.
 
 The call will check with the IMS (Identity Management System) which Crux is integrated with, to verify that the user ID specified in this call is a valid ID and belongs to the calling user's realm.  If the user ID is invalid in the IMS and Crux had earlier assigned some capabilities to this user, then the call will revoke all capabilities from the user, irrespective of what has been requested. If such a condition occurs, it will be logged in the activity log with high severity and also in the data-change log.
+
+The values in `app` and `cap` may be mixed-case, but the system will match the values with records in the repository in a case-insensitive manner.
 
 #### Response
 
@@ -249,6 +251,10 @@ where the parameters mean exactly the same thing as for `capGrant()`. And like f
 There is a special app name which may be passed in the `app` array: `ALL`. If this app name is passed, then all other app names passed are ignored, and the call will treat the request as applying to all apps for which the user has rights.
 
 There is a special capability name, `ALL`, which may be passed in the `cap` array, and this will be treated similarly to `ALL` apps.
+
+If the call has requested `ALL` in the `app` and/or the `cap` arrays, there must be a special log entry in the activity log just to note this fact.
+
+The values in `app` and `cap` may be mixed-case, but the system will match the values with records in the repository in a case-insensitive manner.
 
 #### Processing
 
