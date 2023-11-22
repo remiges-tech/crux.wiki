@@ -6,6 +6,28 @@ All timestamps will be in UTC, in case you haven't read our standards documents.
 
 **(Shit. The "toc" tag which works in the Redmine wiki doesn't work here. And we all know that we can't click an edit button for one section of the wiki page, the way we can do with the Redmine wiki. GitHub's wiki sucks.)**
 
+## `realm`: the master table of realms
+
+Note that there is no web service call to manipulate this table's records. Records appear and disappear here by magic.
+
+This table will have:
+* `id`: an automatically incremented mandatory unique integer
+* `shortname`: mandatory, unique, a one-word string, always in lower-case, following the syntactic rules of identifiers in modern PL
+* `longname`: mandatory, a descriptive string
+* `setby`: mandatory, string
+* `setat`: mandatory, timestamp
+* `payload`: mandatory, JSONB, carrying all sorts of information about the history and geography of this realm.
+
+## `app`: the master table of apps
+
+This table will have:
+* `id`: an automatically incremented mandatory unique integer
+* `realm`: the value of the `realm.shortname` column to which this app belongs
+* `shortname`: mandatory, a one-word string, following the syntactic rules of identifiers in modern PL
+* `longname`: mandatory, a descriptive string
+* `setby`: mandatory, string
+* `setat`: mandatory, timestamp
+
 ## `config`: editable configuration attributes
 
 This table will have
@@ -24,13 +46,13 @@ The `(realm, name)` tuple will be unique.
 This table will have:
 * `id`: mandatory, internally generated auto-incrementing integer, unique key
 * `realm`: mandatory, string, the realm ID
-* `user`: mandatory, the user ID who owns the capability
-* `app`: the app name, in case this capability is an app-level one. Will be NULL for realm-level capabilities.
-* `cap`: mandatory, string, the capability name
+* `user`: mandatory, the user ID who owns the capability. Always lower-case.
+* `app`: the app name, in case this capability is an app-level one. Will be NULL for realm-level capabilities. Will have the same case as is used in the `app` table.
+* `cap`: mandatory, string, the capability name. Always lower-case.
 * `from`: timestamp, may be NULL. If present, it indicates a start time after which this record will be active.
 * `to`: timestamp, may be NULL. If present, it indicates an expiry timestamp for this record.
 * `setat`: mandatory, timestamp, the time at which the `capGrant()` was called
-* `setby`: mandatory, user ID of the user who did the `capGrant()` call
+* `setby`: mandatory, user ID of the user who did the `capGrant()` call. Always lower-case.
 
 Any revocations of cap-grants must be reported in full to the data-change log, reproducing the entire record which is being deleted, with all its fields.
 
