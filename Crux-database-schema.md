@@ -39,7 +39,7 @@ This table will have
 
 The `(realm, name)` tuple will be unique.
 
-## `capgrants`: user-capability mappings
+## `capgrant`: user-capability mappings
 
 This table will have:
 * `id`: mandatory, internally generated auto-incrementing integer, unique key
