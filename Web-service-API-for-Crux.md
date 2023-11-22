@@ -9,7 +9,7 @@ This page will only make sense after the following pages have been studied:
 
 ## Authentication and access control
 
-All web service calls are authenticated. The authentication token is obtained from the Identity Management System (IMS) integrated with your Crux installation. Crux checks that the token is valid, by querying the IMS.
+Almost all web service calls are authenticated. The authentication token is obtained from the Identity Management System (IMS) integrated with your Crux installation. Crux checks that the token is valid, by querying the IMS.
 
 Since all calls are authenticated, all users already operate within their own realm. All operations have their realm as an implicit outer border of their scope.
 
