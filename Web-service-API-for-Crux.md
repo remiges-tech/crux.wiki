@@ -454,6 +454,8 @@ The body of this request will be empty.
 
 The caller must the `root` capability.
 
+The call is idempotent.
+
 #### Response
 
 If the call is successful, the `data` block will be empty. Possible errors include `auth`.
@@ -462,7 +464,7 @@ If the call is successful, the `data` block will be empty. Possible errors inclu
 
 This call will deactivate an active Crux instance or one realm.
 
-A deactivated Crux instance will only act upon and process the `activate()` call.
+A deactivated Crux instance will only act upon and process the `activate()` call. All other calls, including subsequent calls to `deactivate()`, will return with the `inactive` error code.
 
 #### Request
 
@@ -471,6 +473,8 @@ The request will take no parameters.
 #### Processing
 
 The calling user must have the `root` capability.
+
+This call is not idempotent. Only the first `deactivate()` in a sequence will return success if the caller has the capabilities for the call. Subsequent calls will return with the `inactive` error code.
 
 #### Response
 
