@@ -284,6 +284,8 @@ where
 
 Yes, an empty request is acceptable, and it will imply "get all the damned capability grants in the system for everyone, everywhere, for everything".
 
+The values in `app` and `cap` may be mixed-case, but the system will match the values with records in the repository in a case-insensitive manner.
+
 #### Processing
 
 The caller must have `root` or `auth` capability.
@@ -298,11 +300,11 @@ If the request does not have an `app` parameter, it implies `"app": [ "ALL" ]`. 
 {
     "capabilities": [{
         "user": "derek@notateam.com",
-        "app": "accounts",
+        "app": "Accounts",
         "cap": "rules"
     }, {
         "user": "derek@notateam.com",
-        "app": "accounts",
+        "app": "Accounts",
         "cap": "schema"
     }, {
         "user": "derek@notateam.com",
