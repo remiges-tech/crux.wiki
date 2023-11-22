@@ -14,7 +14,7 @@ All web service calls are authenticated. The authentication token is obtained fr
 Since all calls are authenticated, all users already operate within their own realm. All operations have their realm as an implicit outer border of their scope.
 
 
-# Detailed specs: management API
+# The management API
 
 ## `appNew()`
 
@@ -452,7 +452,7 @@ The body of this request will be empty.
 
 #### Processing
 
-The caller must the `root` capability.
+The caller must have the `root` capability.
 
 The call is idempotent.
 
@@ -479,3 +479,219 @@ This call is not idempotent. Only the first `deactivate()` in a sequence will re
 #### Response
 
 If the call is successful, the `data` block will be empty. Possible errors include `auth`.
+
+# The BRE operations API
+
+These web service calls will allow callers to 
+* manage ruleset schemas
+* manage rulesets
+* get business rules by querying the business rules engine (BRE)
+
+## `BREschemaNew()`
+
+#### Request
+
+#### Processing
+
+#### Response
+
+## `BREschemaUpdate()`
+
+#### Request
+
+#### Processing
+
+#### Response
+
+## `BREschemaDelete()`
+
+#### Request
+
+#### Processing
+
+#### Response
+
+## `BREschemaList()`
+
+#### Request
+
+#### Processing
+
+#### Response
+
+## `BREschemaGet()`
+
+#### Request
+
+#### Processing
+
+#### Response
+
+## `BRErulesetNew()`
+
+#### Request
+
+#### Processing
+
+#### Response
+
+## `BRErulesetUpdate()`
+
+#### Request
+
+#### Processing
+
+#### Response
+
+## `BRErulesetDelete()`
+
+#### Request
+
+#### Processing
+
+#### Response
+
+## `BRErulesetList()`
+
+#### Request
+
+#### Processing
+
+#### Response
+
+## `BRErulesetGet()`
+
+#### Request
+
+#### Processing
+
+#### Response
+
+## `BREapplyRules()`
+
+#### Request
+
+#### Processing
+
+#### Response
+
+
+# The workflow operations API
+
+These web service calls will allow callers to
+* manage ruleset schemas
+* manage rulesets
+* step through a workflow process by querying the workflow engine (WFE)
+
+## `WFschemaNew()`
+
+#### Request
+
+#### Processing
+
+#### Response
+
+## `WFschemaUpdate()`
+
+#### Request
+
+#### Processing
+
+#### Response
+
+## `WFschemaDelete()`
+
+#### Request
+
+#### Processing
+
+#### Response
+
+## `WFschemaList()`
+
+#### Request
+
+#### Processing
+
+#### Response
+
+## `WFschemaGet()`
+
+#### Request
+
+#### Processing
+
+#### Response
+
+## `WorkflowNew()`
+
+#### Request
+
+#### Processing
+
+#### Response
+
+## `WorkflowUpdate()`
+
+#### Request
+
+#### Processing
+
+#### Response
+
+## `WorkflowDelete()`
+
+#### Request
+
+#### Processing
+
+#### Response
+
+## `WorkflowList()`
+
+#### Request
+
+#### Processing
+
+#### Response
+
+## `WorkflowGet()`
+
+#### Request
+
+#### Processing
+
+#### Response
+
+## `WFinstanceNew()`
+
+#### Request
+
+#### Processing
+
+#### Response
+
+## `WFinstanceMarkDone()`
+
+#### Request
+
+#### Processing
+
+#### Response
+
+## `WFinstanceList()`
+
+## `WFinstanceAbort()`
+
+## `WFinstanceGet()`
+
+## `WFsimpleInstanceNew()`
+
+## `WFsimpleInstanceMarkDone()`
+
+## `WFsimpleInstanceList()`
+
+## `WFsimpleInstanceAbort()`
+
+## `WFsimpleInstanceGet()`
+
