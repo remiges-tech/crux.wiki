@@ -201,7 +201,7 @@ Both parameters are mandatory. The `name` must identify an existing app, and the
 
 The calling user must have `root` capability.
 
-The call will fail if there is no app with the `name` specified.
+The call will fail if there is no app with the `name` specified. For maintaining uniqueness of app names, case will not be distinguishing. In other words, the system will not allow an app to have the name `RetailBanking` if there is already an app named `retailBANKING`. Similarly, it's acceptable for an app in the system to be called `RetailBANKING` and `appUpdate()` to pass the app name as `retailbanking`, and the system will match this value with the existing app. Case is not distinguishing.
 
 #### Response
 
@@ -282,6 +282,8 @@ Every realm in Crux has some configuration parameters which can be set by the au
 
 Configuration parameters are persistent, and persist across restarts of Crux. They also carry a version number which auto-increments, indicating that the value has changed.
 
+The question we have deftly side-stepped in this spec is: will there be a pre-defined set of valid config attributes? Internally, the answer HAS TO BE yes, but till now, we haven't firmed this up, therefore let's just go ahead and build the valid config list as we build Crux. The universe is not linear.
+
 #### Request
 
 ``` json
@@ -340,6 +342,12 @@ An empty array is an acceptable response from a call which succeeds, typically f
 All values are returned as strings, even if they semantically mean numeric or boolean quantitites. The Crux config store internally stores all data as strings, and leaves it to the modules which use the values to interpret them as other data types.
 
 ### `capGrant()`
+
+This call grants a capability or multiple capabilities to a user.
+
+All capability handling code in Crux which translates from internal enums to external JSON variables carrying strings, will have the benefit of two source-level constants, which will be Go arrays of strings:
+* `CAPLIST_REALMLEVEL`
+* `CAPLIST_APPLEVEL`
 
 #### Request
 
