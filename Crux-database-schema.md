@@ -71,4 +71,21 @@ Both `deactivate()` and `userDeactivate()` will create records in this table; `a
 
 ## `schema`: table of all schema
 
+This table will contain
+* `id`: mandatory, unique, auto-incremented integer
+* `realm`: mandatory, string, the realm ID
+* `BRWF`: mandatory, single char, `B` to indicate that this is a business rules schema, `W` to indicate that this is a workflow schema
+* `class`: the name of a class, strictly lower-case, syntactic rules of identifiers for modern PL
+* `patternschema`: mandatory, a JSONB block holding the pattern schema for the class
+* `actionschema`: mandatory, a JSONB block holding the action schema for the class
+
+The tuple `(realm, BRWF, class)` will be unique.
+
 ## `ruleset`: table of all rulesets
+
+This table will contain
+* `id`: mandatory, unique, auto-incremented integer
+* `realm`: mandatory, string, the realm ID
+* `BRWF`: mandatory, single char, `B` to indicate that this is a business rules schema, `W` to indicate that this is a workflow schema
+* `class`: the name of a class, strictly lower-case, syntactic rules of identifiers for modern PL
+* `rulesetname`: 
