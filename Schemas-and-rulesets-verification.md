@@ -4,7 +4,7 @@
 
 * Each `valtype` must be in the list of [supported valtypes](https://github.com/remiges-tech/crux/wiki/BRE-Implementation#representing-the-schema-of-patterns)
 * If `valtype` is `enum`, the `vals` array, which contains the all the possible valid `enum` values, must be non-empty
-* ??? The pattern schema must contain at least one attribute ??? _This only makes sense for BRE, not for WFE..._
+* The pattern schema must contain at least one attribute
 
 _What about the UI metadata_
 
