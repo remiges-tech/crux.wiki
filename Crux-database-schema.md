@@ -4,8 +4,6 @@ These will need to be in a database which can be accessed from multiple Crux ser
 
 All timestamps will be in UTC, in case you haven't read our standards documents.
 
-**(Shit. The "toc" tag which works in the Redmine wiki doesn't work here. And we all know that we can't click an edit button for one section of the wiki page, the way we can do with the Redmine wiki. GitHub's wiki sucks.)**
-
 ## `realm`: the master table of realms
 
 Note that there is no web service call to manipulate this table's records. Records appear and disappear here by magic.
