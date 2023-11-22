@@ -25,7 +25,18 @@ _What about the UI metadata_
 * Any rulesets in the `thenCall` and `elseCall` fields must actually exist
 * Any rulesets in the `thenCall` and `elseCall` fields must be for the same class of entities as the current ruleset
 
+
+
+
+
+
+
+
+
+
 # Workflows only: additional schema verification
+
+These workflow-only checks are in addition to the checks above for all schemas
 
 * The `patternschema` must contain an attribute with name `step` and type `enum`
   * The `vals` array of valid enum values must contain a value `START`
@@ -33,3 +44,9 @@ _What about the UI metadata_
 * `properties` in `actionschema` must contain exactly two elements, `nextstep`and `done`
 
 # Workflows only: additional rulesets verification
+
+These workflow-only checks are in addition to the checks above for all rulesets
+
+* Each `rulepattern` must contain at least one of `step` and `stepfailed`
+* `properties` must contain exactly one of `nextstep=[some non-empty string]` or `done=true`
+* `tasks` is allowed to be empty only if `done=true` is in `properties`
