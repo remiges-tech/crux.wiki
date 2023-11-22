@@ -74,20 +74,27 @@ Both `deactivate()` and `userDeactivate()` will create records in this table; `a
 This table will contain
 * `id`: mandatory, unique, auto-incremented integer
 * `realm`: mandatory, string, the realm ID
+* `app`: mandatory, string, the app name
 * `BRWF`: mandatory, single char, `B` to indicate that this is a business rules schema, `W` to indicate that this is a workflow schema
 * `class`: mandatory, string, the name of a class, strictly lower-case, syntactic rules of identifiers for modern PL
+* `ver`: mandatory, integer
 * `patternschema`: mandatory, a JSONB block holding the pattern schema for the class
 * `actionschema`: mandatory, a JSONB block holding the action schema for the class
 
-The tuple `(realm, BRWF, class)` will be unique.
+The tuple `(realm, BRWF, class, ver)` will be unique.
 
 ## `ruleset`: table of all rulesets
 
 This table will contain
 * `id`: mandatory, unique, auto-incremented integer
 * `realm`: mandatory, string, the realm ID
+* `app`: mandatory, string, the app name
 * `BRWF`: mandatory, single char, `B` to indicate that this is a business rules schema, `W` to indicate that this is a workflow schema
 * `class`: mandatory, string, the name of a class, strictly lower-case, syntactic rules of identifiers for modern PL
 * `setname`: mandatory, string, the  name of the ruleset, strictly lower-case, syntactic rules of identifiers for modern PL
+* `schemaver`: mandatory, integer, specifies which version of the schema for this ruleset's class to connect this ruleset with
+* `ver`: mandatory, integer
 * `is_internal`: mandatory, boolean. `true` indicates that this ruleset has not been defined by a human, but by the rule manager front-end. This flag has bearing only on the rule manager GUI operation.
 * `ruleset`: mandatory, a JSONB block with the ruleset as an array of rules
+
+The tuple `(realm, BRWF, class, setname, ver)` will be unique
