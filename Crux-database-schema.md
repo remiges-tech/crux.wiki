@@ -75,7 +75,7 @@ This table will contain
 * `id`: mandatory, unique, auto-incremented integer
 * `realm`: mandatory, string, the realm ID
 * `BRWF`: mandatory, single char, `B` to indicate that this is a business rules schema, `W` to indicate that this is a workflow schema
-* `class`: the name of a class, strictly lower-case, syntactic rules of identifiers for modern PL
+* `class`: mandatory, string, the name of a class, strictly lower-case, syntactic rules of identifiers for modern PL
 * `patternschema`: mandatory, a JSONB block holding the pattern schema for the class
 * `actionschema`: mandatory, a JSONB block holding the action schema for the class
 
@@ -87,5 +87,7 @@ This table will contain
 * `id`: mandatory, unique, auto-incremented integer
 * `realm`: mandatory, string, the realm ID
 * `BRWF`: mandatory, single char, `B` to indicate that this is a business rules schema, `W` to indicate that this is a workflow schema
-* `class`: the name of a class, strictly lower-case, syntactic rules of identifiers for modern PL
-* `rulesetname`: 
+* `class`: mandatory, string, the name of a class, strictly lower-case, syntactic rules of identifiers for modern PL
+* `setname`: mandatory, string, the  name of the ruleset, strictly lower-case, syntactic rules of identifiers for modern PL
+* `is_internal`: mandatory, boolean. `true` indicates that this ruleset has not been defined by a human, but by the rule manager front-end. This flag has bearing only on the rule manager GUI operation.
+* `ruleset`: mandatory, a JSONB block with the ruleset as an array of rules
