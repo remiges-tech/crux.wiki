@@ -58,7 +58,17 @@ Just having an `isdeleted` field may not be good enough for this table, since re
 
 If we use the `isdeleted` approach to record deletion, then the tuple `(realm, user, app, cap, setat)` will be a unique key. If not, then `(realm, user, app, cap)` will be a unique key. This means that the system cannot remember multiple capability grants for the same tuple of `(realm, user, app, cap)` with different values of `from` and `to`. The system does not allow you to "queue" capability grants for multiple different slices of time in the future for the same `(user, app, cap)` tuple.
 
-## `schema`: table of all schema
+## `deactivated`: all deactivated things
 
+This table will have:
+* `id`: mandatory, unique, auto-incremented integer
+* `realm`: mandatory, string, the realm ID
+* `user`: optional, string, the user ID of a deactivated user, may be NULL for realm-level deactivation
+* `deactby`: mandatory, string, the user ID which called the `deactivate()` or `userDeactivate()` call
+* `deactat`: mandatory, timestamp, the time at which the deactivation happened
+
+Both `deactivate()` and `userDeactivate()` will create records in this table.
+
+## `schema`: table of all schema
 
 ## `ruleset`: table of all rulesets
