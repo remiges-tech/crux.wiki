@@ -6,8 +6,6 @@
 * If `valtype` is `enum`, the `vals` array, which contains the all the possible valid `enum` values, must be non-empty
 * The pattern schema must contain at least one attribute
 
-_What about the UI metadata_
-
 ## Action-schemas
 
 * Either `tasks` or `properties` must contain at least one element in the `actionschema` for each `class`
