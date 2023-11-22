@@ -2,14 +2,25 @@
 
 ## Pattern schemas
 
-* The pattern schema must contain at least one attribute
 * Each `valtype` must be in the list of [supported valtypes](https://github.com/remiges-tech/crux/wiki/BRE-Implementation#representing-the-schema-of-patterns)
 * If `valtype` is `enum`, the `vals` array, which contains the all the possible valid `enum` values, must be non-empty
+* ??? The pattern schema must contain at least one attribute ??? _This only makes sense for BRE, not for WFE..._
 
 _What about the UI metadata_
 
 ## Action schemas
 
-* Either `tasks` or `properties` must contain at least one element in the `ruleschema` for each `class`
+* Either `tasks` or `properties` must contain at least one element in the `actionschema` for each `class`
 
 # Verification of rulesets
+
+## RulePatterns
+
+* Each `attrname` must be present in the pattern-schema
+* Each `attrval` must be of the correct type given its `attrname`, as specified in the pattern-schema
+* Each `op` must be in the list of [supported ops](https://github.com/remiges-tech/crux/wiki/BRE-Implementation#representing-a-rules-pattern)
+
+## RuleActions
+
+* Any `thenCall` and `elseCall` values must be the names of rulesets that exist
+* Any rulesets in the `thenCall` and `elseCall` fields must be for the same class of entities as the current ruleset
