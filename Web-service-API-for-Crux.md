@@ -396,7 +396,7 @@ The possible errors from this call will be `auth` (for insufficient privileges) 
 
 ## `userDeactivate()`
 
-Deactivating a user prevents the user from invoking any web service of Crux. A user with the `root` capability cannot be deactivated. A deactivated user is in the same state of privileges as a user who has no capabilities granted, except that she gets all her capabilities back in one shot if her account is reactivated.
+Deactivating a user prevents the user from invoking any web service of Crux. The last active user with the `root` capability cannot be deactivated. Any web service call attempted by a deactivated user will return with the error code `inactive`.
 
 #### Request
 
