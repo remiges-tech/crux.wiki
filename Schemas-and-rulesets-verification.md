@@ -20,6 +20,7 @@
 
 ## Rule-actions
 
+* The elements of `tasks` and `properties` must also be present in the `actionschema`
 * Any rulesets in the `thenCall` and `elseCall` fields must actually exist
 * Any rulesets in the `thenCall` and `elseCall` fields must be for the same class of entities as the current ruleset
 
