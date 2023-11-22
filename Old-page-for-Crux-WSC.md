@@ -1,0 +1,161 @@
+This page includes documentation for all web service calls for Crux, including overall management, the BRE and WFE.
+
+This page will only make sense after the following pages have been studied:
+* [Crux conceptual design](Conceptual-design)
+* [BRE implementation](BRE-Implementation)
+* [Workflow engine implementation](Workflow-Engine-Implementation)
+* The [access control model](access-control) for Crux, and for good measure
+* The [Crux database schema](Crux-database-schema)
+
+## Authentication and access control
+
+All web service calls are authenticated. The authentication token is obtained from the Identity Management System (IMS) integrated with your Crux installation. Crux checks that the token is valid, by querying the IMS.
+
+Since all calls are authenticated, all users already operate within their own realm. All operations have their realm as an implicit outer border of their scope.
+
+## Summary of calls
+
+### Basic operations, for overall Crux
+
+* System management:
+  * `appNew()`: create a new app
+  * `appUpdate()`: update any of the attributes of an app
+  * `appDelete()`: delete an existing app
+  * `appList()`: get a list of apps
+  * `setConfig()`: set one or more global configuration parameters of the engine
+  * `getConfig()`: get values of one or more global config parameters of the engine
+  * `capGrant()`: grant a capability to a user
+  * `capRevoke()`: revote a user's capability
+  * `userDeact()`: inform Crux that this user will not be able to perform any operations on Crux. All capabilities associated with the user will be retained and remembered.
+  * `userActivate()`: activate a user, the reverse of `userDeact()`. All capabilities associated with the user will be remembered and will become active.
+  * `activate()`/`deactivate()`: activates or deactivates Crux for the calling user's realm. A deactivated Crux will allow exactly one call: `activate()`.
+
+### BRE API
+
+The BRE must support the following set of operations:
+* Schema management:
+  * `schemaAdd()`: add a new rule schema, for a new class
+  * `schemaUpdate()`: update an existing schema
+  * `schemaDelete()`: delete an existing schema
+  * `schemaList()`: list all the schema for all classes
+  * `schemaGet()`: get the full schema for one class, given the class name
+* Ruleset management:
+  * `rulesetAdd()`: add a new ruleset for a class, with one or more rules
+  * `rulesetUpdate()`: update an existing ruleset
+  * `rulesetDelete()`: delete a ruleset
+  * `rulesetList()`: list all rulesets for a class
+  * `rulesetGet()`: get the full ruleset, given the class name and the ruleset name
+* Query the BRE and get the list of actions and attributes for an entity:
+  * `applyRules()`: submit an entity and pull out the final set of tasks and properties. This call will fail unless the `inputentity` carries all the attributes listed in the schema of its class. This call will take a parameter `trace`, type boolean, which, if `true`, will generate a big runtime trace data structure giving full details of the run of `applyRules()`
+
+All the calls will take `realm` and `app` as parameters. The namespace of the objects will be divided based on this `(realm,app)` tuple.
+
+The database will be, by default, Postgres, but can be any other RDB which supports JSON columns.
+
+The schema CRUD calls will take a `class` as parameter. A specific schema will have a unique `(realm,app,class)` tuple in the entire system.
+
+The CRUD calls for schema update and delete calls will supply a value of `ver` which will need to match the one in the DB. The call will return success and in the case of update, the new version, which will be one more than the one supplied in the request. The same version control will apply to rulesets.
+
+SetConfig() and GetConfig(): we don't know what configs to set, but in principle the calls are a good idea. The configs will apply only to the corresponding `realm`.
+
+SetAuth() and GetAuth(): we will support four capabilities: `root`, `schema`, `rules`, and `applyrules`. These capabilities will apply to a `realm`. These calls will grant or revoke access capabilities to specific users. These two calls themselves can only be called by a user with the `root` capability for that `realm`.
+
+### WFE API
+
+The list of function calls the Crux client library will have. Some will make calls to the engine, others may not. All client state is maintained outside the engine, therefore, any workflow state to be maintained is done by the client library directly by storing data in a Crux-specific state table in a database.
+
+### `schemaAdd()`
+
+### `schemaUpdate()`
+
+### `schemaDelete()`
+
+### `schemaDelete()`
+
+### `schemaGet()`
+
+### `workflowAdd()`
+
+### `workflowUpdate()`
+
+### `workflowDelete()`
+
+### `workflowDelete()`
+
+### `workflowGet()`
+
+### `new()`
+
+This call will create a new record for a new instance in the workflow state table.
+
+#### Request
+
+* instance ID: string
+* workflow: string, name of the workflow set with which the traversal will be started
+* other administrative fields like who, which application, which module, blah blah
+* `trace`: boolean. If `true`, it will generate a trace data structure of everything done during the call, and return this in the response.
+
+#### Operation
+
+This call will create a record in the workflow state table with `step = START`, `done = false`.
+
+#### Response
+
+* row: integer, unique key, internally generated
+
+### `mark_done()`
+
+This function will retrieve the current step of this workflow instance from the workflow state table, call the workflow engine, get its response, update the table, and return the response to the caller.
+
+#### Request
+
+* instance ID: string
+* instancedata: array of `struct cruxinstanceattr` (defined elsewhere)
+* workflow: string, as supplied in the `new()` call or as returned from a previous call to `get_next()`
+* step: string, as returned from a previous call to `get_next()`
+* stepsucceeded: boolean, specifying whether the current step succeeded or failed
+* `trace`: boolean. If `true`, it will generate a trace data structure of everything done during the call, and return this in the response.
+
+
+#### Operation
+
+This call will pull out the unique record matching the 3-tuple (instance, workflow, step) from the state table and attempt to mark it `done = true`. At that point, one of three scenarios is possible:
+* this step is a sequential step, the workflow is not complete, and there are no concurrent steps executing. In that case, the call will query the workflow engine, get the next step, and return this to the caller. The next step could be `END`, in which case the following will be done:
+  * the code will delete the record from the state table
+  * before deleting, it will check whether this flow has a `parent` flow. If yes, then it will check whether this is the the last of a set of concurrent steps of the parent to complete
+    * if no, it will return just `ok = true` to the caller, and not provide any other details
+    * if yes, then it will
+      * clean up all records of all siblings, including itself, from the state table
+      * call the workflow engine passing it the `next` step as the current step, and query what is the next step for the parent flow
+      * do this iteratively, "rolling up" the parent flow, then the grandparent flow, till
+        * it either reaches an incomplete ancestor flow, in which case it'll return the next step for this ancestor to the caller, or
+        * it reaches the root of the flow tree for this instance, and that root flow is found to have reached its end, in which case it will return the name of the root workflow and indicate completion of that workflow to the caller.
+* this step is one of a set of concurrent steps, and other steps are still executing. In that case, the code will just return `ok = true` and no additional information. The caller is expected to assume that nothing more needs to be done for this workflow here at the moment.
+* this step is one of a set of concurrent steps, and all other steps have completed. In that case, the code will clean up all records of all siblings, call the workflow engine using `next` as the value of the current step, and proceed to "roll up" this flow into its parent as described earlier. The value it will return will depend on what the code discovers about its ancestor flows, as described earlier.
+
+#### Response
+
+Either
+* workflow name
+* array of one or more step objects, each object with
+  * stepname
+  * sub-workflow name
+* nextstep name (optional)
+
+Or (when the root flow has reached its end)
+* workflow name
+* `completed = true` 
+
+Or (when the current step or one of its ancestors is a member of a concurrent set and other steps in the set are executing)
+* workflow name
+* `ok = true`
+
+In any of these cases, the workflow name returned may not be the one sent in the request, in case sub-workflows are "rolled up" and parent workflows are reached.
+
+### `instanceList()`
+
+### `instanceAbort()`
+
+### `instanceGet()`
+
+See the [detailed spec page](Web-service-API-for-Crux) for the actual specs. This page is just old notes for writing that page.
