@@ -67,7 +67,7 @@ This table will have:
 * `deactby`: mandatory, string, the user ID which called the `deactivate()` or `userDeactivate()` call
 * `deactat`: mandatory, timestamp, the time at which the deactivation happened
 
-Both `deactivate()` and `userDeactivate()` will create records in this table.
+Both `deactivate()` and `userDeactivate()` will create records in this table; `activate()` and `userActivate()` will remove them.
 
 ## `schema`: table of all schema
 
