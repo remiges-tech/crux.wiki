@@ -30,5 +30,6 @@ _What about the UI metadata_
 * The `patternschema` must contain an attribute with name `step` and type `enum`
   * The `vals` array of valid enum values must contain a value `START`
 * The `patternschema` must also contain an attribute with name `stepfailed` and type `bool`
+* `properties` in `actionschema` must contain exactly two elements, `nextstep`and `done`
 
 # Workflows only: additional rulesets verification
