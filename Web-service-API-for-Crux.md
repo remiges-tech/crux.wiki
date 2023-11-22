@@ -310,15 +310,21 @@ If the request does not have an `app` parameter, it implies `"app": [ "ALL" ]`. 
     "capabilities": [{
         "user": "derek@notateam.com",
         "app": "Accounts",
-        "cap": "rules"
+        "cap": "rules",
+        "setat": "some timestamp",
+        "setby": "user@somewhere.com"
     }, {
         "user": "derek@notateam.com",
         "app": "Accounts",
         "cap": "schema"
+        "setat": "some timestamp",
+        "setby": "user@somewhere.com"
     }, {
         "user": "derek@notateam.com",
         "cap": "config",
         "from": "2024-04-01T05:30:00Z"
+        "setat": "some timestamp",
+        "setby": "user@somewhere.com"
     }]
 }
 ```
@@ -328,6 +334,7 @@ where
   * `app`: the app name, in case it's an app-level capability
   * `cap`: the capability the user has
   * `from` and `to`: present in case the capability record had start and end times set
+  * `setby` and `setat`: mandatory in each record, carrying administrative data
 
 As is shown here, realm-level capabilities will be reported without the `app` attribute.
 
@@ -362,14 +369,20 @@ The call will check with the IMS (Identity Management System) which Crux is inte
 {
     "capabilities": [{
         "app": "retail",
-        "cap": "rules"
+        "cap": "rules",
+        "setby": "someone@nowhere.in",
+        "setat": "some timestamp"
     }, {
         "app": "retail",
         "cap": "schema"
+        "setby": "someone@nowhere.in",
+        "setat": "some timestamp"
     }, {
         "cap": "auth",
         "from": "2024-05-01T05:30:00Z",
         "to": "2024-05-31T05:29:59Z",
+        "setby": "someone@nowhere.in",
+        "setat": "some timestamp"
     }]    
 }
 ```
