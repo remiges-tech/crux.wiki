@@ -57,3 +57,8 @@ Any revocations of cap-grants must be reported in full to the data-change log, r
 Just having an `isdeleted` field may not be good enough for this table, since records will keep getting added and removed here, and very similar records may get added today, removed next week, and added again next month. But if we all feel that the `isdeleted` flag is a good idea, we can do that too.
 
 If we use the `isdeleted` approach to record deletion, then the tuple `(realm, user, app, cap, setat)` will be a unique key. If not, then `(realm, user, app, cap)` will be a unique key. This means that the system cannot remember multiple capability grants for the same tuple of `(realm, user, app, cap)` with different values of `from` and `to`. The system does not allow you to "queue" capability grants for multiple different slices of time in the future for the same `(user, app, cap)` tuple.
+
+## `schema`: table of all schema
+
+
+## `ruleset`: table of all rulesets
