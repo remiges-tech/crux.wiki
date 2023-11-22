@@ -140,6 +140,8 @@ Configuration parameters are persistent, and persist across restarts of Crux. Th
 
 The question we have deftly side-stepped in this spec is: will there be a pre-defined set of valid config attributes? Internally, the answer HAS TO BE yes, but till now, we haven't firmed this up, therefore let's just go ahead and build the valid config list as we build Crux. The universe is not linear.
 
+One of the things to understand about our current model of `setConfig()` is that the new value gets active the instant the call is made. There is no mechanism to "queue" a new value and tell the system only to switch to the new value after Ganesh Chaturthi.
+
 #### Request
 
 ``` json
@@ -204,6 +206,8 @@ This call grants a capability or multiple capabilities to a user.
 All capability handling code in Crux which translates from internal enums to external JSON variables carrying strings, will have the benefit of two source-level constants, which will be Go arrays of strings:
 * `CAPLIST_REALMLEVEL`
 * `CAPLIST_APPLEVEL`
+These strings will be the reference strings to compare and validate JSON values against.
+
 
 #### Request
 
@@ -212,12 +216,15 @@ All capability handling code in Crux which translates from internal enums to ext
     "user": "bertramwooster@patchouli.in",
     "app": [ "retailtrade" ],
     "cap": [ "schema", "rules" ]
+    "from": "2024-05-20T10:05:00Z",
+    "to": "2024-05-31T10:05:00Z",
 }
 ```
 where
 * `user`: mandatory, the user who is being granted these capabilities
 * `app`: optional, the array of apps for which the capabilities are being granted. For granting realm-level capabilities, the parameter may be omitted. The array, if present, cannot be zero-length.
 * `cap`: mandatory, the non-zero-length array of capabilities being granted. If *M* capabilities are listed in `cap` and *K* apps are in `app`, then each of the *M* capabilities will be granted to the user for each of the *K* apps.
+* `from` and `to`: two timestamps, in the format which matches our standards, specifying the period during which this set of capabilities will be valid. They are both optional. If specified, they must be in future, and the `to` must be after `from` (common sense).
 
 It is acceptable if the `app` parameter contains one or more apps, and the `cap` parameter lists a mix of realm-level and app-level capabilities. The call will intelligently assign the realm-level capabilities to the user while ignoring the `app` array for this, and then grant the app-level capabilities for the apps listed.
 
@@ -230,6 +237,8 @@ The caller must have `root` or `auth` capabilities.
 The call will check with the IMS (Identity Management System) which Crux is integrated with, to verify that the user ID specified in this call is a valid ID and belongs to the calling user's realm.  If the user ID is invalid in the IMS and Crux had earlier assigned some capabilities to this user, then the call will revoke all capabilities from the user, irrespective of what has been requested. If such a condition occurs, it will be logged in the activity log with high severity and also in the data-change log.
 
 The values in `app` and `cap` may be mixed-case, but the system will match the values with records in the repository in a case-insensitive manner.
+
+The `from` and `to`, if present in the call, may over-write existing values in the `capgrants` table in case the capability had already been assigned to the user earlier.
 
 #### Response
 
@@ -308,7 +317,8 @@ If the request does not have an `app` parameter, it implies `"app": [ "ALL" ]`. 
         "cap": "schema"
     }, {
         "user": "derek@notateam.com",
-        "cap": "config"
+        "cap": "config",
+        "from": "2024-04-01T05:30:00Z"
     }]
 }
 ```
@@ -317,6 +327,7 @@ where
   * `user`: the user ID
   * `app`: the app name, in case it's an app-level capability
   * `cap`: the capability the user has
+  * `from` and `to`: present in case the capability record had start and end times set
 
 As is shown here, realm-level capabilities will be reported without the `app` attribute.
 
@@ -356,7 +367,9 @@ The call will check with the IMS (Identity Management System) which Crux is inte
         "app": "retail",
         "cap": "schema"
     }, {
-        "cap": "auth"
+        "cap": "auth",
+        "from": "2024-05-01T05:30:00Z",
+        "to": "2024-05-31T05:29:59Z",
     }]    
 }
 ```
