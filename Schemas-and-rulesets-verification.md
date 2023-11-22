@@ -49,5 +49,5 @@ These workflow-only checks are in addition to the checks above for all rulesets
 
 * Each `rulepattern` must contain at least one of `step` and `stepfailed`
 * `properties` must contain exactly one of `nextstep=[some non-empty string]` or `done=true`
-* `tasks` is allowed to be empty only if `done=true` is in `properties`
 * If there is exactly one string in the `tasks` array, `nextstep` must be equal to this string
+* `tasks` is allowed to be empty only if `done=true` is in `properties`
