@@ -441,3 +441,37 @@ The caller must have the `root` or `auth` capabilities. All capabilities the tar
 #### Response
 
 If the call is successful, it will return an empty `data` block. Possible errors returned include `auth`.
+
+## `activate()`
+
+This call will activate a deactivated Crux instance. An instance applies to one realm.
+
+#### Request
+
+The body of this request will be empty.
+
+#### Processing
+
+The caller must the `root` capability.
+
+#### Response
+
+If the call is successful, the `data` block will be empty. Possible errors include `auth`.
+
+## `deactivate()`
+
+This call will deactivate an active Crux instance or one realm.
+
+A deactivated Crux instance will only act upon and process the `activate()` call.
+
+#### Request
+
+The request will take no parameters.
+
+#### Processing
+
+The calling user must have the `root` capability.
+
+#### Response
+
+If the call is successful, the `data` block will be empty. Possible errors include `auth`.
