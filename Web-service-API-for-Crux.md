@@ -34,7 +34,7 @@ Both parameters are mandatory. `name` must be a one-word string, which will foll
 
 The calling user must have `root` capability.
 
-The call will fail if there is an existing app with the same `name`.
+The call will fail if there is an existing app with the same `name`. The call will record the new app's name preserving case, so the caller gets to decide whether she wants to see `RetailBanking` or `retailbanking`.
 
 #### Response
 
@@ -154,7 +154,7 @@ Both the parameters are mandatory. The first parameter names a configuration att
 
 The calling user must have `root` capability.
 
-The attribute internally is set to the value given.
+The attribute internally is set to the value given. If the attribute did not exist in the repository, a new attribute-value pair is added. When adding, the `attr` string is converted to full upper-case.
 
 #### Response
 
