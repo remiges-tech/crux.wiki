@@ -4,14 +4,35 @@ These will need to be in a database which can be accessed from multiple Crux ser
 
 All timestamps will be in UTC, in case you haven't read our standards documents.
 
-**(Shit. The "toc" tag which works in the Redmine wiki doesn't work here. And we all know that we can't click an edit button for one section of the wiki page, the way we can do with the Redmine wiki. GitHub's wiki is fuck-all.)**
+**(Shit. The "toc" tag which works in the Redmine wiki doesn't work here. And we all know that we can't click an edit button for one section of the wiki page, the way we can do with the Redmine wiki. GitHub's wiki sucks.)**
 
-## `config`: the editable configuration parameters
+## `config`: editable configuration attributes
 
 This table will have
-* `name`: a one-word string, all caps. Mandatory, unique.
+* `realm`: mandatory, string, the realm ID
+* `name`: a one-word string, all caps. Mandatory.
 * `descr`: string, human readable description of what this attribute signifies
 * `val`: string, the value of this attribute
 * `ver`: 32-bit integer, will be auto-incremented by the system, starting with `1`
 * `setby`: string, the user ID of the user who last set the value of this attribute. Will carry the reserved word `SYSTEM` if no human user created this entry.
 * `setat`: timestamp, the timestamp in UTC of the last `setConfig()` on this attribute
+
+The `(realm, name)` tuple will be unique.
+
+## `capgrants`: user-capability mappings
+
+This table will have:
+* `realm`: mandatory, string, the realm ID
+* `user`: mandatory, the user ID who owns the capability
+* `app`: the app name, in case this capability is an app-level one. Will be NULL for realm-level capabilities.
+* `cap`: mandatory, string, the capability name
+* `from`: timestamp, may be NULL. If present, it indicates a start time after which this record will be active.
+* `to`: timestamp, may be NULL. If present, it indicates an expiry timestamp for this record.
+* `setat`: mandatory, timestamp, the time at which the `capGrant()` was called
+* `setby`: mandatory, user ID of the user who did the `capGrant()` call
+
+Any revocations of cap-grants must be reported in full to the data-change log, reproducing the entire record which is being deleted, with all its fields.
+
+Just having an `isdeleted` field may not be good enough for this table, since records will keep getting added and removed here, and very similar records may get added today, removed next week, and added again next month. But if we all feel that the `isdeleted` flag is a good idea, we can do that too.
+
+The tuple `(realm, user, app, cap, setat)` will be a unique key.
