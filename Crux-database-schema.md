@@ -22,6 +22,7 @@ The `(realm, name)` tuple will be unique.
 ## `capgrants`: user-capability mappings
 
 This table will have:
+* `id`: mandatory, internally generated auto-incrementing integer, unique key
 * `realm`: mandatory, string, the realm ID
 * `user`: mandatory, the user ID who owns the capability
 * `app`: the app name, in case this capability is an app-level one. Will be NULL for realm-level capabilities.
@@ -35,4 +36,4 @@ Any revocations of cap-grants must be reported in full to the data-change log, r
 
 Just having an `isdeleted` field may not be good enough for this table, since records will keep getting added and removed here, and very similar records may get added today, removed next week, and added again next month. But if we all feel that the `isdeleted` flag is a good idea, we can do that too.
 
-The tuple `(realm, user, app, cap, setat)` will be a unique key.
+If we use the `isdeleted` approach to record deletion, then the tuple `(realm, user, app, cap, setat)` will be a unique key. If not, then `(realm, user, app, cap)` will be a unique key. This means that the system cannot remember multiple capability grants for the same tuple of `(realm, user, app, cap)` with different values of `from` and `to`. The system does not allow you to "queue" capability grants for multiple different slices of time in the future for the same `(user, app, cap)` tuple.
