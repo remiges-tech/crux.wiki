@@ -81,7 +81,7 @@ This table will contain
 * `patternschema`: mandatory, a JSONB block holding the pattern schema for the class
 * `actionschema`: mandatory, a JSONB block holding the action schema for the class
 
-The tuple `(realm, BRWF, class, ver)` will be unique.
+The tuple `(realm, app, BRWF, class, ver)` will be unique. The `setname` will be unique across all records which have the same `(realm, app, BRWF)`.
 
 ## `ruleset`: table of all rulesets
 
@@ -97,4 +97,4 @@ This table will contain
 * `is_internal`: mandatory, boolean. `true` indicates that this ruleset has not been defined by a human, but by the rule manager front-end. This flag has bearing only on the rule manager GUI operation.
 * `ruleset`: mandatory, a JSONB block with the ruleset as an array of rules
 
-The tuple `(realm, BRWF, class, setname, ver)` will be unique
+The tuple `(realm, app, BRWF, class, setname, ver)` will be unique. The `setname` will be unique across all records which have the same `(realm, app, BRWF)`.
