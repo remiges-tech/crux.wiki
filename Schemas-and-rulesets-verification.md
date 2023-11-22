@@ -1,6 +1,6 @@
 # Verification of schemas
 
-## Pattern schemas
+## Pattern-schemas
 
 * Each `valtype` must be in the list of [supported valtypes](https://github.com/remiges-tech/crux/wiki/BRE-Implementation#representing-the-schema-of-patterns)
 * If `valtype` is `enum`, the `vals` array, which contains the all the possible valid `enum` values, must be non-empty
@@ -8,19 +8,19 @@
 
 _What about the UI metadata_
 
-## Action schemas
+## Action-schemas
 
 * Either `tasks` or `properties` must contain at least one element in the `actionschema` for each `class`
 
 # Verification of rulesets
 
-## RulePatterns
+## Rule-patterns
 
 * Each `attrname` must be present in the pattern-schema
 * Each `attrval` must be of the correct type given its `attrname`, as specified in the pattern-schema
 * Each `op` must be in the list of [supported ops](https://github.com/remiges-tech/crux/wiki/BRE-Implementation#representing-a-rules-pattern)
 
-## RuleActions
+## Rule-actions
 
 * Any rulesets in the `thenCall` and `elseCall` fields must actually exist
 * Any rulesets in the `thenCall` and `elseCall` fields must be for the same class of entities as the current ruleset
