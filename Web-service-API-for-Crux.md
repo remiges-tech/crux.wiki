@@ -261,15 +261,19 @@ There is a special app name which may be passed in the `app` array: `ALL`. If th
 
 There is a special capability name, `ALL`, which may be passed in the `cap` array, and this will be treated similarly to `ALL` apps.
 
-If the call has requested `ALL` in the `app` and/or the `cap` arrays, there must be a special log entry in the activity log just to note this fact.
-
-The values in `app` and `cap` may be mixed-case, but the system will match the values with records in the repository in a case-insensitive manner.
-
 #### Processing
 
 The caller must have `root` or `auth` capability.
 
 The call will check with the IMS (Identity Management System) which Crux is integrated with, to verify that the user ID specified in this call is a valid ID and belongs to the calling user's realm. If the user ID is invalid in the IMS and Crux had earlier assigned some capabilities to this user, then the call will revoke all capabilities from the user, irrespective of what has been requested.  If such a condition occurs, it will be logged in the activity log with high severity and also in the data-change log.
+
+If the call has requested `ALL` in the `app` and/or the `cap` arrays, there must be a special log entry in the activity log just to note this fact.
+
+The values in `app` and `cap` may be mixed-case, but the system will match the values with records in the repository in a case-insensitive manner.
+
+If the `cap` array includes `root`, the calling user must have `root` capability; `auth` is not enough. The entire call will fail with the `auth` error code if such an attempt is made.
+
+If the `cap` array includes `root`, the system will verify that there will be at least one user with the `root` capability even after the revocation. Else, the call will return with the `auth` error code and a high severity error will be logged in the activity log.
 
 #### Response
 
@@ -389,3 +393,51 @@ The call will check with the IMS (Identity Management System) which Crux is inte
 where the capabilities, with their optional app associations, are listed in an array. It is acceptable for a successful call to respond with an empty `data` object.
 
 The possible errors from this call will be `auth` (for insufficient privileges) or `missing` (for invalid user ID).
+
+## `userDeactivate()`
+
+Deactivating a user prevents the user from invoking any web service of Crux. A user with the `root` capability cannot be deactivated. A deactivated user is in the same state of privileges as a user who has no capabilities granted, except that she gets all her capabilities back in one shot if her account is reactivated.
+
+#### Request
+
+``` json
+{
+    "user": "theoden@rohan.middleearth.nz",
+}
+```
+where `user` is a mandatory parameter specifying a user ID which is to be deactivated.
+
+#### Processing
+
+The caller must have `root` or `auth` capabilities.
+
+The call is idempotent.
+
+The call will check with the IMS (Identity Management System) which Crux is integrated with, to verify that the target user ID specified in this call is a valid ID and belongs to the calling user's realm.  If the user ID is invalid in the IMS and Crux had earlier assigned some capabilities to this user, then the call will revoke all capabilities from the user, irrespective of everything else. If such a condition occurs, it will be logged in the activity log with high severity and also in the data-change log.
+
+If the deactivation is targeted at the last active user with the `root` capability, the call will fail with the `auth` errorcode.
+
+A user with `root` capability can only be deactivated by another user with the `root` capability.
+
+#### Response
+
+The call, if successful, will return with an empty `data` block.
+
+## `userActivate()`
+
+#### Request
+
+``` json
+{
+    "user": "theoden@rohan.middleearth.nz",
+}
+```
+where `user` is a mandatory parameter specifying a user ID which is to be activated.
+
+#### Processing
+
+The caller must have the `root` or `auth` capabilities. All capabilities the target user had before he was deactivated will be active on activation.
+
+#### Response
+
+If the call is successful, it will return an empty `data` block. Possible errors returned include `auth`.
