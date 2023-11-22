@@ -10,7 +10,6 @@ _What about the UI metadata_
 
 ## Action schemas
 
-* 
-* 
+* Either `tasks` or `properties` must contain at least one element in the `ruleschema` for each `class`
 
 # Verification of rulesets
