@@ -69,7 +69,7 @@ These workflow-only checks are in addition to the checks above for all schemas
 
 These workflow-only checks are in addition to the checks above for all rulesets
 
-* Each `rulepattern` must contain at least one of `step` and `stepfailed`
-* `properties` must contain exactly one of `nextstep=[some non-empty string]` or `done=true`
+* Each `rulepattern` must contain at least one `step` member. **`stepfailed` is optional.**
+* `properties` must contain exactly one of `nextstep=[some non-empty string]` or `done=true` **No, it's not OR `done=true`. This `done` can be there even if `nextstep` is present. It's legal to say `nextstep=complete` and `done=true`, or `nextstep=kycdone` and `done=true`.**
 * If there is exactly one string in the `tasks` array, `nextstep` must be equal to this string
 * `tasks` is allowed to be empty only if `done=true` is in `properties`
