@@ -52,18 +52,15 @@ Another basic point: when doing the full verification of the repository contents
 
 
 
-
-
-
-
 # Workflows only: additional schema verification
 
 These workflow-only checks are in addition to the checks above for all schemas
 
 * The `patternschema` must contain an attribute with name `step` and type `enum`
-  * The `vals` array of valid enum values must contain a value `START`
+  * The `vals` array of valid enum values must contain a value `START`. `START` does not match a CruxID, all `enum` values must be CruxIDs, but START will be inserted anyway as a special value, and the verification will check for its presence.
 * The `patternschema` must also contain an attribute with name `stepfailed` and type `bool`
 * `properties` in `actionschema` must contain exactly two elements, `nextstep`and `done`
+* `actionschema.tasks` must have exactly the list of values listed in `patternschema.attrs.step`, *sans* the `START` value.
 
 # Workflows only: additional rulesets verification
 
