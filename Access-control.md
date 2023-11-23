@@ -59,7 +59,7 @@ The first version of Crux will be released with an integration with IDshield. A 
 
 Crux does not create users, delete users, or provide a login screen to allow a user to log in. Crux expects the IMS to provide these functions and handle these operations.  If the IMS stores personally identifiable information about users, Crux does not require access to those attributes.
 
-## Caching code for access checks
+## Caching results for access checks
 
 A typical WSC will go through the following checks to decide authorization for a request
 1. Call the IMS, verify that the authentication token is valid, get back from the IMS the user ID and realm.
