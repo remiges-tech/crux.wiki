@@ -58,3 +58,11 @@ The following operations must be supported by the IMS to integrate with Crux:
 The first version of Crux will be released with an integration with IDshield. A future version will offer an optional simple IMS which will be based on a relational database and a set of basic features.
 
 Crux does not create users, delete users, or provide a login screen to allow a user to log in. Crux expects the IMS to provide these functions and handle these operations.  If the IMS stores personally identifiable information about users, Crux does not require access to those attributes.
+
+## Caching code for access checks
+
+A typical WSC will go through the following checks to decide authorization for a request
+1. Call the IMS, verify that the authentication token is valid, get back from the IMS the user ID and realm.
+1. Use the user ID and realm thus received and check [the `deactivated` table](Crux-database-schema#deactivated-all-deactivated-things) to check whether first, the realm and then, the user has been deactivated.
+1. Then user the user ID and realm, plus the app name passed in the request (if present) to check [the `capgrant` table](Crux-database-schema#capgrant-user-capability-mappings) to see if the calling user has the capability to perform the operation. (This step will be skipped if the call does not require per-user authorization.)
+1. Then get into the actual performance of the operation.
