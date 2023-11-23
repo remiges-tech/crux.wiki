@@ -1,8 +1,14 @@
+# Basic assumptions
+
+The rulesets and schemas are going to be stored as JSON. In that case, every string needs to be checked to ensure that each string is of the type expected. For instance, timestamps need to be checked to ensure that they are actually timestamps. Integers need to be checked to ensure that they are actually integers. And overall, the whole JSON block is a string, so we need to ensure that the block is parseable as a JSON block and there are no syntax errors. For instance, the verification must detect that the block has not been truncated or otherwise corrupted.
+
+We know that the data is stored in a JSONB block in Postgres, and Postgres will parse the JSON before storing it, but we need a JSON parser and verifier which must be our own, without depending on Postgres. And in any case, syntactically valid JSON won't tell us that the fields have the right types of data, so that part of the checking has to be done by us.
+
 # Verification of schemas
 
 ## Pattern-schemas
 
-* Each `valtype` must be in the list of [supported valtypes](https://github.com/remiges-tech/crux/wiki/BRE-Implementation#representing-the-schema-of-patterns)
+* Each `valtype` must be in the list of [supported valtypes](BRE-Implementation#representing-the-schema-of-patterns)
 * If `valtype` is `enum`, the `vals` array, which contains the all the possible valid `enum` values, must be non-empty
 * The pattern schema must contain at least one attribute
 * check that the max and min values are of the types specified (by default they are all JSON, so there's no type checking)
