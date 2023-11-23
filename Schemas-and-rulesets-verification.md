@@ -7,7 +7,7 @@ We know that the data is stored in a JSONB block in Postgres, and Postgres will 
 We will define a type of string value, called "CruxID". A string is a valid CruxID if it matches the regex `[a-z][a-z0-9_]*`. Note that we exclude `[A-Z]` here.
 
 So there are three levels of basic verification necessary, otherwise we are living in fool's paradise if we jump straight to the more detailed semantic verification:
-* Is the JSON block syntactically valid and complete? Are all the brace blocks closed, for instance?
+* Is the JSON block syntactically valid and complete? Are all the brace blocks closed, for instance? Is there a CRLF in the middle of an identifier?
 * Are all the field names correct? The schema is supposed to have a field called `"valtype"` but does the JSON have a field called `"valtyp"` or any other field which is not expected?
 * Are the values of all the fields of the expected types? For JSON, it's syntactically ok to supply an integer as a value for a field where Crux expects a boolean or a timestamp, for instance.
 * For `enum` types, the permitted values list must be valid CruxIDs.
