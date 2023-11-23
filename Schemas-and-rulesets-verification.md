@@ -31,6 +31,7 @@ Another basic point: when doing the full verification of the repository contents
 ## Action-schemas
 
 * Either `tasks` or `properties` must be present and contain at least one element
+* Values of the `tasks` array and attribute names in `properties` array must be CruxIDs.
 
 # Verification of rulesets
 
