@@ -5,6 +5,7 @@
 * Each `valtype` must be in the list of [supported valtypes](https://github.com/remiges-tech/crux/wiki/BRE-Implementation#representing-the-schema-of-patterns)
 * If `valtype` is `enum`, the `vals` array, which contains the all the possible valid `enum` values, must be non-empty
 * The pattern schema must contain at least one attribute
+* check that the max and min values are of the types specified (by default they are all JSON, so there's no type checking)
 
 ## Action-schemas
 
