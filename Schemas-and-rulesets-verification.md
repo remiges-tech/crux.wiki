@@ -12,9 +12,9 @@ So there are three levels of basic verification necessary, otherwise we are livi
 * Are the values of all the fields of the expected types? For JSON, it's syntactically ok to supply an integer as a value for a field where Crux expects a boolean or a timestamp, for instance. For `enum` types, the permitted values list must be valid CruxIDs.
 
 Another basic point: when doing the full verification of the repository contents, the data must be picked up one class at a time and all schemas and rulesets of that class verified. A partial verification is useful, and such functions must be written, but an aggregate function must be written too, which must do all the referential integrity checks and check for orphan nodes.
-* **Step 1**: Schema checks. Any schema which does not have a ruleset must generate a warning.
+* **Step 1**: Schema checks.
 * **Step 2**: Ruleset checks. Any ruleset which does not have a schema must trigger a failure.
-* **Step 3**: Referential integrity checks, *e.g.* the check that a `thenCall` target exists.
+* **Step 3**: Referential integrity checks, *e.g.* the check that a `thenCall` target exists. Any schema which does not have any ruleset must generate a warning.
 * All these checks must be done one class at a time.
 
 # Verification of schemas
@@ -46,6 +46,7 @@ Another basic point: when doing the full verification of the repository contents
 * The elements of `tasks` and `properties` must also be present in the `actionschema`
 * Any rulesets in the `thenCall` and `elseCall` fields must actually exist
 * Any entry in the `ruleactions.properties` array must have its attribute name as CruxID.
+* One rule must not have both `return` and `exit`.
 
 
 
