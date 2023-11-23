@@ -4,18 +4,34 @@ The rulesets and schemas are going to be stored as JSON. In that case, every str
 
 We know that the data is stored in a JSONB block in Postgres, and Postgres will parse the JSON before storing it, but we need a JSON parser and verifier which must be our own, without depending on Postgres. And in any case, syntactically valid JSON won't tell us that the fields have the right types of data, so that part of the checking has to be done by us.
 
+We will define a type of string value, called "CruxID". A string is a valid CruxID if it matches the regex `[a-z][a-z0-9_]*`. Note that we exclude `[A-Z]` here.
+
+So there are three levels of basic verification necessary, otherwise we are living in fool's paradise if we jump straight to the more detailed semantic verification:
+* Is the JSON block syntactically valid and complete? Are all the brace blocks closed, for instance?
+* Are all the field names correct? The schema is supposed to have a field called `"valtype"` but does the JSON have a field called `"valtyp"` or any other field which is not expected?
+* Are the values of all the fields of the expected types? For JSON, it's syntactically ok to supply an integer as a value for a field where Crux expects a boolean or a timestamp, for instance.
+* For `enum` types, the permitted values list must be valid CruxIDs.
+
+Another basic point: when doing the full verification of the repository contents, the data must be picked up one class at a time and all schemas and rulesets of that class verified. A partial verification is useful, and such functions must be written, but an aggregate function must be written too, which must do all the referential integrity checks and check for orphan nodes.
+* **Step 1**: Schema checks. Any schema which does not have a ruleset must generate a warning.
+* **Step 2**: Ruleset checks. Any ruleset which does not have a schema must trigger a failure.
+* **Step 3**: Referential integrity checks, *e.g.* the check that a `thenCall` target exists.
+* All these checks must be done one class at a time.
+
 # Verification of schemas
 
 ## Pattern-schemas
 
+* `patternschema.attr.name` must have a CruxID value.
 * Each `valtype` must be in the list of [supported valtypes](BRE-Implementation#representing-the-schema-of-patterns)
+* The values of the `patternschema.attr.valtype` fields must be all-lower-case.
 * If `valtype` is `enum`, the `vals` array, which contains the all the possible valid `enum` values, must be non-empty
 * The pattern schema must contain at least one attribute
-* check that the max and min values are of the types specified (by default they are all JSON, so there's no type checking)
+* check that the max and min values are of the types specified (by default they are all JSON, so there's no type checking unless we do it)
 
 ## Action-schemas
 
-* Either `tasks` or `properties` must contain at least one element in the `actionschema` for each `class`
+* Either `tasks` or `properties` must be present and contain at least one element
 
 # Verification of rulesets
 
@@ -23,14 +39,14 @@ We know that the data is stored in a JSONB block in Postgres, and Postgres will 
 
 * Each `attrname` must be present in the pattern-schema
 * Each `attrval` must be of the correct type given its `attrname`, as specified in the pattern-schema
-* Each `op` must be in the list of [supported ops](https://github.com/remiges-tech/crux/wiki/BRE-Implementation#representing-a-rules-pattern)
+* Each `op` must be in the list of [supported ops](BRE-Implementation#representing-a-rules-pattern)
+* Values of `rulepattern.[*].op` must be all lower case
 
 ## Rule-actions
 
 * The elements of `tasks` and `properties` must also be present in the `actionschema`
 * Any rulesets in the `thenCall` and `elseCall` fields must actually exist
-* Any rulesets in the `thenCall` and `elseCall` fields must be for the same class of entities as the current ruleset
-
+* Any entry in the `ruleactions.properties` array must have its attribute name as CruxID.
 
 
 
