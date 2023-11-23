@@ -1,4 +1,4 @@
-# Basic assumptions
+# Basic issues
 
 The rulesets and schemas are going to be stored as JSON. In that case, every string needs to be checked to ensure that each string is of the type expected. For instance, timestamps need to be checked to ensure that they are actually timestamps. Integers need to be checked to ensure that they are actually integers. And overall, the whole JSON block is a string, so we need to ensure that the block is parseable as a JSON block and there are no syntax errors. For instance, the verification must detect that the block has not been truncated or otherwise corrupted.
 
