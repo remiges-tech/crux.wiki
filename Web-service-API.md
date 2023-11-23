@@ -506,6 +506,7 @@ where
 * `app`: mandatory, the app name to which this schema will belong
 * `class`: mandatory, the name of the class of instances this schema will apply to
 * `patternschema`, `actionschema`: mandatory, the JSON blocks which define the schema
+
 #### Processing
 
 The calling user must have `schema` capabality for this app.
@@ -527,25 +528,118 @@ If the call is successful, a version number is returned.
 
 #### Request
 
+``` json
+{
+    "app": "Retailbanking",
+    "class": "retailaccount",
+    "ver": 4,
+    "patternschema": "Some JSON block",
+    "actionschema": "Some JSON block"
+}
+```
+where
+* `app`: mandatory, the app name to which this schema will belong
+* `class`: mandatory, the name of the class of instances this schema will apply to
+* `ver`: mandatory, the version number obtained from the `BRschemaNew()` call
+* `patternschema`, `actionschema`: mandatory, the JSON blocks which define the schema
+
 #### Processing
 
+The calling user must have `schema` capabality for this app.
+
+The system will do a full verification of the two JSON blocks and update the `patternschema` and `actionschema` for this record in the `schema` table. If there is no record in the table with the same values for the tuple `(realm, app, class, ver)` in the table, an error will be reported.
+
 #### Response
+
+If the call is successful, no data will be present in the response.
 
 ## `BREschemaDelete()`
 
 #### Request
 
+``` json
+{
+    "app": "Retailbanking",
+    "class": "retailaccount",
+    "ver": 4,
+}
+```
+where
+* `app`: mandatory, the app name to which this schema will belong
+* `class`: mandatory, the name of the class of instances this schema will apply to
+* `ver`: mandatory, the version number obtained from the `BRschemaNew()` call
+
 #### Processing
 
+The calling user must have `schema` capabality for this app.
+
+The system will check whether there are any rulesets in the `ruleset` table which belong to the same `class` as this schema record, and whose `schemaver` value is the same as the `ver` value of this record. If this is true, then the call will fail. Else, the record will be deleted.
+
 #### Response
+
+If the call is successful, no data will be present in the response.
 
 ## `BREschemaList()`
 
 #### Request
 
+``` json
+{
+    "app": "forex",
+    "class": "odirouting"
+}
+```
+where
+* `app`: optional, selects all schema of this realm which belong to the app
+* `class`: optional, selects all schema of this class
+
+If both parameters are omitted, then all the schema of this realm are returned
+
 #### Processing
 
+The calling user must have `schema` capabality for this app.
+
+The call returns some of the key fields of all matching schema records, but not the actual schema JSON blocks.
+
 #### Response
+
+``` json
+{
+    "schemas": [{
+        "app": "forex",
+        "class": "domesticrouting",
+        "ver": 4,
+        "createdby": "gonita@frappe.cn",
+        "createdat": "2024-01-03T04:51:31Z",
+        "editedby": "mannata@frappe.cn",
+        "editedat": "2024-01-05T09:01:26Z"
+    }, {
+        "app": "forex",
+        "class": "domesticrouting",
+        "ver": 5,
+        "createdby": "jacknick@frappe.cn",
+        "createdat": "2024-01-03T04:51:31Z",
+        "editedby": "jillconti@frappe.cn",
+        "editedat": "2024-01-05T09:01:26Z"
+    }, {
+        "app": "forex",
+        "class": "intlrouting",
+        "ver": 2,
+        "createdby": "jacknick@frappe.cn",
+        "createdat": "2024-01-03T04:51:31Z",
+        "editedby": "jillconti@frappe.cn",
+        "editedat": "2024-01-05T09:01:26Z"
+    }]
+}
+```
+where
+* `schemas` is an array of matching schemas with each element containing
+  * `app`: the app name to which the schema belongs
+  * `class`: the class for which this schema applies
+  * `ver`: the version number of this record
+  * `createdat`, `createdby`, `editedat`, `editedby`: administrative trace fields
+
+It is important to note that two records are distinct even if they vary only in their values of `ver`. So, potentially the system may have dozens of schema for the same `class` and `app`.
 
 ## `BREschemaGet()`
 
