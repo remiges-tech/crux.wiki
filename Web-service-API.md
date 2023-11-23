@@ -13,6 +13,7 @@ Almost all web service calls are authenticated. The authentication token is obta
 
 Since all calls are authenticated, all users already operate within their own realm. All operations have their realm as an implicit outer border of their scope.
 
+All calls which do authorisation checks will allow the call to pass through if the user has `root` capability. Therefore, this fact is not mentioned in the call details below, except for calls which require specifically only `root` capability.
 
 # The management API
 
@@ -79,7 +80,9 @@ The parameter is mandatory.
 
 The calling user must have `root` capability.
 
-The call will fail if there is no app with the `name` specified, or if there are assets attached to the app. Assets include rule schema and rulesets.
+The call will fail if there is no app with the `name` specified, or if there are assets attached to the app. Assets include schema and rulesets.
+
+If the app is to be deleted, and there are cap grants to users for this app in the `capgrant` table, then those capability grants are deleted too.
 
 #### Response
 
@@ -95,7 +98,7 @@ The call will not take any parameters.
 
 #### Processing
 
-The calling user must have `root` capability.
+The calling user must have `report` capability.
 
 The call will return a list of apps in the realm.
 
@@ -232,7 +235,7 @@ It is acceptable to grant a user a capability which he already had. The operatio
 
 #### Processing
 
-The caller must have `root` or `auth` capabilities.
+The caller must have `auth` capabilities.
 
 The call will check with the IMS (Identity Management System) which Crux is integrated with, to verify that the user ID specified in this call is a valid ID and belongs to the calling user's realm.  If the user ID is invalid in the IMS and Crux had earlier assigned some capabilities to this user, then the call will revoke all capabilities from the user, irrespective of what has been requested. If such a condition occurs, it will be logged in the activity log with high severity and also in the data-change log.
 
@@ -263,7 +266,7 @@ There is a special capability name, `ALL`, which may be passed in the `cap` arra
 
 #### Processing
 
-The caller must have `root` or `auth` capability.
+The caller must have `auth` capability.
 
 The call will check with the IMS (Identity Management System) which Crux is integrated with, to verify that the user ID specified in this call is a valid ID and belongs to the calling user's realm. If the user ID is invalid in the IMS and Crux had earlier assigned some capabilities to this user, then the call will revoke all capabilities from the user, irrespective of what has been requested.  If such a condition occurs, it will be logged in the activity log with high severity and also in the data-change log.
 
@@ -301,7 +304,7 @@ The values in `app` and `cap` may be mixed-case, but the system will match the v
 
 #### Processing
 
-The caller must have `root` or `auth` capability.
+The caller must have `auth` capability.
 
 The call will find any user who has been granted any of the `(app, app-level capability)` tuples generated from the `app` and `cap` arrays, and add those details to the result set. After this, the call will see if any of the the capabilities requested is a realm-level one. If yes, it will include all the users who have any of these capabilities.
 
@@ -363,7 +366,7 @@ where `user` is a mandatory parameter specifying a user ID whose capabilities ar
 
 #### Processing
 
-The caller must have `root` or `auth` capabilities.
+The caller must have `auth` capabilities.
 
 The call will check with the IMS (Identity Management System) which Crux is integrated with, to verify that the user ID specified in this call is a valid ID and belongs to the calling user's realm.  If the user ID is invalid in the IMS and Crux had earlier assigned some capabilities to this user, then the call will revoke all capabilities from the user, irrespective of everything else. If such a condition occurs, it will be logged in the activity log with high severity and also in the data-change log.
 
@@ -409,7 +412,7 @@ where `user` is a mandatory parameter specifying a user ID which is to be deacti
 
 #### Processing
 
-The caller must have `root` or `auth` capabilities.
+The caller must have `auth` capabilities.
 
 The call is idempotent.
 
@@ -436,7 +439,7 @@ where `user` is a mandatory parameter specifying a user ID which is to be activa
 
 #### Processing
 
-The caller must have the `root` or `auth` capabilities. All capabilities the target user had before he was deactivated will be active on activation.
+The caller must have the `auth` capabilities. All capabilities the target user had before he was deactivated will be active on activation.
 
 #### Response
 
@@ -491,9 +494,34 @@ These web service calls will allow callers to
 
 #### Request
 
+``` json
+{
+    "app": "Retailbanking",
+    "class": "retailaccount",
+    "patternschema": "Some JSON block",
+    "actionschema": "Some JSON block"
+}
+```
+where
+* `app`: mandatory, the app name to which this schema will belong
+* `class`: mandatory, the name of the class of instances this schema will apply to
+* `patternschema`, `actionschema`: mandatory, the JSON blocks which define the schema
 #### Processing
 
+The calling user must have `schema` capabality for this app.
+
+The system will assign a unique integer version to this new schema, and will return that version number to the caller. It is expected that the caller will later submit rulesets whose `schemaver` value will carry this version number. Strictly speaking, there is no guarantee that the system will return a monotonically incrementing version numbers to the caller.
+
+The system will do a full verification of the two JSON blocks and store the data in a new record in the `schema` table, setting `BRWF` to `B`.
+
 #### Response
+
+``` json
+{
+    "ver": 4
+}
+```
+If the call is successful, a version number is returned.
 
 ## `BREschemaUpdate()`
 
