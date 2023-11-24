@@ -129,7 +129,7 @@ where the response carries an array of apps, and for each app, the following det
 * `name`: the unique name of that app
 * `descr`: the description
 * `createdat`, `createdby`: the creation timestamp and username for the app
-* `nusers`: the number of users who have app-specific capabilities for this app
+* `nusers`: the number of users who have one or more app-specific capabilities for this app
 * `nrulesetsbre`: the number of BRE rulesets for this app
 * `nrulesetswfe`: the number of WFE rulesets for this app
 
