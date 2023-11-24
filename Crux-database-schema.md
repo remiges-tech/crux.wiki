@@ -79,6 +79,7 @@ This table will contain
 * `class`: mandatory, string, the name of a class, strictly lower-case, syntactic rules of identifiers for modern PL
 * `patternschema`: mandatory, a JSONB block holding the pattern schema for the class
 * `actionschema`: mandatory, a JSONB block holding the action schema for the class
+* `createdat`, `createdby`, `editedat`, `editedby`: the usual
 
 The `class` value will be unique across all records which have the same `(realm, app, BRWF)`.
 
@@ -94,5 +95,6 @@ This table will contain
 * `schemaver`: mandatory, integer, specifies which version of the schema for this ruleset's class to connect this ruleset with
 * `is_internal`: mandatory, boolean. `true` indicates that this ruleset has not been defined by a human, but by the rule manager front-end. This flag has bearing only on the rule manager GUI operation.
 * `ruleset`: mandatory, a JSONB block with the ruleset as an array of rules
+* `createdat`, `createdby`, `editedat`, `editedby`: the usual
 
 The value of `class` in any record must be present in the `class` column of `schema` in records which have the same values of `realm`, `app`, and `BRWF` as the corresponding record here.
