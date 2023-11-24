@@ -92,7 +92,8 @@ This table will contain
 * `BRWF`: mandatory, single char, `B` to indicate that this is a business rules schema, `W` to indicate that this is a workflow schema
 * `class`: mandatory, string, the name of a class, strictly lower-case, syntactic rules of identifiers for modern PL.
 * `setname`: mandatory, string, the  name of the ruleset, strictly lower-case, syntactic rules of identifiers for modern PL
-* `schemaver`: mandatory, integer, specifies which version of the schema for this ruleset's class to connect this ruleset with
+* `schemaid`: mandatory, integer, specifies the ID of the schema for this ruleset
+* `is_active`: boolean, always `false` when `BRrulesetNew()` creates a new ruleset
 * `is_internal`: mandatory, boolean. `true` indicates that this ruleset has not been defined by a human, but by the rule manager front-end. This flag has bearing only on the rule manager GUI operation.
 * `ruleset`: mandatory, a JSONB block with the ruleset as an array of rules
 * `createdat`, `createdby`, `editedat`, `editedby`: the usual
