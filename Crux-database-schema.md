@@ -77,11 +77,10 @@ This table will contain
 * `app`: mandatory, string, the app name
 * `BRWF`: mandatory, single char, `B` to indicate that this is a business rules schema, `W` to indicate that this is a workflow schema
 * `class`: mandatory, string, the name of a class, strictly lower-case, syntactic rules of identifiers for modern PL
-* `ver`: mandatory, integer
 * `patternschema`: mandatory, a JSONB block holding the pattern schema for the class
 * `actionschema`: mandatory, a JSONB block holding the action schema for the class
 
-The tuple `(realm, app, BRWF, class, ver)` will be unique. The `class` value will be unique across all records which have the same `(realm, app, BRWF)`.
+The `class` value will be unique across all records which have the same `(realm, app, BRWF)`.
 
 ## `ruleset`: table of all rulesets
 
@@ -93,8 +92,7 @@ This table will contain
 * `class`: mandatory, string, the name of a class, strictly lower-case, syntactic rules of identifiers for modern PL.
 * `setname`: mandatory, string, the  name of the ruleset, strictly lower-case, syntactic rules of identifiers for modern PL
 * `schemaver`: mandatory, integer, specifies which version of the schema for this ruleset's class to connect this ruleset with
-* `ver`: mandatory, integer
 * `is_internal`: mandatory, boolean. `true` indicates that this ruleset has not been defined by a human, but by the rule manager front-end. This flag has bearing only on the rule manager GUI operation.
 * `ruleset`: mandatory, a JSONB block with the ruleset as an array of rules
 
-The tuple `(realm, app, BRWF, class, setname, ver)` will be unique. The value of `class` in any record must be present in the `class` column of `schema` in records which have the same values of `realm`, `app`, and `BRWF` as the corresponding record here.
+The value of `class` in any record must be present in the `class` column of `schema` in records which have the same values of `realm`, `app`, and `BRWF` as the corresponding record here.
