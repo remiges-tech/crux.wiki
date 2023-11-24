@@ -295,8 +295,8 @@ This call will list the users who have any or all of the capabilities specified.
 }
 ```
 where
-* `app`: optional parameter, an array of apps
-* `cap`: optional, the list of capabilities we are interested in.
+* `app`: optional parameter, an array of apps, in which case only those cap-grants granted for these apps will be selected
+* `cap`: optional, the list of capabilities we are interested in. If specified, only those cap-grants which refer to any of these capabilities will be selected.
 
 Yes, an empty request is acceptable, and it will imply "get all the damned capability grants in the system for everyone, everywhere, for everything".
 
@@ -522,7 +522,7 @@ The system will do a full verification of the two JSON blocks and store the data
     "id": 4
 }
 ```
-If the call is successful, a version number is returned.
+If the call is successful, a version number is returned. Possible errors all the checks on all the parameters.
 
 ## `BREschemaUpdate()`
 
@@ -531,19 +531,19 @@ If the call is successful, a version number is returned.
 ``` json
 {
     "id": 4,
-    "app": "Retailbanking",
-    "class": "retailaccount",
     "patternschema": "Some JSON block",
     "actionschema": "Some JSON block"
 }
 ```
 where
-* `id`: mandatory, integer, the ID returned from the `BREschemaNew()` call
+* `id`: mandatory, integer, the ID of the schema record being updated
 * `patternschema`, `actionschema`: optional, the JSON blocks which define the schema, at least one must be supplied.
 
 #### Processing
 
 The calling user must have `schema` capabality for this app, and the `realm` of the calling user must match that of the record being updated.
+
+The system will check whether there are any rulesets in the `ruleset` table whose `schemaid` points to this record. If this is true, then the call will fail.
 
 The system will do a full verification of the two JSON blocks and update the `patternschema` and `actionschema` for this record in the `schema` table. If there is no record in the table with the given `id`, an error will be reported.
 
@@ -642,17 +642,71 @@ Potentially the system may have dozens of schema for the same`realm`, `class` an
 
 #### Request
 
+``` json
+{
+    "id": 33
+}
+```
+where `id` is a mandatory parameter which specifies the schema record
+
 #### Processing
 
+The calling user must have `schema` capability and must belong to the same realm as the schema record.
+
 #### Response
+
+``` json
+{
+    "id": 33,
+    "app": "retailBANK",
+    "class": "custonboarding",
+    "patternschema": "some JSON block",
+    "actionschema": "some JSON block",
+    "createdat": "some timestamp",
+    "createdby": "some user",
+    "editedat": "some timestamp",
+    "editedby": "some user"
+}
+```
+where these fields are picked up straight from the `schema` table. Possible errors include the usual ones.
 
 ## `BRErulesetNew()`
 
 #### Request
 
+
+``` json
+{
+    "app": "Retailbanking",
+    "class": "retailaccount",
+    "name": "aadhaarchkdomestic",
+    "schemaid": 3,
+    "is_internal": true,
+    "ruleset": "some JSON block"
+}
+```
+where
+* `app`: mandatory, the app name to which this ruleset belongs
+* `class`: mandatory, the name of the class of instances this ruleset works on
+* `name`: mandatory, the ruleset name, may be duplicated only across other rulesets with the same `(app, class)` tuple
+* `schemaid`: mandatory, the ID of the schema this ruleset complies with
+* `is_internal`: mandatory, a boolean flag set by the caller and just remembered by the server
+* `ruleset`: mandatory, the JSON block which holds the actual set of rules
+
 #### Processing
 
+The caller must have the `ruleset` capability and the `app` must belong to the same realm as the calling user's realm. The `schema` table must have a schema record with this `realm`, `app`, `class` and with its `id` matching this `schemaid`. The `name` may be replicated but only across other records which have the same `(app, class)` tuple. In other words, there must not be any ruleset with this `name` for any other `app` or `class` in this realm.
+
+The call must validate the JSON block for all possible validations and then create a ruleset record in the `ruleset` table
+
 #### Response
+
+``` json
+{
+    "id": 68
+}
+```
+where a newly allocated unique ID will be allocated for the new record and will be returned.
 
 ## `BRErulesetUpdate()`
 
