@@ -1,0 +1,1 @@
+If the BRE or WFE of Crux is queried and a trace of the traversal is requested, then the structure in which the trace is reported is documented here.
