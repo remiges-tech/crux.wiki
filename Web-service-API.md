@@ -511,7 +511,7 @@ where
 
 The calling user must have `schema` capabality for this app.
 
-The system will assign a unique integer version to this new schema, and will return that version number to the caller. It is expected that the caller will later submit rulesets whose `schemaver` value will carry this version number. Strictly speaking, there is no guarantee that the system will return a monotonically incrementing version numbers to the caller.
+The call will return a unique ID of this schema record if it succeeds. It is expected that the caller will later submit rulesets whose `schemaid` value will carry this ID. Strictly speaking, there is no guarantee that the system will return a monotonically incrementing ID to the caller.
 
 The system will do a full verification of the two JSON blocks and store the data in a new record in the `schema` table, setting `BRWF` to `B`.
 
@@ -519,7 +519,7 @@ The system will do a full verification of the two JSON blocks and store the data
 
 ``` json
 {
-    "ver": 4
+    "id": 4
 }
 ```
 If the call is successful, a version number is returned.
@@ -530,28 +530,29 @@ If the call is successful, a version number is returned.
 
 ``` json
 {
+    "id": 4,
     "app": "Retailbanking",
     "class": "retailaccount",
-    "ver": 4,
     "patternschema": "Some JSON block",
     "actionschema": "Some JSON block"
 }
 ```
 where
-* `app`: mandatory, the app name to which this schema will belong
-* `class`: mandatory, the name of the class of instances this schema will apply to
-* `ver`: mandatory, the version number obtained from the `BRschemaNew()` call
-* `patternschema`, `actionschema`: mandatory, the JSON blocks which define the schema
+* `id`: mandatory, integer, the ID returned from the `BREschemaNew()` call
+* `patternschema`, `actionschema`: optional, the JSON blocks which define the schema, at least one must be supplied.
 
 #### Processing
 
-The calling user must have `schema` capabality for this app.
+The calling user must have `schema` capabality for this app, and the `realm` of the calling user must match that of the record being updated.
 
-The system will do a full verification of the two JSON blocks and update the `patternschema` and `actionschema` for this record in the `schema` table. If there is no record in the table with the same values for the tuple `(realm, app, class, ver)` in the table, an error will be reported.
+The system will do a full verification of the two JSON blocks and update the `patternschema` and `actionschema` for this record in the `schema` table. If there is no record in the table with the given `id`, an error will be reported.
 
 #### Response
 
-If the call is successful, no data will be present in the response.
+If the call is successful, no data will be present in the response. Possible errors include
+* `missing`, if the `id` is missing,
+* `auth`, if the user does not have the capability or his realm does not match that of the record being updated,
+* `datafmt`, if the JSON blocks submitted are flawed
 
 ## `BREschemaDelete()`
 
@@ -559,21 +560,17 @@ If the call is successful, no data will be present in the response.
 
 ``` json
 {
-    "app": "Retailbanking",
-    "class": "retailaccount",
-    "ver": 4,
+    "id": 5
 }
 ```
 where
-* `app`: mandatory, the app name to which this schema will belong
-* `class`: mandatory, the name of the class of instances this schema will apply to
-* `ver`: mandatory, the version number obtained from the `BRschemaNew()` call
+* `id`: mandatory, the ID obtained from the `BRschemaNew()` call
 
 #### Processing
 
-The calling user must have `schema` capabality for this app.
+The calling user must have `schema` capabality for this app, and must belong to the same `realm` as the record being deleted.
 
-The system will check whether there are any rulesets in the `ruleset` table which belong to the same `class` as this schema record, and whose `schemaver` value is the same as the `ver` value of this record. If this is true, then the call will fail. Else, the record will be deleted.
+The system will check whether there are any rulesets in the `ruleset` table which belong to the same `class` as this schema record, and whose `schemaid` value is the same as the `ver` value of this record. If this is true, then the call will fail. Else, the record will be deleted.
 
 #### Response
 
@@ -606,25 +603,25 @@ The call returns some of the key fields of all matching schema records, but not 
 ``` json
 {
     "schemas": [{
+        "id": 6,
         "app": "forex",
         "class": "domesticrouting",
-        "ver": 4,
         "createdby": "gonita@frappe.cn",
         "createdat": "2024-01-03T04:51:31Z",
         "editedby": "mannata@frappe.cn",
         "editedat": "2024-01-05T09:01:26Z"
     }, {
+        "id": 12,
         "app": "forex",
         "class": "domesticrouting",
-        "ver": 5,
         "createdby": "jacknick@frappe.cn",
         "createdat": "2024-01-03T04:51:31Z",
         "editedby": "jillconti@frappe.cn",
         "editedat": "2024-01-05T09:01:26Z"
     }, {
+        "id": 3,
         "app": "forex",
         "class": "intlrouting",
-        "ver": 2,
         "createdby": "jacknick@frappe.cn",
         "createdat": "2024-01-03T04:51:31Z",
         "editedby": "jillconti@frappe.cn",
@@ -634,12 +631,12 @@ The call returns some of the key fields of all matching schema records, but not 
 ```
 where
 * `schemas` is an array of matching schemas with each element containing
+  * `id`: the ID assigned to this record during `BREschemaNew()`
   * `app`: the app name to which the schema belongs
   * `class`: the class for which this schema applies
-  * `ver`: the version number of this record
   * `createdat`, `createdby`, `editedat`, `editedby`: administrative trace fields
 
-It is important to note that two records are distinct even if they vary only in their values of `ver`. So, potentially the system may have dozens of schema for the same `class` and `app`.
+Potentially the system may have dozens of schema for the same`realm`, `class` and `app`.
 
 ## `BREschemaGet()`
 
