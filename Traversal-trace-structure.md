@@ -59,6 +59,7 @@ This is an example of a level 1 trace:
             "2": "+"
         }, {
             "3": "<"
+        }]
     }, {
         "id": 43,
         "setname": "domesticremittance",
@@ -68,6 +69,7 @@ This is an example of a level 1 trace:
             "4": "-"
         }, {
             "5": "-"
+        }]
     }]
 }
 ```
@@ -87,3 +89,21 @@ This is an example of a level 1 trace:
   * rule 5 did not match
 * The trace ends, without any `return` or `exit` action, hence it is indicated that the traversal reached the end of ruleset 43.
 
+In traces, the following notation is used:
+* a rule in a ruleset is indicated by its position. The first rule in a ruleset is labelled `0`.
+* the matching of the rule's pattern with the entity supplied in the call can result in a match or a failure. A match is indicated by a `+` and a mismatch by a `-`.
+* If a rule matches, its action may contain tasks and properties, both of which are not reported in a level 1 trace.
+* If a rule matches, it may have a `thenCall` term, which will trigger a subroutine-call to another ruleset. This is indicated by a `+c` marker, followed by the target ruleset name.
+* If a ruleset returns to its caller using a `return` action, it is indicated by a `<` marker.
+* If a ruleset exits the entire traversal with an `exit` action, it is indicated by a `<<` marker.
+* If a ruleset has an `elseCall` action and it does not match the entity, then the `elseCall` action is triggered. In that case, it is indicated by a `-c` marker, followed by the target ruleset name.
+* If the trace ends without a `<` or `<<` marker, it indicates that the ruleset which started the traversal has reached its natural end after the last rule has been processed.
+
+## Trace level 2
+
+A deeper trace indicates which terms of the pattern of each rule matched and did not match, and which tasks and properties were added to the resultset after each rule. Therefore the overall structure of `tracedata` retains its flow and sequence, but there extra data now reported for each rule. A brief example of three rules is given below.
+``` json
+{
+    "LEVEL 2 TRACE"
+}
+```
