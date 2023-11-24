@@ -35,6 +35,10 @@ Another basic point: when doing the full verification of the repository contents
 
 # Verification of rulesets
 
+## Basic stuff
+
+* the `schemaid` of a rule must point to a schema record which must exist, and whose `app`, `class`, `realm` must match that of the ruleset.
+
 ## Rule-patterns
 
 * Each `attrname` must be present in the pattern-schema
