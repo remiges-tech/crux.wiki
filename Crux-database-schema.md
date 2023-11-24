@@ -86,7 +86,7 @@ The tuple `(realm, app, BRWF, class, ver)` will be unique. The `class` value wil
 ## `ruleset`: table of all rulesets
 
 This table will contain
-* `id`: mandatory, unique, auto-incremented integer
+* `id`: mandatory, unique, internally generated auto-incremented integer
 * `realm`: mandatory, string, the realm ID
 * `app`: mandatory, string, the app name
 * `BRWF`: mandatory, single char, `B` to indicate that this is a business rules schema, `W` to indicate that this is a workflow schema
@@ -94,10 +94,7 @@ This table will contain
 * `setname`: mandatory, string, the  name of the ruleset, strictly lower-case, syntactic rules of identifiers for modern PL
 * `schemaver`: mandatory, integer, specifies which version of the schema for this ruleset's class to connect this ruleset with
 * `ver`: mandatory, integer
-* `isactive`: boolean, mandatory
 * `is_internal`: mandatory, boolean. `true` indicates that this ruleset has not been defined by a human, but by the rule manager front-end. This flag has bearing only on the rule manager GUI operation.
 * `ruleset`: mandatory, a JSONB block with the ruleset as an array of rules
 
 The tuple `(realm, app, BRWF, class, setname, ver)` will be unique. The value of `class` in any record must be present in the `class` column of `schema` in records which have the same values of `realm`, `app`, and `BRWF` as the corresponding record here.
-
-Zero or one ruleset out of all the rulesets with the same `(realm, app, BRWF, class, setname)` tuple will have `isactive` set to `true`.
