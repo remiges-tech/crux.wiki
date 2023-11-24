@@ -857,7 +857,7 @@ where "id" identifies the ruleset to activate.
 
 The caller must have `ruleset` capability for the app to which the target ruleset belongs, or must have `root` capability.
 
-The call will verify all referential integrity from this ruleset to all other rulesets it refers to, up to arbitrary depth (with cycle-breaking logic for cyclic references), and if it discovers that one of the rulesets referred to does not exist, then it will return with an error code of `missing`. During the traversal it will verify that all the rulesets traversed belong to the same `realm`,`app`, `class` and `schemaid`, and if this check fails, it will return with the `mismatch` error code. If there are no missing targets of references, and if any of the rulesets thus traversed is inactive, it will activate them (by updating their records in the database) and load them to the BRE cache. It will then also set this ruleset's `is_active` to `true` (in the database), load it into cache, and return. 
+The call will verify all referential integrity from this ruleset to all other rulesets it refers to, up to arbitrary depth (with cycle-breaking logic for cyclic references), and if it discovers that one of the rulesets referred to does not exist, then it will return with an error code of `missing`. During the traversal it will verify that all the rulesets traversed belong to the same `realm`,`app`, `class` and have the same `schemaid`, and if this check fails, it will return with the `mismatch` error code. If there are no missing targets of references, and if any of the rulesets thus traversed is inactive, it will activate them (by updating their records in the database) and load them to the BRE cache. It will then also set this ruleset's `is_active` to `true` (in the database), load it into cache, and return. 
 
 #### Response
 
@@ -911,10 +911,44 @@ where
 
 #### Processing
 
-The calling user must be authenticated, but no special capabilities are required. The IP address from where the request originates must be in the list of addresses given in the config parameter 
+The calling user must be authenticated, and the token will be validated with the IMS, and she  must belong to the same realm as the ruleset given in the request, but no special capabilities are required. The IP address from where the request originates must be in the list of addresses and subnets given in the config parameter `QUERY_IP_WHITELIST` (see `setConfig()` and `getConfig()`).
+
+The following checks will apply:
+* The `entity` parameter will be validated to conform to [the structure for representing an entity](BRE-Implementation#representing-one-entity) and 
+* will be checked against the schema of its class to ensure compliance. The specific schema record against which the entity will be checked will be the schema identified by the `schemaid` attribute of the ruleset specified in the input parameter `rulesetid`.
+* The ruleset specified must have `is_active=true` and `is_internal=false`.
+* The ruleset must belong to the same realm, app and class as the entity.
+
+After these hurdles are crossed, the rule matching engine will be invoked and ruleset traversal will start, beginning with the ruleset identified in `rulesetid`. At the end of the traversal, the collected results will be returned. During the traversal, trace data will be collected if `trace` was set to `1` or `2`.
 
 #### Response
 
+``` json
+{
+    "resultset": {
+        "tasks": [ "vipstatus", "noreturns" ],
+        "properties": [{
+            "attr": "shipby",
+            "val": "fedex"
+        }, {
+            "attr": "yearenddiscount",
+            "val": "7"
+        }]
+    },
+    "trace": {
+        "start": "some timestamp",
+        "end": "some timestamp",
+        "entryrealm": "thisrealm",
+        :
+        :
+    }
+}
+```
+The result from a successful call will carry one object called `resultset`, which will have two fields
+* `tasks`: an array of zero or more terms each of which will be part of the `actionschema.tasks` array in the schema
+* `properties`: an array of zero or more key-value pairs, where each key will be in the list specified in the `actionschema.properties` array
+
+The `data` block in the response will never be empty, but the arrays in `resultset` may be of zero length. If trace was requested, the `data` block may also carry a second object, called `trace`, whose structure is given in [tracestruct].
 
 # The workflow operations API
 
