@@ -594,7 +594,7 @@ If both parameters are omitted, then all the schema of this realm are returned
 
 #### Processing
 
-The calling user must have `schema` capabality for this app.
+The calling user must have `schema` capabality for this app. If the `app` parameter is not specified, the call will select all the schema for all the apps for which this user has `schema` capability (and which match the optional `class` parameter). If the calling user has `root` capability, and if the `app` parameter is omitted, then the call will select all schema in the calling user's realm (and which match the optional `class` parameter).
 
 The call returns some of the key fields of all matching schema records, but not the actual schema JSON blocks.
 
@@ -651,7 +651,7 @@ where `id` is a mandatory parameter which specifies the schema record
 
 #### Processing
 
-The calling user must have `schema` capability and must belong to the same realm as the schema record.
+The calling user must have `schema` capability for the app to which this schema belongs, and must belong to the same realm as the schema record. If the caller has `root` capability, then she may apply this call to any schema in her realm.
 
 #### Response
 
@@ -674,7 +674,6 @@ where these fields are picked up straight from the `schema` table. Possible erro
 
 #### Request
 
-
 ``` json
 {
     "app": "Retailbanking",
@@ -695,9 +694,11 @@ where
 
 #### Processing
 
-The caller must have the `ruleset` capability and the `app` must belong to the same realm as the calling user's realm. The `schema` table must have a schema record with this `realm`, `app`, `class` and with its `id` matching this `schemaid`. The `name` may be replicated but only across other records which have the same `(app, class)` tuple. In other words, there must not be any ruleset with this `name` for any other `app` or `class` in this realm.
+The caller must have the `ruleset` capability for the app named in the call, and the `app` must belong to the same realm as the calling user's realm. The `schema` table must have a schema record with this `realm`, `app`, `class` and with its `id` matching this `schemaid`. The `name` may be replicated but only across other records which have the same `(app, class)` tuple. In other words, there must not be any ruleset with this `name` for any other `app` or `class` in this realm.
 
-The call must validate the JSON block for all possible validations and then create a ruleset record in the `ruleset` table
+The call must validate the JSON block for all possible validations, including cross-validations against the schema, **but not for referential integrity with other rulesets pointed to by this one**, and then create a ruleset record in the `ruleset` table. The idea here is that a ruleset, when created, may not fully satisfy all referential integrity requirements to other rulesets. These must be checked before the ruleset is activated.
+
+The newly created ruleset will have `is_active` as `false`.
 
 #### Response
 
@@ -712,39 +713,205 @@ where a newly allocated unique ID will be allocated for the new record and will 
 
 #### Request
 
+``` json
+{
+    "id": 65,
+    "ruleset": "some JSON block"
+}
+````
+where both parameters are mandatory.
+
 #### Processing
 
+The calling user must have the `schema` capability for the app this ruleset belongs to, and must belong to the same realm this ruleset belongs to. The ruleset must have `is_active` as `false`. An active ruleset cannot be updated.
+
+The call will validate all aspects of the JSON block, cross-verify it against the schema it refers to, **but not check referential integrity for pointers to other rulesets this ruleset refers to**, before updating the `ruleset` table.
+
 #### Response
+
+If the call succeeds, the `data` block is empty.
 
 ## `BRErulesetDelete()`
 
 #### Request
 
+``` json
+{
+    "id": 2
+}
+```
+where `id` is mandatory.
+
 #### Processing
 
+The calling user must have `schema` capability for the app this ruleset belongs to, and must belong to the same realm as this ruleset. The ruleset must be inactive.
+
 #### Response
+
+If the call succeeds, the `data` block will be empty.
 
 ## `BRErulesetList()`
 
 #### Request
 
+``` json
+{
+    "app": "steeringcommittee",
+    "class": "newmember",
+    "setname": "initialchks",
+    "is_active": false,
+    "is_internal": true
+}
+```
+where all parameters are optional.
+
 #### Processing
 
+The caller must have `ruleset` or `root` capabilities.
+
+If the user does not have `root` capabilities, then the `app` parameter, if present, must match the name of one of the apps for which the user has `ruleset` rights, and only the rulesets of that app will be selected. If the user has `root` capabilities, it implies that he has `ruleset` capabilities for all apps in his realm, in which case he may name any app of his realm in the `app` parameter.
+
+The other parameters are all used as filters to pick the apps which match.
+
 #### Response
+
+``` json
+{
+    "rulesets": [{
+        "id": 22,
+        "app": "steeringcommittee",
+        "class": "members",
+        "setname": "newmemberchk",
+        "schemaid": 3,
+        "is_active": false,
+        "is_internal": false,
+        "createdat": "some timestamp",
+        "createdby": "some user",
+        "editedat": "some timestamp",
+        "editedby": "some user"
+    }, {
+        "id": 95,
+        "app": "steeringcommittee",
+        "class": "members",
+        "setname": "goldstatus"
+        "schemaid": 3,
+        "is_active": true,
+        "is_internal": false,
+        "createdat": "some timestamp",
+        "createdby": "some user",
+        "editedat": "some timestamp",
+        "editedby": "some user"
+    }]
+}
+```
+where the response will contain an array of ruleset entries, and the fields in each ruleset will be picked up from the `ruleset` table.
 
 ## `BRErulesetGet()`
 
+
 #### Request
 
+``` json
+{
+    "id": 54
+}
+```
+where the `id` is a mandatory integer which identifies the ruleset to pull out.
+
 #### Processing
+
+The caller must have `ruleset` capability for the app to which this ruleset belongs. A caller with `root` rights may apply the call to any ruleset in her realm.
 
 #### Response
 
-## `BREapplyRules()`
+``` json
+{
+    "id": 39,
+    "app": "financialaccounting",
+    "class": "salesreport",
+    "setname": "tmp852",
+    "schemaid": 6,
+    "is_active": false,
+    "is_internal": true,
+    "ruleset": "some JSON block",
+    "createdat": "some timestamp",
+    "createdby": "some username",
+    "editedat": "some timestamp",
+    "editedby": "some username"
+}
+```
+where the fields are all pulled out from the `ruleset` table.
+
+## `BRErulesetActivate()`
 
 #### Request
 
+``` json
+{
+    "id": 61
+}
+```
+where "id" identifies the ruleset to activate.
+
 #### Processing
+
+The caller must have `ruleset` capability for the app to which the target ruleset belongs, or must have `root` capability.
+
+The call will verify all referential integrity from this ruleset to all other rulesets it refers to, up to arbitrary depth (with cycle-breaking logic for cyclic references), and if it discovers that one of the rulesets referred to does not exist, then it will return with an error code of `missing`. During the traversal it will verify that all the rulesets traversed belong to the same `realm`,`app`, `class` and `schemaid`, and if this check fails, it will return with the `mismatch` error code. If there are no missing targets of references, and if any of the rulesets thus traversed is inactive, it will activate them (by updating their records in the database) and load them to the BRE cache. It will then also set this ruleset's `is_active` to `true` (in the database), load it into cache, and return. 
+
+#### Response
+
+If the call succeeds, the response will be
+``` json
+{
+    "ntraversed": 14,
+    "nactivated": 3
+}
+```
+where the fields give some statistics of the graph traversal.
+
+## `BRErulesetDeactivate()`
+
+#### Request
+
+``` json
+{
+    "id": 61
+}
+```
+where "id" identifies the ruleset to deactivate.
+
+#### Processing
+
+The calling user must have `ruleset` capability in the app to which the target ruleset belongs, or else she must have `root` rights in the realm.
+
+The call will set `is_active` to `false` and return.
+
+#### Response
+
+If the call succeeds, the `data` block in the response will be empty.
+
+## `BREapplyRules()`
+
+This call applies business rules to an entity and returns a result set of tasks and properties.
+
+#### Request
+
+``` json
+{
+    "entity": { },
+    "rulesetid": 45,
+    "trace": 0
+}
+```
+where
+* `entity`: mandatory, JSON block with all the attributes and values of the entity for which business rules are to be applied
+* `rulesetid`: mandatory, the ID of a ruleset to traverse
+* `trace`: mandatory, integer, with a value of `0`, `1` or `2`, where `0` means no trace, `1` means shallow trace, and `2` means detailed and deep trace of the rule matching process
+
+#### Processing
+
+The calling user must be authenticated, but no special capabilities are required. The IP address from where the request originates must be in the list of addresses given in the config parameter 
 
 #### Response
 
