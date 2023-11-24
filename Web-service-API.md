@@ -948,7 +948,7 @@ The result from a successful call will carry one object called `resultset`, whic
 * `tasks`: an array of zero or more terms each of which will be part of the `actionschema.tasks` array in the schema
 * `properties`: an array of zero or more key-value pairs, where each key will be in the list specified in the `actionschema.properties` array
 
-The `data` block in the response will never be empty, but the arrays in `resultset` may be of zero length. If trace was requested, the `data` block may also carry a second object, called `trace`, whose structure is given in [tracestruct].
+The `data` block in the response will never be empty, but the arrays in `resultset` may be of zero length. If trace was requested, the `data` block may also carry a second object, called `trace`, whose structure is given in [the traversal trace data structure](Traversal-trace-structure).
 
 # The workflow operations API
 
