@@ -19,6 +19,8 @@ Another basic point: when doing the full verification of the repository contents
 
 # Verification of schemas
 
+* Each schema's `class` must be a non-empty string
+
 ## Pattern-schemas
 
 * `patternschema.attr.name` must have a CruxID value.
