@@ -94,6 +94,7 @@ In traces, the following notation is used:
 * the matching of the rule's pattern with the entity supplied in the call can result in a match or a failure. A match is indicated by a `+` and a mismatch by a `-`.
 * If a rule matches, its action may contain tasks and properties, both of which are not reported in a level 1 trace.
 * If a rule matches, it may have a `thenCall` term, which will trigger a subroutine-call to another ruleset. This is indicated by a `+c` marker, followed by the target ruleset name.
+* If a rule does not match, it may have an `elseCall` term, which will trigger a subroutine-call to another ruleset. This is indicated by a `-c` marker followed by the target ruleset name.
 * If a ruleset returns to its caller using a `return` action, it is indicated by a `<` marker.
 * If a ruleset exits the entire traversal with an `exit` action, it is indicated by a `<<` marker.
 * If a ruleset has an `elseCall` action and it does not match the entity, then the `elseCall` action is triggered. In that case, it is indicated by a `-c` marker, followed by the target ruleset name.
@@ -101,9 +102,38 @@ In traces, the following notation is used:
 
 ## Trace level 2
 
-A deeper trace indicates which terms of the pattern of each rule matched and did not match, and which tasks and properties were added to the resultset after each rule. Therefore the overall structure of `tracedata` retains its flow and sequence, but there extra data now reported for each rule. A brief example of three rules is given below.
+A deeper trace indicates which terms of the pattern of each rule matched and did not match, and which tasks and properties were added to the resultset after each rule. Therefore the overall structure of `tracedata` retains its flow and sequence, but there extra data now reported for each rule. A brief example of some rules from the previous Level 1 trace, now augmented to Level 2.
+
 ``` json
-{
-    "LEVEL 2 TRACE"
-}
+            "0": [
+                {"res": "+"},
+                {"tasks": [ "totempole", "smallsector"]},
+                {"properties": []}
+            ]
 ```
+In the block above, rule `0` has matched, and therefore two action terms have been added to the action set. No properties were found, so none were added. The `res`member indicates the result of the pattern matching.
+
+``` json
+            "1": [
+                {"res": "+"},
+                {"tasks": []},
+                {"properties": [ "microfinance=true" ]}
+            ]
+```
+In this one, the rule `1` of the ruleset has matched, and the rule had no `task` terms, and one `property`. This property was added to the actionset.
+
+``` json
+            "1": [
+                {"accttype": ["savings", "savings", "+"]},
+                {"acctregion": ["rural", "rural", "+"]},
+                {"prioritysector": ["true", "false", "-"]},
+                {"res": "-"}
+            ]
+```
+The block above is an example of a failure of a rule's pattern to match the entity. Therefore `res` is `-`. The reason for the match failure is given in the earlier elements of the array. The first element is `"accttype": [ "savings", "savings", "+"]`. This indicates that there was an attribute in the entity called `accttype` whose value in the pattern was `savings` (the first element of the array), and value in the entity was also `savings` (the second element), and this resulted in a match, giving the result `+`. This indicates that the term in the pattern must have had an `op` of `eq` for equality matching.
+
+The second term in the pattern was `acctregion` which too matched, resulting in a `+`. 
+
+The third term was `prioritysector`, and the value in the pattern was `true` in the pattern, `false` in the entity supplied, and the match failed. Once again, we assume that the `op` in the pattern was `eq`. If the `op` had been `ne`, then this pair would have resulted in a match. The result of the match failure for this term is indicated by the `-`. And the failure of one term indicates the failure of the entire rule, therefore the `res` indicates `-`.
+
+Thus, Level 2 traces carry term-by-term details of both patterns and actions.
