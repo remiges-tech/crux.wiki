@@ -23,11 +23,11 @@ Another basic point: when doing the full verification of the repository contents
 
 ## Pattern-schemas
 
+* The pattern schema must contain at least one attribute
 * `patternschema.attr.name` must have a CruxID value.
 * Each `valtype` must be in the list of [supported valtypes](BRE-Implementation#representing-the-schema-of-patterns)
 * The values of the `patternschema.attr.valtype` fields must be all-lower-case.
-* If `valtype` is `enum`, the `vals` array, which contains the all the possible valid `enum` values, must be non-empty
-* The pattern schema must contain at least one attribute
+* If `valtype` is `enum`, the `vals` array, which contains the all the possible valid `enum` values, must be non-empty. All elements of `vals` must be CruxIDs.
 * check that the max and min values are of the types specified (by default they are all JSON, so there's no type checking unless we do it)
 
 ## Action-schemas
