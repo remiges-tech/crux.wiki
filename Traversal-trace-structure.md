@@ -102,8 +102,13 @@ In traces, the following notation is used:
 
 ## Trace level 2
 
-A deeper trace indicates which terms of the pattern of each rule matched and did not match, and which tasks and properties were added to the resultset after each rule. Therefore the overall structure of `tracedata` retains its flow and sequence, but there extra data now reported for each rule. A brief example of some rules from the previous Level 1 trace, now augmented to Level 2.
+A deeper trace indicates which terms of the pattern of each rule matched and did not match, and which tasks and properties were added to the resultset after each rule. Therefore the overall structure of `tracedata` retains its flow and sequence, but there extra data now reported for each rule. A brief example of some rules from the previous Level 1 trace, now augmented to Level 2, are listed below.
 
+In the Level 1 trace above, we had this line:
+``` json
+            "0": "+"
+```
+If the trace was Level 2, this may be an example of what emerges:
 ``` json
             "0": [
                 {"res": "+"},
@@ -111,8 +116,15 @@ A deeper trace indicates which terms of the pattern of each rule matched and did
                 {"properties": []}
             ]
 ```
-In the block above, rule `0` has matched, and therefore two action terms have been added to the action set. No properties were found, so none were added. The `res`member indicates the result of the pattern matching.
+In the block above, rule `0` has matched, and therefore two action terms have been added to the action set. No properties were found, so none were added. The `res` member indicates the result of the pattern matching -- `res` indicates "result".
 
+The `res` term here has a scalar value, the string `"+"`. It may have had an array value, as has been shown in the Level 1 trace example above. Arrays show up when there is a call to another ruleset.
+
+Another fragment from the Level 1 trace:
+``` json
+            "1": "+"
+```
+If this were Level 2, the following may have been reported:
 ``` json
             "1": [
                 {"res": "+"},
@@ -122,18 +134,23 @@ In the block above, rule `0` has matched, and therefore two action terms have be
 ```
 In this one, the rule `1` of the ruleset has matched, and the rule had no `task` terms, and one `property`. This property was added to the actionset.
 
+Taking an example of a rule which failed to match:
+``` json
+            "1": "-"
+```
+The Level 2 output may be something like this:
 ``` json
             "1": [
-                {"accttype": ["savings", "savings", "+"]},
-                {"acctregion": ["rural", "rural", "+"]},
-                {"prioritysector": ["true", "false", "-"]},
+                {"accttype": ["savings", "eq", "savings", "+"]},
+                {"acctregion": ["rural", "eq", "rural", "+"]},
+                {"prioritysector": ["true", "eq", "false", "-"]},
                 {"res": "-"}
             ]
 ```
-The block above is an example of a failure of a rule's pattern to match the entity. Therefore `res` is `-`. The reason for the match failure is given in the earlier elements of the array. The first element is `"accttype": [ "savings", "savings", "+"]`. This indicates that there was an attribute in the entity called `accttype` whose value in the pattern was `savings` (the first element of the array), and value in the entity was also `savings` (the second element), and this resulted in a match, giving the result `+`. This indicates that the term in the pattern must have had an `op` of `eq` for equality matching.
+The block above is an example of the failure of a rule's pattern to match the entity. Therefore `res` is `-`. The reason for the match failure is given in the earlier elements of the array. The first element is `"accttype": [ "savings", "eq", "savings", "+"]`. This indicates that there was an attribute in the entity called `accttype` whose value in the pattern was `savings` (the first element of the array), and value in the entity was also `savings` (the second element), an equal-to operation was attempted and resulted in a match, giving the result `+`. The term-level matching result is the fourth element in the array.
 
 The second term in the pattern was `acctregion` which too matched, resulting in a `+`. 
 
-The third term was `prioritysector`, and the value in the pattern was `true` in the pattern, `false` in the entity supplied, and the match failed. Once again, we assume that the `op` in the pattern was `eq`. If the `op` had been `ne`, then this pair would have resulted in a match. The result of the match failure for this term is indicated by the `-`. And the failure of one term indicates the failure of the entire rule, therefore the `res` indicates `-`.
+The third term was `prioritysector`, and the value in the pattern was `true` in the pattern, `false` in the entity supplied, and the match failed. The `op` in the pattern was `eq`, as can be seen in the second element of the array. If the `op` had been `ne`, then this pair would have resulted in a match. The result of the match failure for this term is indicated by the `-`. And the failure of one term indicates the failure of the entire rule, therefore the `res` field finally indicates `-`.
 
 Thus, Level 2 traces carry term-by-term details of both patterns and actions.
