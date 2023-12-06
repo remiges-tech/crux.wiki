@@ -101,7 +101,7 @@ This table will contain
 * `actionschema`: mandatory, a JSONB block holding the action schema for the class
 * `createdat`, `createdby`, `editedat`, `editedby`: the usual
 
-The `class` value will be unique across all records which have the same `(realm, slice, app, BRWF)`.
+The tuple `(realm,slice,app,class)` will be unique in the table. The `id` field will also be unique, but will not be visible to the WSC client.
 
 ## `ruleset`: table of all rulesets
 
