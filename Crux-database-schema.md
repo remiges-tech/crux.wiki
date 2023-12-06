@@ -11,6 +11,7 @@ Note that there is no web service call to manipulate this table's records. Recor
 This table will have:
 * `id`: an automatically incremented mandatory unique integer
 * `shortname`: mandatory, unique, a one-word string, always in lower-case, following the syntactic rules of identifiers in modern PL
+* `shortnamelc`: mandatory, a fully lower-case version of the value in `shortname`, useful for indexing and case insensitive searches
 * `longname`: mandatory, a descriptive string
 * `setby`: mandatory, string
 * `setat`: mandatory, timestamp
@@ -22,6 +23,7 @@ This table will have:
 * `id`: an automatically incremented mandatory unique integer
 * `realm`: the value of the `realm.shortname` column to which this app belongs
 * `shortname`: mandatory, a one-word string, following the syntactic rules of identifiers in modern PL
+* `shortnamelc`: mandatory, a full lower-case version of `shortname`, which can be indexed and used for case insensitive matching
 * `longname`: mandatory, a descriptive string
 * `setby`: mandatory, string
 * `setat`: mandatory, timestamp
@@ -52,7 +54,7 @@ This table will have
 * `setby`: string, the user ID of the user who last set the value of this attribute. Will carry the reserved word `SYSTEM` if no human user created this entry.
 * `setat`: timestamp, the timestamp in UTC of the last `configSet()` on this attribute
 
-The `(realm, name)` tuple will be unique.
+The `(realm, slice, name)` tuple will be unique.
 
 The table will be populated with records at the system initialisation time, and new records will be inserted by the system every time a new realm is added, but some of the records may have `val == NULL`. Subsequent `configSet()`.
 
@@ -62,7 +64,7 @@ This table will have:
 * `id`: mandatory, internally generated auto-incrementing integer, unique key
 * `realm`: mandatory, string, the realm ID
 * `user`: mandatory, the user ID who owns the capability. Always lower-case.
-* `app`: the app name, in case this capability is an app-level one. Will be NULL for realm-level capabilities. Will have the same case as is used in the `app` table.
+* `app`: the app name, in case this capability is an app-level one. Will be NULL for realm-level capabilities. Will be lower-case.
 * `cap`: mandatory, string, the capability name. Always lower-case.
 * `from`: timestamp, may be NULL. If present, it indicates a start time after which this record will be active.
 * `to`: timestamp, may be NULL. If present, it indicates an expiry timestamp for this record.
@@ -92,22 +94,22 @@ This table will contain
 * `id`: mandatory, unique, auto-incremented integer
 * `realm`: mandatory, string, the realm ID
 * `slice`: mandatory, integer, the value of `realmslice.id` from a record in `realmslice`
-* `app`: mandatory, string, the app name
+* `app`: mandatory, string, the app name. Lower-case.
 * `BRWF`: mandatory, single char, `B` to indicate that this is a business rules schema, `W` to indicate that this is a workflow schema
 * `class`: mandatory, string, the name of a class, strictly lower-case, syntactic rules of identifiers for modern PL
 * `patternschema`: mandatory, a JSONB block holding the pattern schema for the class
 * `actionschema`: mandatory, a JSONB block holding the action schema for the class
 * `createdat`, `createdby`, `editedat`, `editedby`: the usual
 
-The `class` value will be unique across all records which have the same `(realm, app, BRWF)`.
+The `class` value will be unique across all records which have the same `(realm, slice, app, BRWF)`.
 
 ## `ruleset`: table of all rulesets
 
 This table will contain
 * `id`: mandatory, unique, internally generated auto-incremented integer
 * `realm`: mandatory, string, the realm ID
-* `slice`: mandatory, integer, the value of `realmslice.id` from a record in `realmslice`
-* `app`: mandatory, string, the app name
+* `slice`: mandatory, integer, the value of `realmslice.id`
+* `app`: mandatory, string, the app name. Lower-case.
 * `BRWF`: mandatory, single char, `B` to indicate that this is a business rules schema, `W` to indicate that this is a workflow schema
 * `class`: mandatory, string, the name of a class, strictly lower-case, syntactic rules of identifiers for modern PL.
 * `setname`: mandatory, string, the  name of the ruleset, strictly lower-case, syntactic rules of identifiers for modern PL
