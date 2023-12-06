@@ -33,3 +33,13 @@ To address these needs, a new artifact is introduced, which can create separate 
 There is a one-to-N mapping from realm to realmslice. All configuration information, rulesets and schema belong to a **realmslice**, not a **realm**.
 
 When a business application queries the BRE and asks for the rules to apply to a particular situation or entity, it does not just specify the **app** and **ruleset** to traverse. It also specifies the **realmslice**. It is possible that the `prioritylending` ruleset in the `retailbanking` app may have different rules in realmslice 5 and 12, though they have the same names. Therefore, they may return very different business rules when queried. And neither slice is disturbed by the presence of the other.
+
+## Summary of mappings
+
+The **realm** is the top level entity for any organisation using Crux. From that starting point:
+* one-to-N mapping from **realm** to **app**
+* one-to-N mapping from **realm** to **user**
+* one-to-N mapping from **realm** to **realmslice**
+* one-to-N mapping from **realmslice** to **schema**
+* one-to-N mapping from **schema** to **ruleset** or **workflow**
+* N-to-N mapping between **users** and **apps** in terms of their access capabilities
