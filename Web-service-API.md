@@ -135,6 +135,169 @@ where the response carries an array of apps, and for each app, the following det
 
 An empty array is possible, with `"status": "success"`, if there are no app in the caller's realm.
 
+## `realmslice_new()`
+
+Creates a new slice of a realm. A slice contains one full set of all configuration parameters (`setConfig()`, `getConfig()`), all schema and all rulesets. Apps and users are at the realm level, not at the slice level.
+
+A realm slice has the following attributes:
+* an integer ID
+* a description string, for human reference
+* an `active` boolean flag
+* an optional timestamp for future activation or deactivation
+
+(There are other attributes, which are all housekeeping fields.)
+
+**Request**
+
+``` json
+{
+    "copy": 3,
+    "desc": "Rules post rationalisation before COFEPOSA, 10 Feb 23"
+}
+```
+where
+* `copy` is the ID of another slice, which will be replicated to create the realm. Optional parameter. If omitted, then the new realm will have no config parameters, no schema and no rulesets.
+* `desc`: optional string parameter, which will be recorded against the slice for future reference
+
+**Processing**
+
+The calling user must have `root` access.
+
+The system will create a new slice in the caller's realm, and if `copy` is specified and belongs to the same realm, then it will make a complete copy of all schema and rulesets from the source slice.
+
+The newly created slice will be born active, and with no future timestamp.
+
+**Response**
+
+``` json
+{
+    "id": 15
+}
+```
+where the new slice ID will be returned. Possible errors include
+* `missing`, in case the source slice does not exist in this realm
+
+## `realmslice_activate()`
+
+**Request**
+
+``` json
+{
+    "id": 50,
+    "from": "2024-10-11T00:00:30Z"
+}
+```
+where
+* `id` is the mandatory parameter which specifies the slice to activate
+* `from` is an optional timestamp parameter specifying from when the slice will be activated. This timestamp must be in the future.
+
+**Processing**
+
+The calling user must have `root` capabilities and must belong to the realm to which this slice belongs.
+
+The call is idempotent.
+
+If the slice was already active, and a `from` is specified, then the slice will be deactivated, prior activation and deactivation timestamps will be dropped, and this new timestamp for activation will be set.
+
+If the slice was inactive and a `from` is specified, prior activation and deactivation timestamps will be dropped and this new timestamp for activation will be set.
+
+If no `from` is specified, then the desired state change will be effected immediately, and any prior timestamps will be dropped.
+
+**Response**
+
+A successful call will have an empty `data` block. Possible error codes include `tooearly` in case the timestamp is specified and is not in the future.
+
+## `realmslice_deactivate()`
+
+**Request**
+
+``` json
+{
+    "id": 23,
+    "from": "2025-10-05T00:05:30Z"
+}
+where
+* `id`: mandatory, is the ID of the slice to deactivate
+* `from`: optional, a timestamp in the future from when the slice will be deactivated
+
+**Processing**
+
+The calling user must have `root` capability and must belong to the realm to which this slice belongs
+
+The call is idempotent.
+
+If the slice was already active, and a `from` is specified, then prior activation and deactivation timestamps will be dropped, and this new timestamp for deactivation will be set.
+
+If the slice was inactive and a `from` is specified, then the slice will be activated, prior activation and deactivation timestamps will be dropped and this new timestamp for activation will be set.
+
+If no `from` is specified, then the desired state change will be effected immediately and prior timestamps will be dropped.
+
+**Response**
+
+A successful call will have an empty `data` block. Possible error codes include `tooearly` in case the timestamp is specified and is not in the future.
+
+## `realmslice_list()`
+
+**Request**
+
+The request will be empty.
+
+**Processing**
+
+The calling user must have the `root` capability.
+
+**Response**
+
+``` json
+{
+    "slices": [{
+        "id": 5,
+        "desc": "Initial slice",
+        "active": true,
+        "deactivateat": "2024-05-01T10:00:00Z",
+        "createdat": "2021-05-04T10:05:12Z",
+        "createdby": "SYSTEM"
+    }, {
+        "id": 12,
+        "desc": "After business re-structuring, post 23 May 22",
+        "active": false,
+        "createdat": "2022-07-14T10:05:12Z",
+        "createdby": "some username string"
+    }, {
+        "id": 19,
+        "desc": "Temp rules, testing",
+        "active": true,
+        "createdat": "2023-01-11T00:39:34Z",
+        "createdby": "some username string"
+    }]
+}
+```
+The response for a successful call will have the array `slices`, which will never be empty. New realms are created with one realm slice.
+
+The array elements have the following fields:
+* `id`: the unique ID of the slice. This may not be globally unique in a Crux installation, but will be unique in one realm
+* `desc`: a description string, which is stored for human reference, may be of zero length
+* `active`: boolean, indicating whether the slice is active at this point in time
+* `activateat`, `deactivateat`: optional timestamp fields indicating that a future activation or deactivation has been set against this slice. If there is an `activateat` timestamp, it will mean that the slice is inactive at the current point. If there is a `deactivateat` timestamp, it will mean that the slice is active at the current point.
+* `createdat`: timestamp indicating when the slice was created
+* `createdby`: a string indicating the user ID of the user who made the `realslice_new()` call. The string will have the value `"SYSTEM"` if it was created from the back-end without any call from any user, typically only for the initial slice.
+
+## `realmslice_purge()
+
+**Request**
+
+This call will not have any parameters.
+
+**Processing**
+
+The calling user must have the `root` capability.
+
+The call will delete and physically release resources for all slices, including their config attributes, schema and rulesets, which are in the inactive state at the time of the call.
+
+**Response**
+
+If successful, the call will return no data.
+
 ## `setConfig()`
 
 Every realm in Crux has some configuration parameters which can be set by the authorised user. The meaning of each config parameter is not documented here, only a generic way in which those parameters may be modified. These parameters have a realm-wide scope.
