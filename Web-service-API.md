@@ -21,7 +21,7 @@ All calls which do authorisation checks will allow the call to pass through if t
 
 Creates a new app in Crux.
 
-#### Request
+**Request**
 
 ``` json
 {
@@ -31,7 +31,7 @@ Creates a new app in Crux.
 ```
 Both parameters are mandatory. `name` must be a one-word string, which will follow the syntax rules of identifiers in programming languages. `name` must not match any of the reserved names. (Currently, we have only one reserved name, `ALL`. We may add more.) This list of reserved names will be in a source-level constant, `RESERVED_APPNAMES`.
 
-#### Processing
+**Processing**
 
 The calling user must have `root` capability.
 
