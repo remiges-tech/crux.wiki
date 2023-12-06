@@ -135,7 +135,7 @@ where the response carries an array of apps, and for each app, the following det
 
 An empty array is possible, with `"status": "success"`, if there are no app in the caller's realm.
 
-## `realmslice_new()`
+## `realmsliceNew()`
 
 Creates a new slice of a realm. A slice contains one full set of all configuration parameters (`configSet()`, `configGet()`), all schema and all rulesets. Apps and users are at the realm level, not at the slice level.
 
@@ -152,19 +152,21 @@ A realm slice has the following attributes:
 ``` json
 {
     "copy": 3,
-    "desc": "Rules post rationalisation before COFEPOSA, 10 Feb 23"
+    "descr": "Rules post rationalisation before COFEPOSA, 10 Feb 23",
+    "app": [ "retailsales", "accounts" ]
 }
 ```
 
 where
 * `copy` is the ID of another slice, which will be replicated to create the realm. Optional parameter. If omitted, then the new realm will have no config parameters, no schema and no rulesets.
-* `desc`: optional string parameter, which will be recorded against the slice for future reference
+* `descr`: optional string parameter, which will be recorded against the slice for future reference
+* `app`: optional, a list of app names. If specified, then only the listed apps will be copied to the new realmslice. This parameter is ignored unless `copy` is specified too.
 
 **Processing**
 
 The calling user must have `root` access.
 
-The system will create a new slice in the caller's realm, and if `copy` is specified and belongs to the same realm, then it will make a complete copy of all schema and rulesets from the source slice.
+The system will create a new slice in the caller's realm, and if `copy` is specified and belongs to the same realm, then it will make a complete copy of all schema and rulesets from the source slice. If `app` is specified, then instead of a complete copy, all schema of only the listed apps, and all rulesets associated with those schema, will be copied.
 
 The newly created slice will be born active, and with no future timestamp.
 
@@ -178,7 +180,7 @@ The newly created slice will be born active, and with no future timestamp.
 where the new slice ID will be returned. Possible errors include
 * `missing`, in case the source slice does not exist in this realm
 
-## `realmslice_activate()`
+## `realmsliceActivate()`
 
 **Request**
 
@@ -208,7 +210,7 @@ If no `from` is specified, then the desired state change will be effected immedi
 
 A successful call will have an empty `data` block. Possible error codes include `tooearly` in case the timestamp is specified and is not in the future.
 
-## `realmslice_deactivate()`
+## `realmsliceDeactivate()`
 
 **Request**
 
@@ -238,7 +240,7 @@ If no `from` is specified, then the desired state change will be effected immedi
 
 A successful call will have an empty `data` block. Possible error codes include `tooearly` in case the timestamp is specified and is not in the future.
 
-## `realmslice_list()`
+## `realmsliceList()`
 
 **Request**
 
@@ -246,7 +248,7 @@ The request will be empty.
 
 **Processing**
 
-The calling user must have the `root` capability.
+The calling user must have the `report` capability.
 
 **Response**
 
@@ -254,20 +256,20 @@ The calling user must have the `root` capability.
 {
     "slices": [{
         "id": 5,
-        "desc": "Initial slice",
+        "descr": "Initial slice",
         "active": true,
         "deactivateat": "2024-05-01T10:00:00Z",
         "createdat": "2021-05-04T10:05:12Z",
         "createdby": "SYSTEM"
     }, {
         "id": 12,
-        "desc": "After business re-structuring, post 23 May 22",
+        "descr": "After business re-structuring, post 23 May 22",
         "active": false,
         "createdat": "2022-07-14T10:05:12Z",
         "createdby": "some username string"
     }, {
         "id": 19,
-        "desc": "Temp rules, testing",
+        "descr": "Temp rules, testing",
         "active": true,
         "createdat": "2023-01-11T00:39:34Z",
         "createdby": "some username string"
@@ -278,13 +280,13 @@ The response for a successful call will have the array `slices`, which will neve
 
 The array elements have the following fields:
 * `id`: the unique ID of the slice. This may not be globally unique in a Crux installation, but will be unique in one realm
-* `desc`: a description string, which is stored for human reference, may be of zero length
+* `descr`: a description string, which is stored for human reference, may be of zero length
 * `active`: boolean, indicating whether the slice is active at this point in time
 * `activateat`, `deactivateat`: optional timestamp fields indicating that a future activation or deactivation has been set against this slice. If there is an `activateat` timestamp, it will mean that the slice is inactive at the current point. If there is a `deactivateat` timestamp, it will mean that the slice is active at the current point.
 * `createdat`: timestamp indicating when the slice was created
 * `createdby`: a string indicating the user ID of the user who made the `realslice_new()` call. The string will have the value `"SYSTEM"` if it was created from the back-end without any call from any user, typically only for the initial slice.
 
-## `realmslice_purge()
+## `realmslicePurge()`
 
 **Request**
 
@@ -302,9 +304,9 @@ If successful, the call will return no data.
 
 ## `configSet()`
 
-Every realm in Crux has some configuration parameters which can be set by the authorised user. The meaning of each config parameter is not documented here, only a generic way in which those parameters may be modified. These parameters have a realm-wide scope.
+Every realm in Crux has some configuration parameters which can be set by the authorised user. The meaning of each config parameter is not documented here, only a generic way in which those parameters may be modified. These parameters have a realmslice-wide scope.
 
-Configuration parameters are persistent, and persist across restarts of Crux. They also carry a version number which auto-increments, indicating that the value has changed.
+Configuration parameters are persistent, and persist across restarts of Crux. They also carry a version number which auto-increments when the value is updated, indicating that the value has changed.
 
 The question we have deftly side-stepped in this spec is: will there be a pre-defined set of valid config attributes? Internally, the answer HAS TO BE yes, but till now, we haven't firmed this up, therefore let's just go ahead and build the valid config list as we build Crux. The universe is not linear.
 
@@ -661,6 +663,7 @@ These web service calls will allow callers to
 
 ``` json
 {
+    "slice": 34,
     "app": "Retailbanking",
     "class": "retailaccount",
     "patternschema": "Some JSON block",
@@ -668,6 +671,7 @@ These web service calls will allow callers to
 }
 ```
 where
+* `slice`: mandatory, the realslice in which the call will operate
 * `app`: mandatory, the app name to which this schema will belong
 * `class`: mandatory, the name of the class of instances this schema will apply to
 * `patternschema`, `actionschema`: mandatory, the JSON blocks which define the schema
@@ -676,18 +680,11 @@ where
 
 The calling user must have `schema` capabality for this app.
 
-The call will return a unique ID of this schema record if it succeeds. It is expected that the caller will later submit rulesets whose `schemaid` value will carry this ID. Strictly speaking, there is no guarantee that the system will return a monotonically incrementing ID to the caller.
-
 The system will do a full verification of the two JSON blocks and store the data in a new record in the `schema` table, setting `BRWF` to `B`.
 
 **Response**
 
-``` json
-{
-    "id": 4
-}
-```
-If the call is successful, a version number is returned. Possible errors all the checks on all the parameters.
+If the call is successful, the `data` block will be empty. Possible errors all the checks on all the parameters.
 
 ## `BREschemaUpdate()`
 
@@ -695,27 +692,31 @@ If the call is successful, a version number is returned. Possible errors all the
 
 ``` json
 {
-    "id": 4,
+    "slice": 24,
+    "app": "instore_sales",
+    "class": "whitegoodsitem",
     "patternschema": "Some JSON block",
     "actionschema": "Some JSON block"
 }
 ```
 where
-* `id`: mandatory, integer, the ID of the schema record being updated
+* `slice`: mandatory, the ID of the realmslice in which the operation is being performed
+* `app`: mandatory, the ID of the app with which this schema is associated
+* `class`: mandatory, the ID of the class whose schema is being updated
 * `patternschema`, `actionschema`: optional, the JSON blocks which define the schema, at least one must be supplied.
 
 **Processing**
 
-The calling user must have `schema` capabality for this app, and the `realm` of the calling user must match that of the record being updated.
+The calling user must have `schema` capability for this app, and the `realm` of the calling user must match that of the record being updated.
 
-The system will check whether there are any rulesets in the `ruleset` table whose `schemaid` points to this record. If this is true, then the call will fail.
+The system will check whether there are any rulesets in the `ruleset` table whose `(slice,app,class)` match this record. If this is true, then the call will fail. In other words, updating a schema is not allowed once rulesets are defined referring to it.
 
-The system will do a full verification of the two JSON blocks and update the `patternschema` and `actionschema` for this record in the `schema` table. If there is no record in the table with the given `id`, an error will be reported.
+The system will do a full verification of the two JSON blocks and update the `patternschema` and `actionschema` for this record in the `schema` table.
 
 **Response**
 
 If the call is successful, no data will be present in the response. Possible errors include
-* `missing`, if the `id` is missing,
+* `missing`, if there is no schema with this tuple of `(slice,app,class)`
 * `auth`, if the user does not have the capability or his realm does not match that of the record being updated,
 * `datafmt`, if the JSON blocks submitted are flawed
 
@@ -725,17 +726,18 @@ If the call is successful, no data will be present in the response. Possible err
 
 ``` json
 {
-    "id": 5
+    "slice": 5,
+    "app": "retailsales",
+    "class": "garmentitems"
 }
 ```
-where
-* `id`: mandatory, the ID obtained from the `BRschemaNew()` call
+where the tuple `(slice,app,class)` identify one schema.
 
 **Processing**
 
 The calling user must have `schema` capabality for this app, and must belong to the same `realm` as the record being deleted.
 
-The system will check whether there are any rulesets in the `ruleset` table which belong to the same `class` as this schema record, and whose `schemaid` value is the same as the `ver` value of this record. If this is true, then the call will fail. Else, the record will be deleted.
+The system will check whether there are any rulesets in the `ruleset` table whose `(slice,app,class)` match this record. If this is true, then the call will fail. Else, the record will be deleted.
 
 **Response**
 
@@ -747,19 +749,21 @@ If the call is successful, no data will be present in the response.
 
 ``` json
 {
+    "slice": 6,
     "app": "forex",
     "class": "odirouting"
 }
 ```
 where
+* `slice`: mandatory, the ID of the realmslice from where the schemas will be listed
 * `app`: optional, selects all schema of this realm which belong to the app
 * `class`: optional, selects all schema of this class
 
-If both parameters are omitted, then all the schema of this realm are returned
+If both `app` and `class` are omitted, then all the schema of this realmslice are returned
 
 **Processing**
 
-The calling user must have `schema` capabality for this app. If the `app` parameter is not specified, the call will select all the schema for all the apps for which this user has `schema` capability (and which match the optional `class` parameter). If the calling user has `root` capability, and if the `app` parameter is omitted, then the call will select all schema in the calling user's realm (and which match the optional `class` parameter).
+The calling user must have the `report` capability. If the `app` parameter is not specified, the call will select all the schema for all the apps for which this user has `schema` capability (and which match the optional `class` parameter). If the calling user has `root` capability, and if the `app` parameter is omitted, then the call will select all schema in the calling user's realm (and which match the optional `class` parameter).
 
 The call returns some of the key fields of all matching schema records, but not the actual schema JSON blocks.
 
