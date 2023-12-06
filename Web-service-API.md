@@ -428,7 +428,7 @@ The call, if successful, will return with an empty `data` block.
 
 ## `userActivate()`
 
-#### Request
+**Request**
 
 ``` json
 {
@@ -752,7 +752,7 @@ If the call succeeds, the `data` block will be empty.
 
 ## `BRErulesetList()`
 
-#### Request
+**Request**
 
 ``` json
 {
@@ -765,7 +765,7 @@ If the call succeeds, the `data` block will be empty.
 ```
 where all parameters are optional.
 
-#### Processing
+**Processing**
 
 The caller must have `ruleset` or `root` capabilities.
 
@@ -773,7 +773,7 @@ If the user does not have `root` capabilities, then the `app` parameter, if pres
 
 The other parameters are all used as filters to pick the apps which match.
 
-#### Response
+**Response**
 
 ``` json
 {
@@ -806,10 +806,9 @@ The other parameters are all used as filters to pick the apps which match.
 ```
 where the response will contain an array of ruleset entries, and the fields in each ruleset will be picked up from the `ruleset` table.
 
-## `BRErulesetGet()`
+## `BRErulesetGet()
 
-
-#### Request
+**Request**
 
 ``` json
 {
@@ -818,11 +817,11 @@ where the response will contain an array of ruleset entries, and the fields in e
 ```
 where the `id` is a mandatory integer which identifies the ruleset to pull out.
 
-#### Processing
+**Processing**
 
 The caller must have `ruleset` capability for the app to which this ruleset belongs. A caller with `root` rights may apply the call to any ruleset in her realm.
 
-#### Response
+**Response**
 
 ``` json
 {
@@ -844,7 +843,7 @@ where the fields are all pulled out from the `ruleset` table.
 
 ## `BRErulesetActivate()`
 
-#### Request
+**Request**
 
 ``` json
 {
@@ -853,13 +852,13 @@ where the fields are all pulled out from the `ruleset` table.
 ```
 where "id" identifies the ruleset to activate.
 
-#### Processing
+**Processing**
 
 The caller must have `ruleset` capability for the app to which the target ruleset belongs, or must have `root` capability.
 
 The call will verify all referential integrity from this ruleset to all other rulesets it refers to, up to arbitrary depth (with cycle-breaking logic for cyclic references), and if it discovers that one of the rulesets referred to does not exist, then it will return with an error code of `missing`. During the traversal it will verify that all the rulesets traversed belong to the same `realm`,`app`, `class` and have the same `schemaid`, and if this check fails, it will return with the `mismatch` error code. If there are no missing targets of references, and if any of the rulesets thus traversed is inactive, it will activate them (by updating their records in the database) and load them to the BRE cache. It will then also set this ruleset's `is_active` to `true` (in the database), load it into cache, and return. 
 
-#### Response
+**Response**
 
 If the call succeeds, the response will be
 ``` json
@@ -872,7 +871,7 @@ where the fields give some statistics of the graph traversal.
 
 ## `BRErulesetDeactivate()`
 
-#### Request
+**Request**
 
 ``` json
 {
@@ -881,13 +880,13 @@ where the fields give some statistics of the graph traversal.
 ```
 where "id" identifies the ruleset to deactivate.
 
-#### Processing
+**Processing**
 
 The calling user must have `ruleset` capability in the app to which the target ruleset belongs, or else she must have `root` rights in the realm.
 
 The call will set `is_active` to `false` and return.
 
-#### Response
+**Response**
 
 If the call succeeds, the `data` block in the response will be empty.
 
@@ -895,7 +894,7 @@ If the call succeeds, the `data` block in the response will be empty.
 
 This call applies business rules to an entity and returns a result set of tasks and properties.
 
-#### Request
+**Request**
 
 ``` json
 {
@@ -909,7 +908,7 @@ where
 * `rulesetid`: mandatory, the ID of a ruleset to traverse
 * `trace`: mandatory, integer, with a value of `0`, `1` or `2`, where `0` means no trace, `1` means shallow trace, and `2` means detailed and deep trace of the rule matching process
 
-#### Processing
+**Processing**
 
 The calling user must be authenticated, and the token will be validated with the IMS, and she  must belong to the same realm as the ruleset given in the request, but no special capabilities are required. The IP address from where the request originates must be in the list of addresses and subnets given in the config parameter `QUERY_IP_WHITELIST` (see `setConfig()` and `getConfig()`).
 
@@ -921,7 +920,7 @@ The following checks will apply:
 
 After these hurdles are crossed, the rule matching engine will be invoked and ruleset traversal will start, beginning with the ruleset identified in `rulesetid`. At the end of the traversal, the collected results will be returned. During the traversal, trace data will be collected if `trace` was set to `1` or `2`.
 
-#### Response
+**Response**
 
 ``` json
 {
@@ -959,99 +958,99 @@ These web service calls will allow callers to
 
 ## `WFschemaNew()`
 
-#### Request
+**Request**
 
-#### Processing
+**Processing**
 
-#### Response
+**Response**
 
 ## `WFschemaUpdate()`
 
-#### Request
+**Request**
 
-#### Processing
+**Processing**
 
-#### Response
+**Response**
 
 ## `WFschemaDelete()`
 
-#### Request
+**Request**
 
-#### Processing
+**Processing**
 
-#### Response
+**Response**
 
 ## `WFschemaList()`
 
-#### Request
+**Request**
 
-#### Processing
+**Processing**
 
-#### Response
+**Response**
 
 ## `WFschemaGet()`
 
-#### Request
+**Request**
 
-#### Processing
+**Processing**
 
-#### Response
+**Response**
 
 ## `WorkflowNew()`
 
-#### Request
+**Request**
 
-#### Processing
+**Processing**
 
-#### Response
+**Response**
 
 ## `WorkflowUpdate()`
 
-#### Request
+**Request**
 
-#### Processing
+**Processing**
 
-#### Response
+**Response**
 
 ## `WorkflowDelete()`
 
-#### Request
+**Request**
 
-#### Processing
+**Processing**
 
-#### Response
+**Response**
 
 ## `WorkflowList()`
 
-#### Request
+**Request**
 
-#### Processing
+**Processing**
 
-#### Response
+**Response**
 
 ## `WorkflowGet()`
 
-#### Request
+**Request**
 
-#### Processing
+**Processing**
 
-#### Response
+**Response**
 
 ## `WFinstanceNew()`
 
-#### Request
+**Request**
 
-#### Processing
+**Processing**
 
-#### Response
+**Response**
 
 ## `WFinstanceMarkDone()`
 
-#### Request
+**Request**
 
-#### Processing
+**Processing**
 
-#### Response
+**Response**
 
 ## `WFinstanceList()`
 
