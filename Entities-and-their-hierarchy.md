@@ -41,5 +41,8 @@ The **realm** is the top level entity for any organisation using Crux. From that
 * one-to-N mapping from **realm** to **user**
 * one-to-N mapping from **realm** to **realmslice**
 * one-to-N mapping from **realmslice** to **schema**
+* one-to-N mapping from **app** to **schema**
 * one-to-N mapping from **schema** to **ruleset** or **workflow**
 * N-to-N mapping between **users** and **apps** in terms of their access capabilities
+
+All schema and therefore all rulesets belong to one or other realmslice and to one or other app. The two dimensions are orthogonal.
