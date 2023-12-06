@@ -54,7 +54,7 @@ This table will have
 
 The `(realm, name)` tuple will be unique.
 
-The table will be populated with records at the system initialisation time, but some of the records may have `val == NULL`. Subsequent `configSet()`.
+The table will be populated with records at the system initialisation time, and new records will be inserted by the system every time a new realm is added, but some of the records may have `val == NULL`. Subsequent `configSet()`.
 
 ## `capgrant`: user-capability mappings
 
