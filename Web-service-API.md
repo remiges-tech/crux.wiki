@@ -709,7 +709,7 @@ where
 
 The calling user must have `schema` capability for this app, and the `realm` of the calling user must match that of the record being updated.
 
-The system will check whether there are any rulesets in the `ruleset` table whose `(slice,app,class)` match this record. If this is true, then the call will fail. In other words, updating a schema is not allowed once rulesets are defined referring to it.
+The system will check whether there are any rulesets in the `ruleset` table whose `(slice,app,class)` match this record. If this is true, then the call will fail. In other words, updating a schema is not allowed once rulesets referring to it are defined.
 
 The system will do a full verification of the two JSON blocks and update the `patternschema` and `actionschema` for this record in the `schema` table.
 
@@ -763,7 +763,7 @@ If both `app` and `class` are omitted, then all the schema of this realmslice ar
 
 **Processing**
 
-The calling user must have the `report` capability. If the `app` parameter is not specified, the call will select all the schema for all the apps for which this user has `schema` capability (and which match the optional `class` parameter). If the calling user has `root` capability, and if the `app` parameter is omitted, then the call will select all schema in the calling user's realm (and which match the optional `class` parameter).
+The calling user must have the `report` or `schema` capability. If the `app` parameter is not specified, and the calling user has `schema` capability, the call will select all the schema for all the apps for which this user has `schema` capability (and which match the optional `class` parameter). If the calling user has `root` or `report` capability, and if the `app` parameter is omitted, then the call will select all schema in the calling user's realm and which match the optional `class` parameter.
 
 The call returns some of the key fields of all matching schema records, but not the actual schema JSON blocks.
 
@@ -772,7 +772,7 @@ The call returns some of the key fields of all matching schema records, but not 
 ``` json
 {
     "schemas": [{
-        "id": 6,
+        "slice": 4,
         "app": "forex",
         "class": "domesticrouting",
         "createdby": "gonita@frappe.cn",
@@ -780,7 +780,7 @@ The call returns some of the key fields of all matching schema records, but not 
         "editedby": "mannata@frappe.cn",
         "editedat": "2024-01-05T09:01:26Z"
     }, {
-        "id": 12,
+        "slice": 4,
         "app": "forex",
         "class": "domesticrouting",
         "createdby": "jacknick@frappe.cn",
@@ -788,7 +788,7 @@ The call returns some of the key fields of all matching schema records, but not 
         "editedby": "jillconti@frappe.cn",
         "editedat": "2024-01-05T09:01:26Z"
     }, {
-        "id": 3,
+        "slice": 4,
         "app": "forex",
         "class": "intlrouting",
         "createdby": "jacknick@frappe.cn",
@@ -800,12 +800,12 @@ The call returns some of the key fields of all matching schema records, but not 
 ```
 where
 * `schemas` is an array of matching schemas with each element containing
-  * `id`: the ID assigned to this record during `BREschemaNew()`
+  * `slice`: the realmslice to which this schema belongs
   * `app`: the app name to which the schema belongs
   * `class`: the class for which this schema applies
   * `createdat`, `createdby`, `editedat`, `editedby`: administrative trace fields
 
-Potentially the system may have dozens of schema for the same`realm`, `class` and `app`.
+The tuple `(slice,app,class)` will be unique.
 
 ## `BREschemaGet()`
 
@@ -813,20 +813,22 @@ Potentially the system may have dozens of schema for the same`realm`, `class` an
 
 ``` json
 {
-    "id": 33
+    "slice": 4,
+    "app": "accountsHO",
+    "class": "mis"
 }
 ```
-where `id` is a mandatory parameter which specifies the schema record
+all three parameters are mandatory. This combination will identify a unique schema.
 
 **Processing**
 
-The calling user must have `schema` capability for the app to which this schema belongs, and must belong to the same realm as the schema record. If the caller has `root` capability, then she may apply this call to any schema in her realm.
+The calling user must have `schema` capability for the app to which this schema belongs and must belong to the same realm as the schema record. If the caller has `root` or `report` capability, then she may apply this call to any schema in her realm.
 
 **Response**
 
 ``` json
 {
-    "id": 33,
+    "slice": 6,
     "app": "retailBANK",
     "class": "custonboarding",
     "patternschema": "some JSON block",
@@ -845,25 +847,25 @@ where these fields are picked up straight from the `schema` table. Possible erro
 
 ``` json
 {
+    "slice": 59,
     "app": "Retailbanking",
     "class": "retailaccount",
     "name": "aadhaarchkdomestic",
-    "schemaid": 3,
     "is_internal": true,
     "ruleset": "some JSON block"
 }
 ```
 where
+* `slice`: mandatory, the ID of the realmslice in which this ruleset is being created
 * `app`: mandatory, the app name to which this ruleset belongs
 * `class`: mandatory, the name of the class of instances this ruleset works on
-* `name`: mandatory, the ruleset name, may be duplicated only across other rulesets with the same `(app, class)` tuple
-* `schemaid`: mandatory, the ID of the schema this ruleset complies with
+* `name`: mandatory, the ruleset name, must be unique for the `(slice, app, class)` tuple
 * `is_internal`: mandatory, a boolean flag set by the caller and just remembered by the server
 * `ruleset`: mandatory, the JSON block which holds the actual set of rules
 
 **Processing**
 
-The caller must have the `ruleset` capability for the app named in the call, and the `app` must belong to the same realm as the calling user's realm. The `schema` table must have a schema record with this `realm`, `app`, `class` and with its `id` matching this `schemaid`. The `name` may be replicated but only across other records which have the same `(app, class)` tuple. In other words, there must not be any ruleset with this `name` for any other `app` or `class` in this realm.
+The caller must have the `ruleset` capability for the app named in the call, and the `app` must belong to the same realm as the calling user's realm. The `schema` table must have a schema record with this `(realm,slice,app,class)` tuple.
 
 The call must validate the JSON block for all possible validations, including cross-validations against the schema, **but not for referential integrity with other rulesets pointed to by this one**, and then create a ruleset record in the `ruleset` table. The idea here is that a ruleset, when created, may not fully satisfy all referential integrity requirements to other rulesets. These must be checked before the ruleset is activated.
 
@@ -871,12 +873,7 @@ The newly created ruleset will have `is_active` as `false`.
 
 **Response**
 
-``` json
-{
-    "id": 68
-}
-```
-where a newly allocated unique ID will be allocated for the new record and will be returned.
+A successful call's response will have an empty `data` block.
 
 ## `BRErulesetUpdate()`
 
@@ -884,15 +881,18 @@ where a newly allocated unique ID will be allocated for the new record and will 
 
 ``` json
 {
-    "id": 65,
+    "slice": 5,
+    "app": "retailbanking",
+    "class": "newcustomer",
+    "name": "aadhaardomestic"
     "ruleset": "some JSON block"
 }
 ````
-where both parameters are mandatory.
+where all parameters are mandatory. The `(slice,app,class,name)` tuple will uniquely identify a single ruleset if it exists.
 
 **Processing**
 
-The calling user must have the `schema` capability for the app this ruleset belongs to, and must belong to the same realm this ruleset belongs to. The ruleset must have `is_active` as `false`. An active ruleset cannot be updated.
+The calling user must have the `ruleset` capability for the app this ruleset belongs to, and must belong to the same realm this ruleset belongs to. The ruleset must have `is_active` as `false`; an active ruleset cannot be updated.
 
 The call will validate all aspects of the JSON block, cross-verify it against the schema it refers to, **but not check referential integrity for pointers to other rulesets this ruleset refers to**, before updating the `ruleset` table.
 
@@ -906,10 +906,13 @@ If the call succeeds, the `data` block is empty.
 
 ``` json
 {
-    "id": 2
+    "slice": 5,
+    "app": "retailbanking",
+    "class": "newcustomer",
+    "name": "aadhaardomestic"
 }
 ```
-where `id` is mandatory.
+where all four parameters are mandatory and uniquely identify a single ruleset if it exists.
 
 **Processing**
 
@@ -925,6 +928,7 @@ If the call succeeds, the `data` block will be empty.
 
 ``` json
 {
+    "slice": 4,
     "app": "steeringcommittee",
     "class": "newmember",
     "setname": "initialchks",
