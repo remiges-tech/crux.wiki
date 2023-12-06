@@ -14,7 +14,7 @@ This table will have:
 * `longname`: mandatory, a descriptive string
 * `setby`: mandatory, string
 * `setat`: mandatory, timestamp
-* `payload`: mandatory, JSONB, carrying all sorts of information about the history and geography of this realm.
+* `payload`: mandatory, JSONB, carrying all sorts of information about the history and geography of this realm. Crux does not use this information, other than to engage with the IMS, which is the master module for realms.
 
 ## `app`: the master table of apps
 
@@ -26,18 +26,35 @@ This table will have:
 * `setby`: mandatory, string
 * `setat`: mandatory, timestamp
 
+## `realmslice`: containers for rulesets and associated data
+
+This table will contain:
+* `id`: automatically incremented mandatory unique integer
+* `realm`: the value of the `realm.shortname` column to which this slice belongs
+* `descr`: string holding a string for human reference. Not processed by Crux.
+* `active`: boolean, not NULL
+* `activateat`: timestamp, may be NULL
+* `deactivateat`: timestamp, may be null
+
+A record will never have both `activateat` and `deactivateat` holding values at the same time. This is better explained in the specs for the web service calls `realmslice_activate()` and `realmslice_deactivate()`.
+
+One record will be added to this table at the time each new realm is created. All realms are created with one slice each.
+
 ## `config`: editable configuration attributes
 
 This table will have
 * `realm`: mandatory, string, the realm ID
+* `slice`: integer, value from `realmslice.id`, mandatory, indicates the slice to which this record belongs
 * `name`: a one-word string, all caps. Mandatory.
 * `descr`: string, human readable description of what this attribute signifies
-* `val`: string, the value of this attribute
+* `val`: string, the value of this attribute. May be NULL initially.
 * `ver`: 32-bit integer, will be auto-incremented by the system, starting with `1`
 * `setby`: string, the user ID of the user who last set the value of this attribute. Will carry the reserved word `SYSTEM` if no human user created this entry.
-* `setat`: timestamp, the timestamp in UTC of the last `setConfig()` on this attribute
+* `setat`: timestamp, the timestamp in UTC of the last `configSet()` on this attribute
 
 The `(realm, name)` tuple will be unique.
+
+The table will be populated with records at the system initialisation time, but some of the records may have `val == NULL`. Subsequent `configSet()`.
 
 ## `capgrant`: user-capability mappings
 
@@ -74,6 +91,7 @@ Both `deactivate()` and `userDeactivate()` will create records in this table; `a
 This table will contain
 * `id`: mandatory, unique, auto-incremented integer
 * `realm`: mandatory, string, the realm ID
+* `slice`: mandatory, integer, the value of `realmslice.id` from a record in `realmslice`
 * `app`: mandatory, string, the app name
 * `BRWF`: mandatory, single char, `B` to indicate that this is a business rules schema, `W` to indicate that this is a workflow schema
 * `class`: mandatory, string, the name of a class, strictly lower-case, syntactic rules of identifiers for modern PL
@@ -88,6 +106,7 @@ The `class` value will be unique across all records which have the same `(realm,
 This table will contain
 * `id`: mandatory, unique, internally generated auto-incremented integer
 * `realm`: mandatory, string, the realm ID
+* `slice`: mandatory, integer, the value of `realmslice.id` from a record in `realmslice`
 * `app`: mandatory, string, the app name
 * `BRWF`: mandatory, single char, `B` to indicate that this is a business rules schema, `W` to indicate that this is a workflow schema
 * `class`: mandatory, string, the name of a class, strictly lower-case, syntactic rules of identifiers for modern PL.
