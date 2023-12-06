@@ -155,6 +155,7 @@ A realm slice has the following attributes:
     "desc": "Rules post rationalisation before COFEPOSA, 10 Feb 23"
 }
 ```
+
 where
 * `copy` is the ID of another slice, which will be replicated to create the realm. Optional parameter. If omitted, then the new realm will have no config parameters, no schema and no rulesets.
 * `desc`: optional string parameter, which will be recorded against the slice for future reference
@@ -216,6 +217,7 @@ A successful call will have an empty `data` block. Possible error codes include 
     "id": 23,
     "from": "2025-10-05T00:05:30Z"
 }
+```
 where
 * `id`: mandatory, is the ID of the slice to deactivate
 * `from`: optional, a timestamp in the future from when the slice will be deactivated
