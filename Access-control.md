@@ -47,7 +47,7 @@ WHen Crux receives a request, it checks whether the calling user has the capabil
 
 ## Identity management
 
-Crux integrates with any identity management system which can offer a set of services which fit into Crux. Crux defines an interface which the identity management system must implement.
+Crux integrates with any identity management system which can offer a set of services which fit into Crux. Crux defines an interface which the identity management system must implement. The IMS must support the idea of mutually exclusive sets of user identities as separate realms. A realm defined in Crux must map onto a realm in the IMS.
 
 The following operations must be supported by the IMS to integrate with Crux:
 * verify an authentication token submitted by a caller to Crux
@@ -57,7 +57,7 @@ The following operations must be supported by the IMS to integrate with Crux:
 
 The first version of Crux will be released with an integration with IDshield. A future version will offer an optional simple IMS which will be based on a relational database and a set of basic features.
 
-Crux does not create users, delete users, or provide a login screen to allow a user to log in. Crux expects the IMS to provide these functions and handle these operations.  If the IMS stores personally identifiable information about users, Crux does not require access to those attributes.
+Crux does not create users, delete users, or provide a login screen to allow a user to log in. Crux expects the IMS to provide these functions and handle these operations.  If the IMS stores personally identifiable information about users, Crux does not require access to those attributes. The IMS must maintain the mapping of user to realm.
 
 ## Caching the results of authorization checks
 
