@@ -755,16 +755,35 @@ If the call is successful, no data will be present in the response.
 }
 ```
 where
-* `slice`: mandatory, the ID of the realmslice from where the schemas will be listed
+* `slice`: optional, the ID of the realmslice from where the schemas will be listed
 * `app`: optional, selects all schema of this realm which belong to the app
 * `class`: optional, selects all schema of this class
 
-If both `app` and `class` are omitted, then all the schema of this realmslice are returned
+All these are filter parameters.
 
 **Processing**
 
-The calling user must have the `report` or `schema` capability. If the `app` parameter is not specified, and the calling user has `schema` capability, the call will select all the schema for all the apps for which this user has `schema` capability (and which match the optional `class` parameter). If the calling user has `root` or `report` capability, and if the `app` parameter is omitted, then the call will select all schema in the calling user's realm and which match the optional `class` parameter.
+The calling user must have the `report`, `ruleset` or `schema` capability. Selecting the set of schema is done in this manner:
 
+```
+If the user does not have "report" or "root" capabilities, then
+    if app parameter is present then
+        if the named app matches one of the apps for which the user has "ruleset" or "schema" capabilities, then
+            selectedset = the schema of that app
+        else
+            generate "auth" error
+        endif
+    else
+        selectedset = the schema of all the apps for which the user has "ruleset" or "schema" rights
+    endif
+else
+    if the app parameter is present then
+        selectedset = the schema of that app
+    else
+        selectedset = the schema of all the apps in the realm
+    endif
+endif
+```
 The call returns some of the key fields of all matching schema records, but not the actual schema JSON blocks.
 
 **Response**
@@ -822,7 +841,7 @@ all three parameters are mandatory. This combination will identify a unique sche
 
 **Processing**
 
-The calling user must have `schema` capability for the app to which this schema belongs and must belong to the same realm as the schema record. If the caller has `root` or `report` capability, then she may apply this call to any schema in her realm.
+The calling user must have `schema` or `ruleset` capability for the app to which this schema belongs and must belong to the same realm as the schema record. If the caller has `root` or `report` capability, then she may apply this call to any schema in her realm.
 
 **Response**
 
@@ -931,7 +950,7 @@ If the call succeeds, the `data` block will be empty.
     "slice": 4,
     "app": "steeringcommittee",
     "class": "newmember",
-    "setname": "initialchks",
+    "name": "initialchks",
     "is_active": false,
     "is_internal": true
 }
@@ -942,20 +961,36 @@ where all parameters are optional.
 
 The caller must have `ruleset` or `root` capabilities.
 
-If the user does not have `root` capabilities, then the `app` parameter, if present, must match the name of one of the apps for which the user has `ruleset` rights, and only the rulesets of that app will be selected. If the user has `root` capabilities, it implies that he has `ruleset` capabilities for all apps in his realm, in which case he may name any app of his realm in the `app` parameter.
-
-The other parameters are all used as filters to pick the apps which match.
+```
+If the user does not have root capabilities, then
+    if app parameter is present then
+        if the named app matches the name of one of the apps for which the user has "ruleset" rights, then
+            selectedset = the rulesets of that app
+        else
+            generate "auth" error
+        endif
+    else
+        selectedset = the rulesets of all the apps for which the user has "ruleset" rights
+    endif
+else
+    if the app parameter is present then
+        selectedset = the rulesets of that app
+    else
+        selectedset = the rulesets of all the apps in the realm
+    endif
+endif
+```
+The other parameters are all used as filters to pick the rulesets which match.
 
 **Response**
 
 ``` json
 {
     "rulesets": [{
-        "id": 22,
+        "slice": 66,
         "app": "steeringcommittee",
         "class": "members",
-        "setname": "newmemberchk",
-        "schemaid": 3,
+        "name": "newmemberchk",
         "is_active": false,
         "is_internal": false,
         "createdat": "some timestamp",
@@ -963,11 +998,10 @@ The other parameters are all used as filters to pick the apps which match.
         "editedat": "some timestamp",
         "editedby": "some user"
     }, {
-        "id": 95,
+        "slice": 5,
         "app": "steeringcommittee",
         "class": "members",
-        "setname": "goldstatus"
-        "schemaid": 3,
+        "name": "goldstatus",
         "is_active": true,
         "is_internal": false,
         "createdat": "some timestamp",
@@ -985,10 +1019,13 @@ where the response will contain an array of ruleset entries, and the fields in e
 
 ``` json
 {
-    "id": 54
+    "slice": 5,
+    "app": "steeringcommittee",
+    "class": "members",
+    "name": "goldstatus"
 }
 ```
-where the `id` is a mandatory integer which identifies the ruleset to pull out.
+where all four parameters are mandatory and they together uniquely identify a single ruleset.
 
 **Processing**
 
@@ -998,11 +1035,10 @@ The caller must have `ruleset` capability for the app to which this ruleset belo
 
 ``` json
 {
-    "id": 39,
-    "app": "financialaccounting",
-    "class": "salesreport",
-    "setname": "tmp852",
-    "schemaid": 6,
+    "slice": 5,
+    "app": "steeringcommittee",
+    "class": "members",
+    "name": "goldstatus",
     "is_active": false,
     "is_internal": true,
     "ruleset": "some JSON block",
@@ -1020,16 +1056,19 @@ where the fields are all pulled out from the `ruleset` table.
 
 ``` json
 {
-    "id": 61
+    "slice": 5,
+    "app": "steeringcommittee",
+    "class": "members",
+    "name": "goldstatus"
 }
 ```
-where "id" identifies the ruleset to activate.
+where all four parameters are mandatory and they together uniquely identify a single ruleset to activate.
 
 **Processing**
 
-The caller must have `ruleset` capability for the app to which the target ruleset belongs, or must have `root` capability.
+The caller must have `ruleset` capability for the app to which the target ruleset belongs.
 
-The call will verify all referential integrity from this ruleset to all other rulesets it refers to, up to arbitrary depth (with cycle-breaking logic for cyclic references), and if it discovers that one of the rulesets referred to does not exist, then it will return with an error code of `missing`. During the traversal it will verify that all the rulesets traversed belong to the same `realm`,`app`, `class` and have the same `schemaid`, and if this check fails, it will return with the `mismatch` error code. If there are no missing targets of references, and if any of the rulesets thus traversed is inactive, it will activate them (by updating their records in the database) and load them to the BRE cache. It will then also set this ruleset's `is_active` to `true` (in the database), load it into cache, and return. 
+The call will verify all referential integrity from this ruleset to all other rulesets it refers to, up to arbitrary depth (with cycle-breaking logic for cyclic references), and if it discovers that one of the rulesets referred to does not exist, then it will return with an error code of `missing`. During the traversal it will verify that all the rulesets traversed belong to the same `realm`,``slice`, app`, `class`, and if this check fails, it will return with the `mismatch` error code. If there are no missing targets of references, and if any of the rulesets thus traversed is inactive, it will activate them (by updating their records in the database) and load them to the BRE cache. It will then also set this ruleset's `is_active` to `true` (in the database), load it into cache, and return. 
 
 **Response**
 
@@ -1048,14 +1087,17 @@ where the fields give some statistics of the graph traversal.
 
 ``` json
 {
-    "id": 61
+    "slice": 5,
+    "app": "steeringcommittee",
+    "class": "members",
+    "name": "goldstatus"
 }
 ```
-where "id" identifies the ruleset to deactivate.
+where all four parameters are mandatory and they together uniquely identify a single ruleset to deactivate.
 
 **Processing**
 
-The calling user must have `ruleset` capability in the app to which the target ruleset belongs, or else she must have `root` rights in the realm.
+The calling user must have `ruleset` capability in the app to which the target ruleset belongs.
 
 The call will set `is_active` to `false` and return.
 
@@ -1071,15 +1113,17 @@ This call applies business rules to an entity and returns a result set of tasks 
 
 ``` json
 {
+    "slice": 5,
     "entity": { },
-    "rulesetid": 45,
+    "ruleset": "aadhaarkyc",
     "trace": 0
 }
 ```
 where
-* `entity`: mandatory, JSON block with all the attributes and values of the entity for which business rules are to be applied
-* `rulesetid`: mandatory, the ID of a ruleset to traverse
-* `trace`: mandatory, integer, with a value of `0`, `1` or `2`, where `0` means no trace, `1` means shallow trace, and `2` means detailed and deep trace of the rule matching process
+* `slice`: mandatory, the realmslice whose ruleset is being used
+* `entity`: mandatory, JSON block with all the attributes and values of the entity for which business rules are to be applied. Here shown as an empty block for brevity, since the actual structure of this field is not relevant to this call specification.
+* `ruleset`: mandatory, the name of a ruleset to traverse
+* `trace`: mandatory, integer, with a value of `0`, `1` or `2`, where `0` means no trace, `1` means shallow trace, and `2` means detailed and deep trace of the rule matching process. See [[traversal-trace-structure]] for documentation of the trace data returned.
 
 **Processing**
 
