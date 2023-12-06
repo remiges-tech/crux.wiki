@@ -28,9 +28,9 @@ This is the list of capabilities Crux supports:
 * **`root`**: Everything which the Crux API allows any user to do will be permitted for a user with this capability. This applies to a realm.
 * **`config`**: This allows the user to edit configuration parameters of the Crux instance. This applies at the realm level.
 * **`auth`**: allows the user to grant and revoke capabilities for a user. Realm-level capability.
+* **`report`**:  allows the user to extract information, pull out reports, get lists of records, from the system. Realm-level capability.
 * **`schema`**: allows the user to manage the rule schema for a given app. This user will be able to define and edit the schema. This is an **app-level capability**, *i.e.* the capability will apply only for one or more apps.
 * **`rules`**: allows the user to manage the rulesets for a given app. This user will be able to define and edit rules and rulesets. App-level capability.
-* **`report`**:  allows the user to extract information, pull out reports, get lists of records, from the system. App-level capability.
 
 There is no capability to allow a user to query the Crux engine. Any business application can query the Crux engine, with the right credentials, but without user-level capabilities.
 
