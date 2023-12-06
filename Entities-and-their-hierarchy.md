@@ -1,12 +1,12 @@
 # Entities and their relationships in Crux
 
-### The basic entities
+## The basic entities
 
 Crux basically runs by applying an entity or a workflow instance to a set of rules. Therefore, the basic entity which allows Crux to do its processing is the **ruleset**. When used for workflow purposes, a ruleset is referred to as a **workflow**. Internally, the two are almost identical, they differ only in the interpretation of their results by the business application.
 
 Since rulesets need to be created by administrators, they need to be given a definition of what data is needed, and of what type. Therefore, rulesets are mapped to **schemas**. Schema in Crux are conceptually similar in function to database schema. Crux maintains schema, and each ruleset maps to one schema or other. There is a one-to-N mapping from schema to ruleset.
 
-### Management entities
+## Management entities
 
 These entities are sufficient to allow a BRE or WFE to do its job technically, but an additional set of entities are required to manage the system, control access, maintain order and manage change. In particular, when an engine is responsible for business rules, then it must support tools for a clean and controlled change from old rules to new without disruption.
 
