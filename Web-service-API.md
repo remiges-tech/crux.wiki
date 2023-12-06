@@ -137,7 +137,7 @@ An empty array is possible, with `"status": "success"`, if there are no app in t
 
 ## `realmslice_new()`
 
-Creates a new slice of a realm. A slice contains one full set of all configuration parameters (`setConfig()`, `getConfig()`), all schema and all rulesets. Apps and users are at the realm level, not at the slice level.
+Creates a new slice of a realm. A slice contains one full set of all configuration parameters (`configSet()`, `configGet()`), all schema and all rulesets. Apps and users are at the realm level, not at the slice level.
 
 A realm slice has the following attributes:
 * an integer ID
@@ -300,7 +300,7 @@ The call will delete and physically release resources for all slices, including 
 
 If successful, the call will return no data.
 
-## `setConfig()`
+## `configSet()`
 
 Every realm in Crux has some configuration parameters which can be set by the authorised user. The meaning of each config parameter is not documented here, only a generic way in which those parameters may be modified. These parameters have a realm-wide scope.
 
@@ -308,7 +308,7 @@ Configuration parameters are persistent, and persist across restarts of Crux. Th
 
 The question we have deftly side-stepped in this spec is: will there be a pre-defined set of valid config attributes? Internally, the answer HAS TO BE yes, but till now, we haven't firmed this up, therefore let's just go ahead and build the valid config list as we build Crux. The universe is not linear.
 
-One of the things to understand about our current model of `setConfig()` is that the new value gets active the instant the call is made. There is no mechanism to "queue" a new value and tell the system only to switch to the new value after Ganesh Chaturthi.
+One of the things to understand about our current model of `configSet()` is that the new value gets active the instant the call is made. There is no mechanism to "queue" a new value and tell the system only to switch to the new value after Ganesh Chaturthi.
 
 **Request**
 
@@ -330,7 +330,7 @@ The attribute internally is set to the value given. If the attribute did not exi
 
 The response will carry no data if the call succeeds. The error codes, if the call fails, are the usual suspects.
 
-## `getConfig()`
+## `configGet()`
 
 **Request**
 
@@ -363,7 +363,7 @@ The call will return an array something like this:
     }]
 }
 ```
-An empty array is an acceptable response from a call which succeeds, typically for a new Crux realm. The `ver` attribute indicates the version number of the value of attribute, and is incremented with each `setConfig()`. The `by` names the user ID of the user who did the last `setConfig()`.
+An empty array is an acceptable response from a call which succeeds, typically for a new Crux realm. The `ver` attribute indicates the version number of the value of attribute, and is incremented with each `configSet()`. The `by` names the user ID of the user who did the last `configSet()`.
 
 All values are returned as strings, even if they semantically mean numeric or boolean quantitites. The Crux config store internally stores all data as strings, and leaves it to the modules which use the values to interpret them as other data types.
 
@@ -1075,7 +1075,7 @@ where
 
 **Processing**
 
-The calling user must be authenticated, and the token will be validated with the IMS, and she  must belong to the same realm as the ruleset given in the request, but no special capabilities are required. The IP address from where the request originates must be in the list of addresses and subnets given in the config parameter `QUERY_IP_WHITELIST` (see `setConfig()` and `getConfig()`).
+The calling user must be authenticated, and the token will be validated with the IMS, and she  must belong to the same realm as the ruleset given in the request, but no special capabilities are required. The IP address from where the request originates must be in the list of addresses and subnets given in the config parameter `QUERY_IP_WHITELIST` (see `configSet()` and `configGet()`).
 
 The following checks will apply:
 * The `entity` parameter will be validated to conform to [the structure for representing an entity](BRE-Implementation#representing-one-entity) and 
