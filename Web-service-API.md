@@ -37,14 +37,14 @@ The calling user must have `root` capability.
 
 The call will fail if there is an existing app with the same `name`. The call will record the new app's name preserving case, so the caller gets to decide whether she wants to see `RetailBanking` or `retailbanking`.
 
-#### Response
+**Response**
 
 If the call succeeds, the response will carry no data. If it fails, then the errors it may return include the usual set of errors plus
 * `exists`: an app with this name already exists
 
 ## `appUpdate()`
 
-#### Request
+**Request**
 
 ``` json
 {
@@ -54,20 +54,20 @@ If the call succeeds, the response will carry no data. If it fails, then the err
 ```
 Both parameters are mandatory. The `name` must identify an existing app, and the description will be updated to the new value.
 
-#### Processing
+**Processing**
 
 The calling user must have `root` capability.
 
 The call will fail if there is no app with the `name` specified. For maintaining uniqueness of app names, case will not be distinguishing. In other words, the system will not allow an app to have the name `RetailBanking` if there is already an app named `retailBANKING`. Similarly, it's acceptable for an app in the system to be called `RetailBANKING` and `appUpdate()` to pass the app name as `retailbanking`, and the system will match this value with the existing app. Case is not distinguishing.
 
-#### Response
+**Response**
 
 The call will return no data in the response if it succeeds. If it fails, the response will carry the usual set of possible, including:
 * `missing`: there is no app in the system with the `name` given
 
 ## `appDelete()`
 
-#### Request
+**Request**
 
 ``` json
 {
@@ -76,7 +76,7 @@ The call will return no data in the response if it succeeds. If it fails, the re
 ```
 The parameter is mandatory.
 
-#### Processing
+**Processing**
 
 The calling user must have `root` capability.
 
@@ -84,7 +84,7 @@ The call will fail if there is no app with the `name` specified, or if there are
 
 If the app is to be deleted, and there are cap grants to users for this app in the `capgrant` table, then those capability grants are deleted too.
 
-#### Response
+**Response**
 
 The call will return no data if it succeeds. If it fails, the errors it may return will include
 * `missing` for a non-existent app name
@@ -92,17 +92,17 @@ The call will return no data if it succeeds. If it fails, the errors it may retu
 
 ## `appList()`
 
-#### Request
+**Request**
 
 The call will not take any parameters.
 
-#### Processing
+**Processing**
 
 The calling user must have `report` capability.
 
 The call will return a list of apps in the realm.
 
-#### Response
+**Response**
 
 ``` json
 {
@@ -145,7 +145,7 @@ The question we have deftly side-stepped in this spec is: will there be a pre-de
 
 One of the things to understand about our current model of `setConfig()` is that the new value gets active the instant the call is made. There is no mechanism to "queue" a new value and tell the system only to switch to the new value after Ganesh Chaturthi.
 
-#### Request
+**Request**
 
 ``` json
 {
@@ -155,27 +155,27 @@ One of the things to understand about our current model of `setConfig()` is that
 ```
 Both the parameters are mandatory. The first parameter names a configuration attribute and the second supplies a value.
 
-#### Processing
+**Processing**
 
 The calling user must have `root` capability.
 
 The attribute internally is set to the value given. If the attribute did not exist in the repository, a new attribute-value pair is added. When adding, the `attr` string is converted to full upper-case.
 
-#### Response
+**Response**
 
 The response will carry no data if the call succeeds. The error codes, if the call fails, are the usual suspects.
 
 ## `getConfig()`
 
-#### Request
+**Request**
 
 This call will not accept any parameters.
 
-#### Processing
+**Processing**
 
 The calling user must have `root` capability.
 
-#### Response
+**Response**
 
 The call will return an array something like this:
 ``` json
@@ -212,7 +212,7 @@ All capability handling code in Crux which translates from internal enums to ext
 These strings will be the reference strings to compare and validate JSON values against.
 
 
-#### Request
+**Request**
 
 ``` json
 {
@@ -233,7 +233,7 @@ It is acceptable if the `app` parameter contains one or more apps, and the `cap`
 
 It is acceptable to grant a user a capability which he already had. The operation is idempotent.
 
-#### Processing
+**Processing**
 
 The caller must have `auth` capabilities.
 
@@ -243,13 +243,13 @@ The values in `app` and `cap` may be mixed-case, but the system will match the v
 
 The `from` and `to`, if present in the call, may over-write existing values in the `capgrants` table in case the capability had already been assigned to the user earlier.
 
-#### Response
+**Response**
 
 The response will return an empty `data` block in the case of success. The list of errors includes `missing`, to indicate that one of the apps or one of the capabilities listed does not exist, or the user ID is invalid.
 
 ## `capRevoke()`
 
-#### Request
+**Request**
 
 ``` json
 {
@@ -264,7 +264,7 @@ There is a special app name which may be passed in the `app` array: `ALL`. If th
 
 There is a special capability name, `ALL`, which may be passed in the `cap` array, and this will be treated similarly to `ALL` apps.
 
-#### Processing
+**Processing**
 
 The caller must have `auth` capability.
 
@@ -278,7 +278,7 @@ If the `cap` array includes `root`, the calling user must have `root` capability
 
 If the `cap` array includes `root`, the system will verify that there will be at least one user with the `root` capability even after the revocation. Else, the call will return with the `auth` error code and a high severity error will be logged in the activity log.
 
-#### Response
+**Response**
 
 If the call succeeds, the response will have an empty `data` block. The call will return the usual errors, plus `missing` in case the user ID given is invalid as per the IMS.
 
@@ -286,7 +286,7 @@ If the call succeeds, the response will have an empty `data` block. The call wil
 
 This call will list the users who have any or all of the capabilities specified.
 
-#### Request
+**Request**
 
 ``` json
 {
@@ -302,7 +302,7 @@ Yes, an empty request is acceptable, and it will imply "get all the damned capab
 
 The values in `app` and `cap` may be mixed-case, but the system will match the values with records in the repository in a case-insensitive manner.
 
-#### Processing
+**Processing**
 
 The caller must have `auth` capability.
 
@@ -310,7 +310,7 @@ The call will find any user who has been granted any of the `(app, app-level cap
 
 If the request does not have an `app` parameter, it implies `"app": [ "ALL" ]`. If the request omits the `cap` parameter, ditto.
 
-#### Response
+**Response**
 
 ``` json
 {
@@ -355,7 +355,7 @@ Possible errors from this call can be
 
 This call will get all the capabilities a user has.
 
-#### Request
+**Request**
 
 ``` json
 {
@@ -364,13 +364,13 @@ This call will get all the capabilities a user has.
 ```
 where `user` is a mandatory parameter specifying a user ID whose capabilities are sought.
 
-#### Processing
+**Processing**
 
 The caller must have `auth` capabilities.
 
 The call will check with the IMS (Identity Management System) which Crux is integrated with, to verify that the user ID specified in this call is a valid ID and belongs to the calling user's realm.  If the user ID is invalid in the IMS and Crux had earlier assigned some capabilities to this user, then the call will revoke all capabilities from the user, irrespective of everything else. If such a condition occurs, it will be logged in the activity log with high severity and also in the data-change log.
 
-#### Response
+**Response**
 
 ``` json
 {
@@ -401,7 +401,7 @@ The possible errors from this call will be `auth` (for insufficient privileges) 
 
 Deactivating a user prevents the user from invoking any web service of Crux. The last active user with the `root` capability cannot be deactivated. Any web service call attempted by a deactivated user will return with the error code `inactive`.
 
-#### Request
+**Request**
 
 ``` json
 {
@@ -410,7 +410,7 @@ Deactivating a user prevents the user from invoking any web service of Crux. The
 ```
 where `user` is a mandatory parameter specifying a user ID which is to be deactivated.
 
-#### Processing
+**Processing**
 
 The caller must have `auth` capabilities.
 
@@ -422,7 +422,7 @@ If the deactivation is targeted at the last active user with the `root` capabili
 
 A user with `root` capability can only be deactivated by another user with the `root` capability.
 
-#### Response
+**Response**
 
 The call, if successful, will return with an empty `data` block.
 
@@ -437,11 +437,11 @@ The call, if successful, will return with an empty `data` block.
 ```
 where `user` is a mandatory parameter specifying a user ID which is to be activated.
 
-#### Processing
+**Processing**
 
 The caller must have the `auth` capabilities. All capabilities the target user had before he was deactivated will be active on activation.
 
-#### Response
+**Response**
 
 If the call is successful, it will return an empty `data` block. Possible errors returned include `auth`.
 
@@ -449,17 +449,17 @@ If the call is successful, it will return an empty `data` block. Possible errors
 
 This call will activate a deactivated Crux instance. An instance applies to one realm.
 
-#### Request
+**Request**
 
 The body of this request will be empty.
 
-#### Processing
+**Processing**
 
 The caller must have the `root` capability.
 
 The call is idempotent.
 
-#### Response
+**Response**
 
 If the call is successful, the `data` block will be empty. Possible errors include `auth`.
 
@@ -469,17 +469,17 @@ This call will deactivate an active Crux instance or one realm.
 
 A deactivated Crux instance will only act upon and process the `activate()` call. All other calls, including subsequent calls to `deactivate()`, will return with the `inactive` error code.
 
-#### Request
+**Request**
 
 The request will take no parameters.
 
-#### Processing
+**Processing**
 
 The calling user must have the `root` capability.
 
 This call is not idempotent. Only the first `deactivate()` in a sequence will return success if the caller has the capabilities for the call. Subsequent calls will return with the `inactive` error code.
 
-#### Response
+**Response**
 
 If the call is successful, the `data` block will be empty. Possible errors include `auth`.
 
@@ -492,7 +492,7 @@ These web service calls will allow callers to
 
 ## `BREschemaNew()`
 
-#### Request
+**Request**
 
 ``` json
 {
@@ -507,7 +507,7 @@ where
 * `class`: mandatory, the name of the class of instances this schema will apply to
 * `patternschema`, `actionschema`: mandatory, the JSON blocks which define the schema
 
-#### Processing
+**Processing**
 
 The calling user must have `schema` capabality for this app.
 
@@ -515,7 +515,7 @@ The call will return a unique ID of this schema record if it succeeds. It is exp
 
 The system will do a full verification of the two JSON blocks and store the data in a new record in the `schema` table, setting `BRWF` to `B`.
 
-#### Response
+**Response**
 
 ``` json
 {
@@ -526,7 +526,7 @@ If the call is successful, a version number is returned. Possible errors all the
 
 ## `BREschemaUpdate()`
 
-#### Request
+**Request**
 
 ``` json
 {
@@ -539,7 +539,7 @@ where
 * `id`: mandatory, integer, the ID of the schema record being updated
 * `patternschema`, `actionschema`: optional, the JSON blocks which define the schema, at least one must be supplied.
 
-#### Processing
+**Processing**
 
 The calling user must have `schema` capabality for this app, and the `realm` of the calling user must match that of the record being updated.
 
@@ -547,7 +547,7 @@ The system will check whether there are any rulesets in the `ruleset` table whos
 
 The system will do a full verification of the two JSON blocks and update the `patternschema` and `actionschema` for this record in the `schema` table. If there is no record in the table with the given `id`, an error will be reported.
 
-#### Response
+**Response**
 
 If the call is successful, no data will be present in the response. Possible errors include
 * `missing`, if the `id` is missing,
@@ -556,7 +556,7 @@ If the call is successful, no data will be present in the response. Possible err
 
 ## `BREschemaDelete()`
 
-#### Request
+**Request**
 
 ``` json
 {
@@ -566,19 +566,19 @@ If the call is successful, no data will be present in the response. Possible err
 where
 * `id`: mandatory, the ID obtained from the `BRschemaNew()` call
 
-#### Processing
+**Processing**
 
 The calling user must have `schema` capabality for this app, and must belong to the same `realm` as the record being deleted.
 
 The system will check whether there are any rulesets in the `ruleset` table which belong to the same `class` as this schema record, and whose `schemaid` value is the same as the `ver` value of this record. If this is true, then the call will fail. Else, the record will be deleted.
 
-#### Response
+**Response**
 
 If the call is successful, no data will be present in the response.
 
 ## `BREschemaList()`
 
-#### Request
+**Request**
 
 ``` json
 {
@@ -592,13 +592,13 @@ where
 
 If both parameters are omitted, then all the schema of this realm are returned
 
-#### Processing
+**Processing**
 
 The calling user must have `schema` capabality for this app. If the `app` parameter is not specified, the call will select all the schema for all the apps for which this user has `schema` capability (and which match the optional `class` parameter). If the calling user has `root` capability, and if the `app` parameter is omitted, then the call will select all schema in the calling user's realm (and which match the optional `class` parameter).
 
 The call returns some of the key fields of all matching schema records, but not the actual schema JSON blocks.
 
-#### Response
+**Response**
 
 ``` json
 {
@@ -640,7 +640,7 @@ Potentially the system may have dozens of schema for the same`realm`, `class` an
 
 ## `BREschemaGet()`
 
-#### Request
+**Request**
 
 ``` json
 {
@@ -649,11 +649,11 @@ Potentially the system may have dozens of schema for the same`realm`, `class` an
 ```
 where `id` is a mandatory parameter which specifies the schema record
 
-#### Processing
+**Processing**
 
 The calling user must have `schema` capability for the app to which this schema belongs, and must belong to the same realm as the schema record. If the caller has `root` capability, then she may apply this call to any schema in her realm.
 
-#### Response
+**Response**
 
 ``` json
 {
@@ -672,7 +672,7 @@ where these fields are picked up straight from the `schema` table. Possible erro
 
 ## `BRErulesetNew()`
 
-#### Request
+**Request**
 
 ``` json
 {
@@ -692,7 +692,7 @@ where
 * `is_internal`: mandatory, a boolean flag set by the caller and just remembered by the server
 * `ruleset`: mandatory, the JSON block which holds the actual set of rules
 
-#### Processing
+**Processing**
 
 The caller must have the `ruleset` capability for the app named in the call, and the `app` must belong to the same realm as the calling user's realm. The `schema` table must have a schema record with this `realm`, `app`, `class` and with its `id` matching this `schemaid`. The `name` may be replicated but only across other records which have the same `(app, class)` tuple. In other words, there must not be any ruleset with this `name` for any other `app` or `class` in this realm.
 
@@ -700,7 +700,7 @@ The call must validate the JSON block for all possible validations, including cr
 
 The newly created ruleset will have `is_active` as `false`.
 
-#### Response
+**Response**
 
 ``` json
 {
@@ -711,7 +711,7 @@ where a newly allocated unique ID will be allocated for the new record and will 
 
 ## `BRErulesetUpdate()`
 
-#### Request
+**Request**
 
 ``` json
 {
@@ -721,19 +721,19 @@ where a newly allocated unique ID will be allocated for the new record and will 
 ````
 where both parameters are mandatory.
 
-#### Processing
+**Processing**
 
 The calling user must have the `schema` capability for the app this ruleset belongs to, and must belong to the same realm this ruleset belongs to. The ruleset must have `is_active` as `false`. An active ruleset cannot be updated.
 
 The call will validate all aspects of the JSON block, cross-verify it against the schema it refers to, **but not check referential integrity for pointers to other rulesets this ruleset refers to**, before updating the `ruleset` table.
 
-#### Response
+**Response**
 
 If the call succeeds, the `data` block is empty.
 
 ## `BRErulesetDelete()`
 
-#### Request
+**Request**
 
 ``` json
 {
@@ -742,11 +742,11 @@ If the call succeeds, the `data` block is empty.
 ```
 where `id` is mandatory.
 
-#### Processing
+**Processing**
 
 The calling user must have `schema` capability for the app this ruleset belongs to, and must belong to the same realm as this ruleset. The ruleset must be inactive.
 
-#### Response
+**Response**
 
 If the call succeeds, the `data` block will be empty.
 
