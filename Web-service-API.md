@@ -1013,7 +1013,7 @@ The other parameters are all used as filters to pick the rulesets which match.
 ```
 where the response will contain an array of ruleset entries, and the fields in each ruleset will be picked up from the `ruleset` table.
 
-## `BRErulesetGet()
+## `BRErulesetGet()`
 
 **Request**
 
