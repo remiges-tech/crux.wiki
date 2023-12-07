@@ -37,4 +37,4 @@ If a particular class needs just one checker step, then there will be one record
 
 ## The web service call API
 
-The calls are documented [in this page](Web-service-API-for-Crux).
+The calls are documented [in this page](Web-service-API)
