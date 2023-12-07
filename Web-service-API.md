@@ -7,7 +7,7 @@ This page will only make sense after the following pages have been studied:
 * The [access control model](access-control) for Crux, and for good measure
 * The [Crux database schema](Crux-database-schema)
 
-# Entities and their relationships
+## Entities and their relationships
 
 [This page](Entities-and-their-hierarchy) covers the entities in Crux, and their relationships and mappings. Almost all the web service calls manipulate these entities, therefore this is essential study before diving into the web service calls.
 
