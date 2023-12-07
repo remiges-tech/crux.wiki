@@ -2,6 +2,8 @@
 
 Most of these calls are at the realm level; they impact all things in the realm. Calls for BRE operation and WFE operation, documented elsewhere, are typically specific to a single app, and can be used by users who have just app-level capabilities.
 
+# App management
+
 ## `appNew()`
 
 Creates a new app in Crux.
@@ -119,6 +121,8 @@ where the response carries an array of apps, and for each app, the following det
 * `nrulesetswfe`: the number of WFE rulesets for this app
 
 An empty array is possible, with `"status": "success"`, if there are no app in the caller's realm.
+
+# Realm-slice management
 
 ## `realmsliceNew()`
 
@@ -287,6 +291,8 @@ The call will delete and physically release resources for all slices, including 
 
 If successful, the call will return no data.
 
+# Configuration parameters management
+
 ## `configSet()`
 
 Every realm in Crux has some configuration parameters which can be set by the authorised user. The meaning of each config parameter is not documented here, only a generic way in which those parameters may be modified. These parameters have a realmslice-wide scope.
@@ -353,6 +359,8 @@ The call will return an array something like this:
 An empty array is an acceptable response from a call which succeeds, typically for a new Crux realm. The `ver` attribute indicates the version number of the value of attribute, and is incremented with each `configSet()`. The `by` names the user ID of the user who did the last `configSet()`.
 
 All values are returned as strings, even if they semantically mean numeric or boolean quantitites. The Crux config store internally stores all data as strings, and leaves it to the modules which use the values to interpret them as other data types.
+
+# Capability granting and managing
 
 ## `capGrant()`
 
@@ -548,6 +556,8 @@ The call will check with the IMS (Identity Management System) which Crux is inte
 where the capabilities, with their optional app associations, are listed in an array. It is acceptable for a successful call to respond with an empty `data` object.
 
 The possible errors from this call will be `auth` (for insufficient privileges) or `missing` (for invalid user ID).
+
+# Activation and deactivation of various things
 
 ## `userDeactivate()`
 
