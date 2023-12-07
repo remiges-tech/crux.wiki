@@ -58,7 +58,7 @@ Both parameters are mandatory. The `name` must identify an existing app, and the
 
 The calling user must have `root` capability.
 
-The call will fail if there is no app with the `name` specified. For maintaining uniqueness of app names, case will not be distinguishing. In other words, the system will not allow an app to have the name `RetailBanking` if there is already an app named `retailBANKING`. Similarly, it's acceptable for an app in the system to be called `RetailBANKING` and `appUpdate()` to pass the app name as `retailbanking`, and the system will match this value with the existing app. Case is not distinguishing.
+The call will fail if there is no app with the `name` specified. For maintaining uniqueness of app names, case will not be distinguishing. In other words, the system will not allow an app to have the name `RetailBanking` if there is already an app named `retailBANKING`. Similarly, it's acceptable for an app in the system to be called `RetailBANKING` and `appUpdate()` to pass the app name as `retailbanking`, and the system will match this value with the existing app.
 
 **Response**
 
@@ -731,7 +731,7 @@ If the call is successful, no data will be present in the response. Possible err
     "class": "garmentitems"
 }
 ```
-where the tuple `(slice,app,class)` identify one schema.
+where the tuple `(slice,app,class)` identify one schema in a realm.
 
 **Processing**
 
@@ -824,7 +824,7 @@ where
   * `class`: the class for which this schema applies
   * `createdat`, `createdby`, `editedat`, `editedby`: administrative trace fields
 
-The tuple `(slice,app,class)` will be unique.
+The tuple `(slice,app,class)` will be unique in a realm.
 
 ## `BREschemaGet()`
 
@@ -837,7 +837,7 @@ The tuple `(slice,app,class)` will be unique.
     "class": "mis"
 }
 ```
-all three parameters are mandatory. This combination will identify a unique schema.
+all three parameters are mandatory. This combination will identify a unique schema in the realm of the user.
 
 **Processing**
 
