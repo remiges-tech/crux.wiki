@@ -1,21 +1,6 @@
-This page includes documentation for all web service calls for Crux, including overall management, the BRE and WFE.
+# The overall management API
 
-This page will only make sense after the following pages have been studied:
-* [Crux conceptual design](Conceptual-design)
-* [BRE implementation](BRE-Implementation)
-* [Workflow engine implementation](Workflow-Engine-Implementation)
-* The [access control model](access-control) for Crux, and for good measure
-* The [Crux database schema](Crux-database-schema)
-
-## Authentication and access control
-
-Almost all web service calls are authenticated. The authentication token is obtained from the Identity Management System (IMS) integrated with your Crux installation. Crux checks that the token is valid, by querying the IMS.
-
-Since all calls are authenticated, all users already operate within their own realm. All operations have their realm as an implicit outer border of their scope.
-
-All calls which do authorisation checks will allow the call to pass through if the user has `root` capability. Therefore, this fact is not mentioned in the call details below, except for calls which require specifically only `root` capability.
-
-# The management API
+Most of these calls are at the realm level; they impact all things in the realm. Calls for BRE operation and WFE operation, documented elsewhere, are typically specific to a single app, and can be used by users who have just app-level capabilities.
 
 ## `appNew()`
 
