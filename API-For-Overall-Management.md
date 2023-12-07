@@ -360,7 +360,7 @@ An empty array is an acceptable response from a call which succeeds, typically f
 
 All values are returned as strings, even if they semantically mean numeric or boolean quantitites. The Crux config store internally stores all data as strings, and leaves it to the modules which use the values to interpret them as other data types.
 
-# Capability granting and managing
+# Managing capability assignments
 
 ## `capGrant()`
 
