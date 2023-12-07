@@ -18,6 +18,6 @@ All calls which do authorisation checks will allow the call to pass through if t
 # The web service calls
 
 The list is too long to fit into one page, therefore:
-* [Overall management](Overall-management-API): this covers all the administrative and control calls which manage the Crux instance, manage users and access rights, set up things to allow a team to use the BRE or the workflow engine. Most of these calls require "superuser" or `root` capability.
-* [Business rules engine operation](Business-Rules-Engine-API): this covers all the calls which a team needs to use to actually set up business rules in the BRE and then query those rules for specific entities
-* [Workflow engine operation](Workflow-engine-API): this covers all the calls a team needs to use to define workflows and then query the workflow engine to step through a workflow
+* [Overall management API](Overall-management-API): this covers all the administrative and control calls which manage the Crux instance, manage users and access rights, set up things to allow a team to use the BRE or the workflow engine. Most of these calls require "superuser" or `root` capability.
+* [Business rules engine operation API](Business-Rules-Engine-API): this covers all the calls which a team needs to use to actually set up business rules in the BRE and then query those rules for specific entities
+* [Workflow engine operation API](Workflow-engine-API): this covers all the calls a team needs to use to define workflows and then query the workflow engine to step through a workflow
