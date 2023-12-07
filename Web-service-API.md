@@ -15,9 +15,9 @@ This page will only make sense after the following pages have been studied:
 
 Almost all web service calls are authenticated. The authentication token is obtained from the Identity Management System (IMS) integrated with your Crux installation. Crux checks that the token is valid, by querying the IMS.
 
-Since all calls are authenticated, all users already operate within their own realm. All operations have their realm as an implicit outer border of their scope.
+Since almost all calls are authenticated, all users already operate within their own realm. All operations have their realm as an implicit outer border of their scope.
 
-All calls which do authorisation checks will allow the call to pass through if the user has `root` capability. Therefore, this fact is not mentioned in the call details below, except for calls which require specifically only `root` capability.
+All calls which do authorisation checks will allow the call to pass through if the user has `root` capability. Therefore, this fact is not mentioned in the call details, except for calls which require specifically only `root` capability.
 
 ## The web service calls
 
