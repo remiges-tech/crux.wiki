@@ -1,5 +1,3 @@
-# The BRE operations API
-
 These web service calls will allow callers to 
 * manage ruleset schemas
 * manage rulesets
@@ -19,9 +17,9 @@ These web service calls will allow callers to
 }
 ```
 where
-* `slice`: mandatory, the realslice in which the call will operate
-* `app`: mandatory, the app name to which this schema will belong
-* `class`: mandatory, the name of the class of instances this schema will apply to
+* `slice`: mandatory, the realmslice in which the call will operate
+* `app`: mandatory, the app name to which this schema will belong. This app must be present in the `app` table for this realm.
+* `class`: mandatory, the name of the class of instances this schema will apply to. This is a one-word string which will follow the rules of identifiers for modern programming languages, and will be all lower-case.
 * `patternschema`, `actionschema`: mandatory, the JSON blocks which define the schema
 
 **Processing**
@@ -49,8 +47,8 @@ If the call is successful, the `data` block will be empty. Possible errors all t
 ```
 where
 * `slice`: mandatory, the ID of the realmslice in which the operation is being performed
-* `app`: mandatory, the ID of the app with which this schema is associated
-* `class`: mandatory, the ID of the class whose schema is being updated
+* `app`: mandatory, the ID of the app with which this schema is associated. This app ID must be present in the `app` table for this realm.
+* `class`: mandatory, the ID of the class whose schema is being updated. This is just a string, which must follow the rules for
 * `patternschema`, `actionschema`: optional, the JSON blocks which define the schema, at least one must be supplied.
 
 **Processing**
