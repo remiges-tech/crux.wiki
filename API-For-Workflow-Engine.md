@@ -210,9 +210,35 @@ where these fields are picked up straight from the `schema` table. Possible erro
 
 **Request**
 
+``` json
+{
+    "slice": 59,
+    "app": "Retailbanking",
+    "class": "retailaccount",
+    "name": "aadhaarchkdomestic",
+    "is_internal": true,
+    "ruleset": "some JSON block"
+}
+```
+where
+* `slice`: mandatory, the ID of the realmslice in which this workflow is being created
+* `app`: mandatory, the app name to which this workflow belongs
+* `class`: mandatory, the name of the class of instances this workflow works on
+* `name`: mandatory, the workflow name, must be unique for the `(slice, app, class)` tuple
+* `is_internal`: mandatory, a boolean flag set by the caller and just remembered by the server
+* `ruleset`: mandatory, the JSON block which holds the actual set of rules
+
 **Processing**
 
+The caller must have the `ruleset` capability for the app named in the call, and the `app` must belong to the same realm as the calling user's realm. The `schema` table must have a schema record with this `(realm,slice,app,class)` tuple.
+
+The call must validate the JSON block for all possible validations, including cross-validations against the schema, **but not for referential integrity with other workflows pointed to by this one**, and then create a workflow record in the `ruleset` table. The idea here is that a workflow, when created, may not fully satisfy all referential integrity requirements to other workflows. These must be checked before the workflow is activated.
+
+The newly created workflow will have `is_active` as `false`.
+
 **Response**
+
+A successful call's response will have an empty `data` block.
 
 ## `WorkflowUpdate()`
 
