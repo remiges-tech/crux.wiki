@@ -55,7 +55,7 @@ where
 
 The calling user must have `schema` capability for this app, and the `realm` of the calling user must match that of the record being updated.
 
-The system will check whether there are any rulesets in the `ruleset` table whose `(slice,app,class)` match this record. If this is true, then the call will fail. In other words, updating a schema is not allowed once rulesets referring to it are defined.
+The system will check whether there are any workflows (rulesets) in the `ruleset` table whose `(slice,app,class)` match this record. If this is true, then the call will fail. In other words, updating a schema is not allowed once workflows referring to it are defined.
 
 The system will do a full verification of the two JSON blocks and update the `patternschema` and `actionschema` for this record in the `schema` table.
 
@@ -70,25 +70,141 @@ If the call is successful, no data will be present in the response. Possible err
 
 **Request**
 
+``` json
+{
+    "slice": 5,
+    "app": "retailsales",
+    "class": "garmentitems"
+}
+```
+where the tuple `(slice,app,class)` identify one schema in a realm.
+
 **Processing**
 
+The calling user must have `schema` capabality for this app, and must belong to the same `realm` as the record being deleted.
+
+The system will check whether there are any workflows in the `ruleset` table whose `(slice,app,class)` match this record. If this is true, then the call will fail. Else, the record will be deleted.
+
 **Response**
+
+If the call is successful, no data will be present in the response.
 
 ## `WFschemaList()`
 
 **Request**
 
+``` json
+{
+    "slice": 6,
+    "app": "forex",
+    "class": "odirouting"
+}
+```
+where
+* `slice`: optional, the ID of the realmslice from where the schemas will be listed
+* `app`: optional, selects all schema of this realm which belong to the app
+* `class`: optional, selects all schema of this class
+
+All these are filter parameters.
+
 **Processing**
 
+The calling user must have the `report`, `ruleset` or `schema` capability. Selecting the set of schema is done in this manner:
+
+```
+If the user does not have "report" or "root" capabilities, then
+    if app parameter is present then
+        if the named app matches one of the apps for which the user has "ruleset" or "schema" capabilities, then
+            selectedset = the schema of that app
+        else
+            generate "auth" error
+        endif
+    else
+        selectedset = the schema of all the apps for which the user has "ruleset" or "schema" rights
+    endif
+else
+    if the app parameter is present then
+        selectedset = the schema of that app
+    else
+        selectedset = the schema of all the apps in the realm
+    endif
+endif
+```
+The call returns some of the key fields of all matching schema records, but not the actual schema JSON blocks.
+
 **Response**
+
+``` json
+{
+    "schemas": [{
+        "slice": 4,
+        "app": "forex",
+        "class": "domesticrouting",
+        "createdby": "gonita@frappe.cn",
+        "createdat": "2024-01-03T04:51:31Z",
+        "editedby": "mannata@frappe.cn",
+        "editedat": "2024-01-05T09:01:26Z"
+    }, {
+        "slice": 4,
+        "app": "forex",
+        "class": "domesticrouting",
+        "createdby": "jacknick@frappe.cn",
+        "createdat": "2024-01-03T04:51:31Z",
+        "editedby": "jillconti@frappe.cn",
+        "editedat": "2024-01-05T09:01:26Z"
+    }, {
+        "slice": 4,
+        "app": "forex",
+        "class": "intlrouting",
+        "createdby": "jacknick@frappe.cn",
+        "createdat": "2024-01-03T04:51:31Z",
+        "editedby": "jillconti@frappe.cn",
+        "editedat": "2024-01-05T09:01:26Z"
+    }]
+}
+```
+where
+* `schemas` is an array of matching schemas with each element containing
+  * `slice`: the realmslice to which this schema belongs
+  * `app`: the app name to which the schema belongs
+  * `class`: the class for which this schema applies
+  * `createdat`, `createdby`, `editedat`, `editedby`: administrative trace fields
+
+The tuple `(slice,app,class)` will be unique in a realm.
 
 ## `WFschemaGet()`
 
 **Request**
 
+``` json
+{
+    "slice": 4,
+    "app": "accountsHO",
+    "class": "mis"
+}
+```
+all three parameters are mandatory. This combination will identify a unique schema in the realm of the user.
+
 **Processing**
 
+The calling user must have `schema` or `ruleset` capability for the app to which this schema belongs and must belong to the same realm as the schema record. If the caller has `root` or `report` capability, then she may apply this call to any schema in her realm.
+
 **Response**
+
+``` json
+{
+    "slice": 6,
+    "app": "retailBANK",
+    "class": "custonboarding",
+    "patternschema": "some JSON block",
+    "actionschema": "some JSON block",
+    "createdat": "some timestamp",
+    "createdby": "some user",
+    "editedat": "some timestamp",
+    "editedby": "some user"
+}
+```
+where these fields are picked up straight from the `schema` table. Possible errors include the usual ones.
 
 ## `WorkflowNew()`
 
