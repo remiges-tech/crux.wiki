@@ -52,7 +52,6 @@ Another basic point: when doing the full verification of the repository contents
 
 * The elements of `tasks` and `properties` must also be present in the `actionschema`
 * Any rulesets in the `thenCall` and `elseCall` fields must actually exist
-* Any entry in the `ruleactions.properties` array must have its attribute name as CruxID.
 * One rule must not have both `return` and `exit`.
 
 
