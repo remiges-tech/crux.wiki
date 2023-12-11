@@ -73,7 +73,7 @@ These workflow-only checks are in addition to the checks above for all schemas
 These workflow-only checks are in addition to the checks above for all rulesets
 
 * Each `rulepattern` must contain at least one `step` member. `stepfailed` is optional.
-* `tasks` must not be empty unless `done=true` is in `properties`
-* If there is exactly one string in `tasks`, `nextstep` must be equal to this string
-* The value of `nextstep` must be one of the strings in `tasks`
 * properties must contain at least one of `nextstep` and `done=true`
+* `tasks` must not be empty unless `done=true` is in `properties`
+* The value of `nextstep` must be one of the strings in `tasks`
+
