@@ -25,8 +25,7 @@ Another basic point: when doing the full verification of the repository contents
 
 * The pattern schema must contain at least one attribute
 * `patternschema.attr.name` must have a CruxID value.
-* Each `valtype` must be in the list of [supported valtypes](BRE-Implementation#representing-the-schema-of-patterns)
-* The values of the `patternschema.attr.valtype` fields must be all-lower-case.
+* Each `valtype` must be in the list of [supported valtypes](BRE-Implementation#representing-the-schema-of-patterns) (all lowercase)
 * If `valtype` is `enum`, the `vals` array, which contains the all the possible valid `enum` values, must be non-empty. All elements of `vals` must be CruxIDs.
 * check that the max and min values are of the types specified (by default they are all JSON, so there's no type checking unless we do it)
 
@@ -45,8 +44,7 @@ Another basic point: when doing the full verification of the repository contents
 
 * Each `attrname` must be present in the pattern-schema
 * Each `attrval` must be of the correct type given its `attrname`, as specified in the pattern-schema
-* Each `op` must be in the list of [supported ops](BRE-Implementation#representing-a-rules-pattern)
-* Values of `rulepattern.[*].op` must be all lower case
+* Each `op` must be in the list of [supported ops](BRE-Implementation#representing-a-rules-pattern) (all lowercase)
 
 ## Rule-actions
 
