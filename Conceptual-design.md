@@ -130,7 +130,7 @@ The basic question which a task flow or work flow answers at every step of a pro
 
 To support this, the same matching engine and the same syntax and semantics of rules and rulesets may be used. However,
 * The repository of flow rules will be separate from that of business rules. There is no need for any overlap or mixing between the two sets, therefore they will be disjoint. However, the matching algorithm can be the same.
-* Features like named rulesets, tags, etc, may all be present, to allow for expressive power.
+* Features like named rulesets may all be present, to allow for expressive power.
 
 
 All business processes comprise a set of steps. This will reflect in the flow engine. When talking about the rules in the context of the flow engine, we will use two new terms:
