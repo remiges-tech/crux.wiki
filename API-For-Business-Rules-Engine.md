@@ -333,6 +333,7 @@ The other parameters are all used as filters to pick the rulesets which match.
 ``` json
 {
     "rulesets": [{
+        "id": 734,
         "slice": 66,
         "app": "steeringcommittee",
         "class": "members",
@@ -344,6 +345,7 @@ The other parameters are all used as filters to pick the rulesets which match.
         "editedat": "some timestamp",
         "editedby": "some user"
     }, {
+        "id": 2215,
         "slice": 5,
         "app": "steeringcommittee",
         "class": "members",
@@ -381,13 +383,14 @@ The caller must have `ruleset` capability for the app to which this ruleset belo
 
 ``` json
 {
+    "id": 5824,
     "slice": 5,
     "app": "steeringcommittee",
     "class": "members",
     "name": "goldstatus",
     "is_active": false,
     "is_internal": true,
-    "ruleset": "some JSON block",
+    "ruleset": "{ some JSON block }",
     "createdat": "some timestamp",
     "createdby": "some username",
     "editedat": "some timestamp",
