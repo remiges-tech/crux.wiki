@@ -48,7 +48,7 @@ If the call is successful, the `data` block will be empty. Possible errors all t
 where
 * `slice`: mandatory, the ID of the realmslice in which the operation is being performed
 * `app`: mandatory, the ID of the app with which this schema is associated. The app ID must be present in the `app` table for this realm.
-* `class`: mandatory, the ID of the workflow process whose schema is being updated.
+* `class`: mandatory, the name of the workflow process whose schema is being updated.
 * `patternschema`, `actionschema`: optional, the JSON blocks which define the schema, at least one must be supplied.
 
 **Processing**
@@ -103,7 +103,7 @@ If the call is successful, no data will be present in the response.
 where
 * `slice`: optional, the ID of the realmslice from where the schemas will be listed
 * `app`: optional, selects all schema of this realm which belong to the app
-* `class`: optional, selects all schema of this class
+* `class`: optional, selects all schema of this workflow process
 
 All these are filter parameters.
 
@@ -167,7 +167,7 @@ where
 * `schemas` is an array of matching schemas with each element containing
   * `slice`: the realmslice to which this schema belongs
   * `app`: the app name to which the schema belongs
-  * `class`: the class for which this schema applies
+  * `class`: the workflow process for which this schema applies
   * `createdat`, `createdby`, `editedat`, `editedby`: administrative trace fields
 
 The tuple `(slice,app,class)` will be unique in a realm.
@@ -217,22 +217,22 @@ where these fields are picked up straight from the `schema` table. Possible erro
     "class": "retailaccount",
     "name": "aadhaarchkdomestic",
     "is_internal": true,
-    "ruleset": "some JSON block"
+    "flowrules": "{ some JSON block }"
 }
 ```
 where
 * `slice`: mandatory, the ID of the realmslice in which this workflow is being created
 * `app`: mandatory, the app name to which this workflow belongs
-* `class`: mandatory, the name of the class of instances this workflow works on
+* `class`: mandatory, the name of the workflow process of which this is a ruleset
 * `name`: mandatory, the workflow name, must be unique for the `(slice, app, class)` tuple
 * `is_internal`: mandatory, a boolean flag set by the caller and just remembered by the server
-* `ruleset`: mandatory, the JSON block which holds the actual set of rules
+* `flowrules`: mandatory, the JSON block which holds the actual set of rules for one implementation of this process
 
 **Processing**
 
 The caller must have the `ruleset` capability for the app named in the call, and the `app` must belong to the same realm as the calling user's realm. The `schema` table must have a schema record with this `(realm,slice,app,class)` tuple.
 
-The call must validate the JSON block for all possible validations, including cross-validations against the schema, **but not for referential integrity with other workflows pointed to by this one**, and then create a workflow record in the `ruleset` table. The idea here is that a workflow, when created, may not fully satisfy all referential integrity requirements to other workflows. These must be checked before the workflow is activated.
+The call must validate the JSON block for all possible validations, including cross-validations against the schema, **but not for referential integrity with other workflows pointed to by this one**, and then create a record in the `ruleset` table. The idea here is that a workflow, when created, may not fully satisfy all referential integrity requirements to other workflows. These must be checked before the workflow is activated.
 
 The newly created workflow will have `is_active` as `false`.
 
@@ -244,9 +244,26 @@ A successful call's response will have an empty `data` block.
 
 **Request**
 
+``` json
+{
+    "slice": 5,
+    "app": "retailbanking",
+    "class": "newcustomer",
+    "name": "aadhaardomestic"
+    "flowrules": "some JSON block"
+}
+````
+where all parameters are mandatory. The `(slice,app,class,name)` tuple will uniquely identify a single ruleset if it exists.
+
 **Processing**
 
+The calling user must have the `ruleset` capability for the app this ruleset belongs to, and must belong to the same realm this set of flow rules belongs to. The workflow must have `is_active` as `false`; an active workflow cannot be updated.
+
+The call will validate all aspects of the JSON block, cross-verify it against the schema it refers to, **but not check referential integrity for pointers to other rulesets this ruleset refers to**, before updating the `ruleset` table.
+
 **Response**
+
+If the call succeeds, the `data` block is empty.
 
 ## `WorkflowDelete()`
 
