@@ -2,8 +2,7 @@
 
 # Algorithms and data structures for the Crux BRE
 
-
-This page documents the rules engine. It does not cover the flow engine.
+This page documents the rules engine. It does not cover the flow engine specifically, though there is almost 100% overlap in the core algorithms and data structures.
 
 A rules engine implementation must include the following:
 * **RULE SCHEMA**. A notation to specify the list of valid terms in a rule. This list will be separate for each class of entities. For instance, for items in inventory, the list of attributes may be:
@@ -16,14 +15,14 @@ A rules engine implementation must include the following:
   * Amount outstanding
   * Total value of business done  in the last financial year
 
-* **RULE NOTATION**. A notation to specify the pattern and actions of a rule.
+* **RULES**. A notation to specify the pattern and actions of a rule.
 * **THE MATCHING ENGINE**. Something which will take an entity with all its attributes, apply each rule to it, and follow the trail of rules to come up with a list of actions which will emerge.
 
 So, if these three can be designed and then implemented, the core of a rules engine or a flow engine can be built.
 
 ## Representing the schema of patterns
 
-If using JSON, the schema of all valid patterns may be represented in structures of this form:
+If using JSON, the schema of all valid patterns may be represented in structures of this form. The final JSON data structure used in the system may not match exactly, but will match conceptually.
 
 ``` json
 "patternschema": {
@@ -48,11 +47,19 @@ If using JSON, the schema of all valid patterns may be represented in structures
 }
 ```
 
-In this example, the object `patternschema` is the schema for one class of entities. This schema says that for rules which work on entities of class `inventoryitems`, there are five attributes available which may be used to make patterns. Each attribute has a type. Boolean, enum types, integers, floating point numbers, timestamps (`ts`) and strings are supported. The example above does not have any attribute of type `ts` or  `bool`.
+In this example, the object `patternschema` is the schema for one class of entities. This schema says that for rules which work on entities of class `inventoryitems`, there are five attributes available which may be used to make patterns. Each attribute has a type. The supported types are
+* boolean,
+* enum types,
+* integers,
+* floating point numbers,
+* timestamps (`ts`) and
+* strings
 
-Initial examples have discussed inventory items and vendors. The `patternschema` block above is for inventory items. If the schema of patterns for vendors needed to be specified, there would be a second `patternschema` with `“class”: “vendors”`
+The example above does not have any attribute of type `ts` or  `bool`, but they are supported.
 
-While the fields in the example above are adequate from a purely functional point of view, it may be necessary to have some additional metadata to allow the building of a good UI which will allow users to manage these schema objects. So, an augmented data structure may look like this:
+Initial examples have discussed inventory items and vendors. The `patternschema` block above is for inventory items. If the schema of patterns for vendors needed to be specified, there would be a second `patternschema` with `"class": "vendors"`
+
+While the fields in the example above are adequate from a purely functional point of view, it may be necessary to have some additional metadata to allow the building of a good UI which will allow users to manage these schema objects. So, the augmented data structure looks like this:
 
 ``` json
 "patternschema": {
@@ -67,7 +74,7 @@ While the fields in the example above are adequate from a purely functional poin
     },{
         "name": "mrp",
         "shortdesc": "Maximum retail price",
-        "longdesc": "The maximum retail price of the item as declared by the manufacturer."
+        "longdesc": "The maximum retail price of the item in INR as declared by the manufacturer."
         "valtype": "float",
         "valmax": 20000,
         "valmin": 0
@@ -98,9 +105,13 @@ While the fields in the example above are adequate from a purely functional poin
 
 Here, the `shortdesc` and `longdesc` are useful "attributes" of each attribute, for displaying labels and help text in any UI which is displayed to the human user who manages the rules for entities of this class. The `valmax`, `valmin`, `lenmax`, `lenmin`, allow the system to enforce some sanity checks on the patterns defined in any rules for this entity.
 
-## Representing the schema of actions
+## Specifying the schema of actions
 
-The schema of the action section of rules is simpler than patterns. Each rule's action section will contain a set of zero or more words, each denoting a task, and zero or more property assignments. There is no need for any type specification, etc.
+The schema of the action section of rules is simpler than patterns. Each rule's action section will contain
+* a set of zero or more words, each denoting a task,
+* zero or more property names which may be used in property assignments
+* additional directives like rulesets to call, or instructions to exit the matching process, *etc*, for which no schema are needed.
+
 * An example of a task word: `invitefordiwali`
 * An example of a property assignment: `discount=7`
 
@@ -146,7 +157,7 @@ Putting the `patternschema` and `actionschema` blocks together, a better represe
 }
 ```
 
-There will need to be one such `ruleschema` block for each class.
+There will need to be one such `ruleschema` block for each class. The exact JSON structure used in the system will differ from the block above in minor and peripheral aspects, and may have additional administrative fields, but is conceptually completely accurate.
 
 ## Representing a rule's pattern
 
@@ -178,7 +189,7 @@ If a rule has this pattern, it will match any entity which falls in the class `i
 * has been in stock longer than 89 days 
 * one of the earlier rules matched against this entity has added the task `invitefordiwali` to the action set of this entity
 
-It is important to note that a pattern does not need to have just the attributes listed in `patternschema`. It may also include tasks listed in the `actionschema`. Each such task becomes an implicit attribute of type `bool` for this class.
+It is important to note that a pattern of a rule does not need to have just the attributes listed in `patternschema`. It may also include tasks listed in the `actionschema`. Each such task becomes an implicit attribute of type `bool` for this class.
 
 For attributes which are of type `int`, `float`, `str` and `ts`, the following comparison operators are available:
 * Greater than or equal to: `ge`
@@ -188,13 +199,13 @@ For attributes which are of type `int`, `float`, `str` and `ts`, the following c
 * Equal to: `eq`
 * Not equal to: `ne`
 
-Collation sequences for strings are system dependent, and will need to be standardised so that they work reliably across programming languages and Unicode strings in any language. That's an implementation issue.
+Collation sequences for strings are system dependent, and will need to be standardised so that they work reliably across programming languages and Unicode strings in any language. That's an implementation issue. Our implementation of Crux will use the native collation sequence used by Golang.
 
 For `enum` and `bool` types, only `eq` and `ne` are available. For `enum` types, the `eq` operator is like the `eq` for strings. Just see if the two words match.
 
 ## Representing a rule's action block
 
-A rule has a set of one or more actions, attribute-value pairs, *etc*. The following are all examples of the action section of rules:
+A rule has a set of one or more tasks, attribute-value pairs, *etc*. The following are all examples of the action section of rules:
 * `invitefordiwali`
 * `shipby=fedex`
 * `discount=7`
@@ -217,7 +228,7 @@ The action portion of a rule will have the following structure, shown here as an
     "exit": false
 }
 ```
-This example shows all five fields of `ruleactions`, but none are mandatory. However, an empty action block will be invalid; it must have *something*. The matching engine will work just fine with a rule with an empty action block, but since such a rule does not make any sense at the functional level, the rule manager will prevent the creation of such a rule.
+This example shows all six fields of `ruleactions`, but none are mandatory. However, an empty action block will be invalid; it must have *something*. The matching engine will work just fine with a rule with an empty action block, but since such a rule does not make any sense at the functional level, the rule manager will prevent the creation of such a rule.
 
 ## An entire rule
 
@@ -244,12 +255,12 @@ This is what an entire rule looks like:
 
 This structure represents one rule. The rule applies to entities of class `inventoryitems`. It has a pattern section which tries to match two attributes and an action section which throws up one task and one property assignment.
 
-A ruleset has a version number, which is incremented whenever the rule is updated. This number is for internal logging and rule engine debugging.
+Rules are organised in sequences called **rulesets**. A ruleset has a globally unique integer `id`, an integer ID used for identifying it for tracing and debugging reasons -- it has no business use, and is not used as a foreign key anywhere. It has a `class` attribute, which specifies which class of entities the ruleset applies to. And it has a `setname`, which is unique across all rulesets for a given `class`.
 
 An array of such structures is a set of rules, and will be traversed in the order in which the rules appear in the array. Named rulesets will be represented thus:
 ``` json
 "ruleset": {
-    "ver": 5,
+    "id": 562,
     "class": "inventoryitems",
     "setname": "overseaspo",
     "rules": [{
@@ -280,11 +291,9 @@ The example above shows a ruleset named `overseaspo` for class `inventoryitems` 
 The schema for each class of entities may be written by hand using a text editor. JSON or YAML files are easy to write. If the schema of one class has less than a dozen attributes, it may be short enough to edit or audit by hand. However, a tool to manage and maintain the schema eliminates typos and enforces various types of consistency, and a second-level implementation of a schema manager may also enforce authorisation policies.
 
 A schema manager will have the following features:
-* It will allow the user to create new instances of `ruleschema`
-* It will sharply restrict editing of, and prevent deletion of any `patternschema` block or `actionschema` block if there are rules defined in the rules engine for this class of entities. In other words, schema are editable only as long as there are no rules for the class. The only kind of editing it will permit for “live” schema are
-  * the addition of additional attributes in a `patternschema` or
-  * additional tasks or properties in an `actionschema`.
-* It will ensure that there is no scope for typos when defining the schema.
+* It will allow the user to create new instances of `ruleschema` and edit existing instances
+* It will restrict editing or deleting of any `ruleschema` for which rulesets have been defined.
+* It will ensure that there is no scope for typos in attribute names, enum values, *etc*, when defining the schema
 
 ## The rule manager
 
@@ -294,7 +303,7 @@ The rule manager will allow a user to manage rules. Core functionality:
   * In the case of floats, depending on the programming language used, the rule manager may have a special role. If the schema for a particular attribute says that this attribute is a float, but the user's input (e.g. "30" instead of "30.0") defaults to an int, the rule manager may have to convert the int to a float, as the programming language may not allow a float vs. int comparison in `matchPattern()`.
 * It will allow the user to move a rule up or down in the sequence, since ordering is important.
 * If a rule is being defined with a `THENCALL/ELSECALL` action, then the rule manager will ensure that a ruleset with that target name exists.
-* Most important: it will provide a testing facility by which sample entities may be submitted to the rule engine for testing, and the rule manager will display a full trace showing which rules were attempted to match, which rules actually matched, and how the result set of tasks and properties grew with each step. This feature will be provided without having to save the rule changes.
+* It will provide a testing facility by which sample entities may be submitted to the rule engine for testing, and the rule manager will display a full trace showing which rules were attempted to match, which rules actually matched, and how the result set of tasks and properties grew with each step. This feature will be provided without the rule editor having to make changes to existing rulesets which are in use.
 * Finally, when the editing session is complete and all rulesets need to be saved, it will perform a detailed cross-validation of all rules across each other to ensure consistency. If there is any inconsistency, it will give readable explanations of the problems and not permit saving of the updates.
 
 ## The matching engine
@@ -307,8 +316,12 @@ for each rule in the ruleset do
     match the pattern of the rule with the entity
     if the pattern matches, then
         collect the tasks and properties from the rule into the actionset
+        if there are any flow-control directives in the rule's action block then
+            take action accordingly
+        endif
     endif
 endfor
+At the end of the ruleset, return to the caller with the collected actionset.
 ```
 
 ### Matching one rule's pattern
@@ -403,7 +416,6 @@ endfor
 
 return true
 ```
-
 Note how the algorithm cycles through the `actionset` of the entity, trying to see of any of the tasks in `actionset` matches the `term`. This aspect of the matching algorithm has been discussed in [[the explanation of the idea of tasks as tags|Conceptual-design#tags]].
 
 ### Collecting the actions from one rule
@@ -417,7 +429,7 @@ If the pattern for one rule matches the entity being processed, then the tasks o
 ```
 These two fields will always be present in the object, though they may have null values initially. The `tasks` field will carry an array of strings, which will be a union set of all the tasks collected from rules matched so far. The `properties` field will carry an array of properties, which are objects containing two strings: property name and property value.
 
-Performing a set union of tasks is straightforward. Performing a set union of property assignments requires choosing one property value when a particular property already exists in the `actionset` and the current rule-action also assigns a value to that property. In that case, the old value of the property will be overwritten by the new value.
+Performing a set union of tasks is straightforward. Performing a set union of property assignments requires choosing one property value when a particular property already exists in the `actionset` and the current rule-action also assigns a value to that property. In that case, the old value of the property will be overwritten by the new value. For instance, if the `actionset.properties` already contained `{ "shipby", "dhl" }` and the current ruleset's action has `{ "shipby", "fedex" }`, then the old assignment will be replaced in `actionset.properties` with the new one.
 
 ```
 function collectActions()
@@ -456,7 +468,7 @@ The matching engine matches all the rules of a ruleset against one instance of a
 ```
 As this example highlights, all the values supplied are of type string, so that they may be converted from strings to their respective types later. This allows the data structure for specifying an object instance to be strongly typed and still allow attributes of all types to be captured. One more point illustrated is that **all attributes in the `patternschema` of the class must be present** in each object instance of that class.
 
-This is the way the entity will be submitted to the matching engine for processing.
+This is the form in which the entity will be submitted to the matching engine for processing.
 
 ### `doMatch()`: the matching function
 
@@ -464,6 +476,7 @@ This engine will go through rules one after another, and for each rule, it will 
 
 This engine will be implemented by the `doMatch()` function, which will occasionally call itself recursively. It will be called with three parameters:
 * an `inputentity`, which will be matched against the ruleset
+* a `slice`, which is an integer and which has been explained [here](Entities-and-their-hierarchy#enabling-controlled-change-management), [here](Crux-database-schema#realmslice-containers-for-rulesets-and-associated-data) and [here](API-For-Overall-Management#realm-slice-management)
 * a `ruleset` which will be traversed by the engine
 * an `actionset`, which collects tasks and properties as the ruleset is traversed
 * a `seenrulesets` set, which keeps track of which rulesets have been traversed
