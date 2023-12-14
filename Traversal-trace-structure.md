@@ -113,10 +113,16 @@ If the trace was Level 2, this may be an example of what emerges:
             "0": [
                 {"res": "+"},
                 {"tasks": [ "totempole", "smallsector"]},
-                {"properties": []}
+                {"properties": []},
+                {"actionset":
+                    "tasks": [ "priorityprofile", "totempole", "smallsector" ],
+                    "properties": []
+                }
             ]
 ```
-In the block above, rule `0` has matched, and therefore two action terms have been added to the action set. No properties were found, so none were added. The `res` member indicates the result of the pattern matching -- `res` indicates "result".
+In the block above, rule `0` has matched, and therefore two action terms, `totempole` and `smallsector`, have been added to the action set. No properties were found, so none were added. The `res` member indicates the result of the pattern matching -- `res` is an abbreviation of "result".
+
+After the `"res"`, `"tasks"`, and `"properties"`, there is an element which contains an object named `"actionset"`. This shows the actionset which has been accumulated after this rule matched. In this action set, we can see that three tasks are now present, `priorityprofile`, `totempole`, and `smallsector`. Presumably, only `priorityprofile` was present before, and `totempole` and `smallsector` have been added just now after the current rule. `actionset` also contains a `properties` array, which is empty. So this means that there were no properties till now, and of course none have been contributed by the current rule as we can see, therefore it remains empty.
 
 The `res` term here has a scalar value, the string `"+"`. It may have had an array value, as has been shown in the Level 1 trace example above. Arrays show up when there is a call to another ruleset.
 
@@ -129,10 +135,14 @@ If this were Level 2, the following may have been reported:
             "1": [
                 {"res": "+"},
                 {"tasks": []},
-                {"properties": [ "microfinance=true" ]}
+                {"properties": [ {"microfinance", "true"} ]},
+                {"actionset": 
+                    "tasks": [ "priorityprofile", "totempole", "smallsector" ],
+                    "properties": [{"microfinance", "true"}]
+                }
             ]
 ```
-In this one, the rule `1` of the ruleset has matched, and the rule had no `task` terms, and one `property`. This property was added to the actionset.
+In this one, the rule `1` of the ruleset has matched, and the rule had no `task` terms, and one `property`. This property was added to the actionset. So, the trace tells us once again what tasks and properties the rule contributed, and the state of the final actionset. Here we see that the actionset has three tasks, `priorityprofile`, `totempole`, `smallsector`, and one property, `microfinance`.
 
 Taking an example of a rule which failed to match:
 ``` json
@@ -153,4 +163,6 @@ The second term in the pattern was `acctregion` which too matched, resulting in 
 
 The third term was `prioritysector`, and the value in the pattern was `true` in the pattern, `false` in the entity supplied, and the match failed. The `op` in the pattern was `eq`, as can be seen in the second element of the array. If the `op` had been `ne`, then this pair would have resulted in a match. The result of the match failure for this term is indicated by the `-`. And the failure of one term indicates the failure of the entire rule, therefore the `res` field finally indicates `-`.
 
-Thus, Level 2 traces carry term-by-term details of both patterns and actions.
+Thus, Level 2 traces carry term-by-term details of both patterns and actions. Pattern terms are listed when the pattern fails to match, to indicate which term in the pattern triggered the failure. Tasks and properties are listed when the pattern matches, to indicate what is being contributed to the actionset.
+
+This trace block does not have any `actionset` object. This is because there is no change to the actionset collected; whatever was the state before is the current state, since the rule didn't match.
