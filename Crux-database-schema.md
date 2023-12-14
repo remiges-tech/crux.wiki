@@ -91,7 +91,7 @@ Both `deactivate()` and `userDeactivate()` will create records in this table; `a
 ## `schema`: table of all schema
 
 This table will contain
-* `id`: mandatory, unique, auto-incremented integer
+* `id`: mandatory, unique, internally generated auto-incremented integer
 * `realm`: mandatory, string, the realm ID
 * `slice`: mandatory, integer, the value of `realmslice.id` from a record in `realmslice`
 * `app`: mandatory, string, the app name. Lower-case.
