@@ -332,7 +332,7 @@ The other parameters are all used as filters to pick the rulesets which match.
 
 ``` json
 {
-    "rulesets": [{
+    "workflows": [{
         "id": 734,
         "slice": 66,
         "app": "steeringcommittee",
@@ -365,11 +365,42 @@ where the response will contain an array of workflow entries, and the fields in 
 
 **Request**
 
+``` json
+{
+    "slice": 5,
+    "app": "steeringcommittee",
+    "class": "members",
+    "name": "goldstatus"
+}
+```
+where all four parameters are mandatory and they together uniquely identify a single workflow.
+
 **Processing**
+
+The caller must have `ruleset` capability for the app to which this ruleset belongs. A caller with `root` rights may apply the call to any ruleset in her realm.
 
 **Response**
 
+``` json
+{
+    "id": 5824,
+    "slice": 5,
+    "app": "steeringcommittee",
+    "class": "members",
+    "name": "goldstatus",
+    "is_active": false,
+    "is_internal": true,
+    "flowrules": "{ some JSON block }",
+    "createdat": "some timestamp",
+    "createdby": "sam@rulesandflows.com",
+    "editedat": "some timestamp",
+    "editedby": "timothy@corp.rulesandflows.com"
+}
+```
+where the fields are all pulled out from the `ruleset` table.
+
 ## `WFinstanceNew()`
+
 
 **Request**
 
