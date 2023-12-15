@@ -77,7 +77,7 @@ These workflow-only checks are in addition to the checks above for all rulesets
 
 # Verification of entities
 
-* There must be a schema for the `class` associated with an entity
-* Each attribute name in the entity must be present in the pattern-schema
-* Each attribute's value in the entity must correspond to the type specified in the schema
-* The entity must contain all the attributes listed in the pattern-schema
+* There must be a `schema` for the `class` associated with an entity
+* Each attribute name in the entity must be present in the `patternschema`
+* Each attribute's value in the entity must correspond to the `valtype` specified in the `patternschema`
+* The entity must contain all the attributes listed in the `patternschema`
