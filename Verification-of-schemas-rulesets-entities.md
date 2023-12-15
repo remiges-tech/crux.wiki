@@ -1,6 +1,6 @@
 # Basic issues
 
-The rulesets and schemas are going to be stored as JSON. In that case, every string needs to be checked to ensure that each string is of the type expected. For instance, timestamps need to be checked to ensure that they are actually timestamps. Integers need to be checked to ensure that they are actually integers. And overall, the whole JSON block is a string, so we need to ensure that the block is parseable as a JSON block and there are no syntax errors. For instance, the verification must detect that the block has not been truncated or otherwise corrupted.
+The rulesets and schemas are going to be stored as JSON. Entities will also be sent as JSON. Hence every string needs to be checked to ensure that each string is of the type expected. For instance, timestamps need to be checked to ensure that they are actually timestamps. Integers need to be checked to ensure that they are actually integers. And overall, the whole JSON block is a string, so we need to ensure that the block is parseable as a JSON block and there are no syntax errors. For instance, the verification must detect that the block has not been truncated or otherwise corrupted.
 
 We know that the data is stored in a JSONB block in Postgres, and Postgres will parse the JSON before storing it, but we need a JSON parser and verifier which must be our own, without depending on Postgres. And in any case, syntactically valid JSON won't tell us that the fields have the right types of data, so that part of the checking has to be done by us.
 
@@ -75,3 +75,9 @@ These workflow-only checks are in addition to the checks above for all rulesets
 * `tasks` must not be empty unless `done=true` is in `properties`
 * The value of `nextstep` must be one of the strings in `tasks`
 
+# Verification of entities
+
+* There must be a schema for the `class` associated with an entity
+* Each attribute name in the entity must be present in the pattern-schema
+* Each attribute's value in the entity must correspond to the type specified in the schema
+* The entity must contain all the attributes listed in the pattern-schema
