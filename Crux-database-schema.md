@@ -103,9 +103,9 @@ This table will contain
 
 The tuple `(realm,slice,app,class)` will be unique in the table. The `id` field will also be unique, but will not be visible to the WSC client.
 
-## `ruleset`: table of all rulesets
+## `ruleset`: table of rulesets
 
-This table will contain
+This table holds all rulesets for the business rules engine and all workflow specifications for the workflow engine. It will contain
 * `id`: mandatory, unique, internally generated auto-incremented integer
 * `realm`: mandatory, string, the realm ID
 * `slice`: mandatory, integer, the value of `realmslice.id`
@@ -120,3 +120,19 @@ This table will contain
 * `createdat`, `createdby`, `editedat`, `editedby`: the usual
 
 The value of `class` in any record must be present in the `class` column of `schema` in records which have the same values of `realm`, `app`, and `BRWF` as the corresponding record here.
+
+## `wfinstance`: active workflow instances
+
+This table has one record for each workflow instance active or "live" in the system. When an entity starts on a journey to walk through a process, and begins executing a multi-step workflow, it needs to maintain its own state and remember which step it is executing. Once its current step is done, it needs to call the workflow engine to know what the next step will be. This remembering of the current half-complete step is done in this table.
+
+For instance, if bank account creation is a multi-step workflow process, then each bank account which is currently undergoing creation is an active workflow instance, and each has completed zero or more steps and is working on its current, half-complete, step. So, each such workflow instance will have its record in `wfinstance`.
+
+The table will contain
+* `id`: internal auto-incrementing integer, globally unique
+* `instanceid`: mandatory, integer, identifies uniquely the entity which is walking through the workflow process. For instance, if bank account creation requires a workflow, then each half-created bank account application will have its own unique ID in this column.
+* `slice`: mandatory, the realmslice to which this workflow belongs
+* `app`: mandatory, the app under to which this workflow belongs
+* `class`: mandatory, the name of the workflow process this entity will execute
+* `workflow`: mandatory, the name of the workflow definition, *i.e.* the ruleset name, which this instance will step through
+* `step`: mandatory, string, will have one of the values listed in the `actionschema.tasks` of the `class` named in the record
+* `done`: mandatory, boolean, indicating whether the step 
