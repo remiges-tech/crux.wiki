@@ -205,7 +205,7 @@ For `enum` and `bool` types, only `eq` and `ne` are available. For `enum` types,
 
 ## Representing a rule's action block
 
-A rule has a set of one or more tasks, attribute-value pairs, *etc*. The following are all examples of the action section of rules:
+A rule has a set of one or more tasks, attribute-value pairs, *etc*. The following are all examples of terms in the action section of rules:
 * `invitefordiwali`
 * `shipby=fedex`
 * `discount=7`
@@ -221,7 +221,7 @@ The action portion of a rule will have the following structure, shown here as an
 ``` json
 "ruleactions": {
     "tasks": [ "christmassale", "vipsupport" ],
-    "properties": [ {"shipby", "fedex"}, {"reprimand", "This has got to STOP!"} ],
+    "properties": [ {"shipby": "fedex"}, {"reprimand": "This has got to STOP!"} ],
     "thencall": "internationalrules",
     "elsecall": "domesticrules",
     "return": true,
@@ -248,7 +248,7 @@ This is what an entire rule looks like:
     }],
     "ruleactions": {
         "tasks": [ "christmassale" ],
-        "properties": [ {"shipby", "fedex" } ]
+        "properties": [ {"shipby": "fedex" } ]
     }
 }
 ```
@@ -424,12 +424,12 @@ If the pattern for one rule matches the entity being processed, then the tasks o
 ``` json
 "actionset": {
     "tasks": [ "dodiscount", "yearendsale" ],
-    "properties": [ {"shipby", "fedex"} ],
+    "properties": [ {"shipby": "fedex"} ],
 }
 ```
 These two fields will always be present in the object, though they may have null values initially. The `tasks` field will carry an array of strings, which will be a union set of all the tasks collected from rules matched so far. The `properties` field will carry an array of properties, which are objects containing two strings: property name and property value.
 
-Performing a set union of tasks is straightforward. Performing a set union of property assignments requires choosing one property value when a particular property already exists in the `actionset` and the current rule-action also assigns a value to that property. In that case, the old value of the property will be overwritten by the new value. For instance, if the `actionset.properties` already contained `{ "shipby", "dhl" }` and the current ruleset's action has `{ "shipby", "fedex" }`, then the old assignment will be replaced in `actionset.properties` with the new one.
+Performing a set union of tasks is straightforward. Performing a set union of property assignments requires choosing one property value when a particular property already exists in the `actionset` and the current rule-action also assigns a value to that property. In that case, the old value of the property will be overwritten by the new value. For instance, if the `actionset.properties` already contained `{ "shipby": "dhl" }` and the current ruleset's action has `{ "shipby": "fedex" }`, then the old assignment will be replaced in `actionset.properties` with the new one.
 
 ```
 function collectActions()
@@ -481,7 +481,7 @@ This engine will be implemented by the `doMatch()` function, which will occasion
 * an `actionset`, which collects tasks and properties as the ruleset is traversed
 * a `seenrulesets` set, which keeps track of which rulesets have been traversed
 
-The matching engine must ensure that it does not get stuck in an infinite loop caused by a cycle in the rulesets. Suppose rulesetA contains a `THENCALL` to rulesetB, and rulesetB contains an `ELSECALL` to rulesetC. This is all ok. However, if rulesetC contains a `THENCALL` (or `ELSECALL`) back to rulesetA, the engine could potentially get stuck in an infinite cycle. To detect this issue, `doMatch()` must keep track of which rulesets it has traversed, and return an error if such a cycle is detected.
+The matching engine must ensure that it does not get stuck in an infinite loop caused by a cycle in the rulesets. Suppose rulesetA contains a `thenCall` to rulesetB, and rulesetB contains an `elseCall` to rulesetC. This is all ok. However, if rulesetC contains a `thenCall` (or `elseCall`) back to rulesetA, the engine could potentially get stuck in an infinite cycle. To detect this issue, `doMatch()` keeps track of which rulesets it has traversed, and return an error if such a cycle is detected.
 
 The pseudocode has been written with the assumption that parameters are all pass-by-value.
 
