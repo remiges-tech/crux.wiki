@@ -27,9 +27,9 @@ The overall trace data is in the `trace` block, and the details of the actual ex
 * `end`: the timestamp at which it completed
 * `realm`: the realm within which this execution took place
 * `app`: the app under which the execution took place
-* `entry`: the point of entry into the ruleset collection, *i.e.* the ruleset with which the traversal started
-  * `id`: the unique ID of the ruleset
-  * `setname`: the ruleset name
+* `entry`: the point of entry into the ruleset (for BRE) or workflow (for WFE) collection, *i.e.* the ruleset or workflow with which the traversal started
+  * `id`: the unique ID of the ruleset or workflow
+  * `setname`: the ruleset or workflow name
 
 This forms the header. The actual trace data comes below it, in `tracedata`. The contents of `tracedata` depends on the trace level.
 
@@ -135,10 +135,10 @@ If this were Level 2, the following may have been reported:
             "1": [
                 {"res": "+"},
                 {"tasks": []},
-                {"properties": [ {"microfinance", "true"} ]},
+                {"properties": [ {"microfinance": "true"} ]},
                 {"actionset": 
                     "tasks": [ "priorityprofile", "totempole", "smallsector" ],
-                    "properties": [{"microfinance", "true"}]
+                    "properties": [{"microfinance": "true"}]
                 }
             ]
 ```
