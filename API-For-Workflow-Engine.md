@@ -434,3 +434,5 @@ This creates a
 
 ## `WFsimpleInstanceGet()`
 
+## `WFsimpleNew()`, `WFsimpleList()`, `WFsimpleGet()`, `WFsimpleDelete()`, `WFsimpleUpdate()`
+
