@@ -401,10 +401,9 @@ where the fields are all pulled out from the `ruleset` table.
 
 ## `WFinstanceNew()`
 
-This creates a
+This creates a new instance
+
 **Request**
-
-
 
 **Processing**
 
