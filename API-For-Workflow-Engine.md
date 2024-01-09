@@ -437,8 +437,12 @@ Then it will add an attribute to the `entity` object:
 ```
 "step": "START"
 ```
-and then call `doMatch()`, the internal matching engine of Crux with this entity, and when `doMatch()` returns, it will insert a new record in the `wfinstance` table where:
+and then call `doMatch()`, the internal matching engine of Crux with this entity
 
+
+When `doMatch()` returns, it will insert a new record in the `wfinstance` table where:
+
+Hellow!!!
 
 **Response**
 
