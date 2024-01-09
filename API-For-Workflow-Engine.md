@@ -401,11 +401,41 @@ where the fields are all pulled out from the `ruleset` table.
 
 ## `WFinstanceNew()`
 
-This creates a new instance
+This creates a new instance of a workflow. This is called when one entity (*i.e.* one object instance) begins its journey through a workflow.
 
 **Request**
+``` json
+{
+    "slice": 7,
+    "entityid": "0eb8da50-aece-11ee-b168-3b192f7cd2b6",
+    "entity": {},
+    "workflow": "customeronboarding",
+    "trace": 0
+}
+```
+where all parameters are mandatory:
+* `slice`: integer, specifies a realm-slice in whose context the workflow engine must operate
+* `entityid`: mandatory, string, a unique ID for this specific entity instance which is about to start its workflow traversal
+* `entity`: a JSON object with a set of fields and values. These fields must have names defined in the workflow schema and the values are the ones which the workflow engine will use to traverse the workflow.
+* `workflow`: the name of the workflow where the workflow engine will start the traversal
+* `trace`: integer, `0` means no trace, `1` means high level trace, and `2` means detailed trace of the workflow engine's processing
 
 **Processing**
+
+Any authenticated user may make this call, from one of the permitted IP addresses.
+
+The call will verify
+* the entity must conform to the structure given in [this section](BRE-Implementation#representing-one-entity)
+* all the members of `entity` match the schema
+* no attributes are missing which are defined in the schema
+* all values conform to the type of the attribute as specified in the schema
+* the workflow named has `is_active == true` and `internal == false`
+
+Then it will add an attribute to the `entity` object:
+```
+"step": "START"
+```
+and then call `doMatch()`, the internal matching engine of Crux with this entity.
 
 **Response**
 
