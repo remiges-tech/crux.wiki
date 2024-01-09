@@ -430,12 +430,15 @@ The call will verify
 * no attributes are missing which are defined in the schema
 * all values conform to the type of the attribute as specified in the schema
 * the workflow named has `is_active == true` and `internal == false`
+* the `class` of the workflow must match that of `entity`
+* there is no record in the `wfinstance` table with `id` equal to `entityid` supplied
 
 Then it will add an attribute to the `entity` object:
 ```
 "step": "START"
 ```
-and then call `doMatch()`, the internal matching engine of Crux with this entity.
+and then call `doMatch()`, the internal matching engine of Crux with this entity, and when `doMatch()` returns, it will insert a new record in the `wfinstance` table where:
+
 
 **Response**
 
