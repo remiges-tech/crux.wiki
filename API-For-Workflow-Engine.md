@@ -436,7 +436,7 @@ The call will verify
 * the `class` of the workflow must match that of `entity`
 * there is no record in the `wfinstance` table with the same values for the tuple `(slice,app,workflow,entityid)`. One entity cannot traverse one workflow multiple times in parallel -- it's a logical inconsistency.
 
-Then it will add an attribute to the `entity` object:
+If any of these conditions fail, the call will return with a suitable error immediately. Else it will add an attribute to the `entity` object:
 ```
 "step": "START"
 ```
