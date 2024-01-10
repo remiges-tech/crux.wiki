@@ -479,10 +479,11 @@ If all goes well, and it is a simple case where there is just one next step to b
     "subflows": {
         "passportchk": "dopassportworkflow"
     },
-    "tracedata": "{}"
+    "tracedata": "{}",
+    "done": true
 }
 ```
-where everything is mandatory other than `subflows` and `tracedata`. The `id` refers to the internally generated unique ID which Crux has assigned to this entry. Trace data will only be present, in the form of a large JSON block, if it has been requested.
+where everything is mandatory other than `subflows`, `done` and `tracedata`. The `id` refers to the internally generated unique ID which Crux has assigned to this entry. Trace data will only be present, in the form of a large JSON block, if it has been requested. If `done` is present, it will only have one boolean value, `true`. Else it will not be present. This parameter informs the caller that this entity has reached the last step in its workflow and there is nothing more to be done. It is rare in a real system for `WFinstanceNew()` to get a response of `"done": true`, since this call is just the start of a workflow traversal.
 
 If the workflow has thrown up a set of concurrent steps which need to be performed, the response will be of the form:
 
@@ -497,7 +498,7 @@ If the workflow has thrown up a set of concurrent steps which need to be perform
     }
 }
 ```
-where everything will be mandatory and present, other than `subflows` and `tracedata`. The `nextstep` member will not be present when the `tasks` array has just one next step.
+where everything will be mandatory and present, other than `nextstep`, `subflows`, `done` and `tracedata`. The `nextstep` member will not be present when the `tasks` array has just one next step, and will always be present if `tasks` returns multiple steps.
 
 The `subflows` object here is shown specifying the workflow name to call to execute the step called `passportchk`. The `subflows` block will only be present if there is a record for `passportchk` in the `stepworkflow` table. This attribute has no connection with whether `tasks` specifies one or multiple next steps.
 
@@ -505,7 +506,19 @@ It is expected that the application code will take note of this sub-workflow ind
 
 ## `WFinstanceMarkDone()`
 
+This function will be used  by the application code to inform Crux that one of the steps in one of the active workflow instances has been completed, and the entity is now ready to move to the next step. Crux will then inform the application code, in its response, what the next step will be.
+
 **Request**
+``` json
+{
+    "slice": 7,
+    "entityid": "0eb8da50-aece-11ee-b168-3b192f7cd2b6",
+    "entity": {},
+    "app": "retailsales",
+    "workflow": "customeronboarding",
+    "trace": 0
+}
+```
 
 **Processing**
 
