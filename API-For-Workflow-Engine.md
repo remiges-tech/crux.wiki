@@ -428,13 +428,13 @@ Any authenticated user may make this call, from one of the permitted IP addresse
 
 The call will verify
 * the entity must conform to the structure given in [this section](BRE-Implementation#representing-one-entity)
-* all the members of `entity` match the schema
-* no attributes are missing which are defined in the schema
-* all values conform to the type of the attribute as specified in the schema
-* the value of `app` specified in the request matches the app ID with which this workflow is associated
+* all attributes of `entity` match the names in the schema
+* no attributes are missing
+* all values match types of the attribute as specified in the schema
+* the value of `app` specified in the request matches the app ID with which this `workflow` is associated
 * the workflow named has `is_active == true` and `internal == false`
 * the `class` of the workflow must match that of `entity`
-* there is no record in the `wfinstance` table with `id` equal to `entityid` supplied
+* there is no record in the `wfinstance` table with `instanceid` equal to `entityid` supplied
 
 Then it will add an attribute to the `entity` object:
 ```
@@ -442,36 +442,49 @@ Then it will add an attribute to the `entity` object:
 ```
 Then it will check whether all the rulesets and schema belonging to the `slice` specified in the request are loaded into the in-memory cache. If they are not present, the call will load them.
 
-Then it will call `doMatch()`, the internal matching engine of Crux with:
+Then it will call `doMatch()` with:
 * `entity`: the entity submitted in the request
 * `ruleset`: a pointer to the in-cache data structure holding the workflow
 * `actionset`: an empty action set data structure
 * `seenruleset`: an empty array
 * `trace`: integer, as supplied in the request
 
-When `doMatch()` returns, the call will check whether there is a critical error. If yes, then it send a response to the client with the appropriate details. If there is no critical error, then it will inspect the `tasks` and `properties` of the `actionset` returned. It will then insert records in the `wfinstance` table as per the following scheme
+When `doMatch()` returns, the call will check whether there is a critical error. If yes, then it send a response to the client with the appropriate details. If there is no critical error, then it will inspect the `tasks` and `properties` of the `actionset` returned. The `properties` object of `actionset` must always contain either an attribute called `done` or an attribute called `nextstep`. If neither is present, or if a third attribute is present, then the call must log a critical error and return this error in its response. If all this is ok, then it will insert records in the `wfinstance` table as per the following scheme:
 
+* if there is an attribute `done` in `properties of `actionset`, this means that the workflow has been traversed to its end, and nothing needs to be done. In that case, no record will be inserted in `wfinstance`.
 * If there is only one name in `tasks`, then there is at this point only one step to be performed. Therefore, one record will be entered into the table, as detailed below.
 * if the `actionset.tasks` contains multiple step names, then this means that these steps may be executed concurrently. In that case, multiple records will be inserted, one for each task.
 
-The call will then create a new record in the `wfinstance` table with the following values
+New records in the `wfinstance` table will have the following values
 * `instanceid`: the `entityid` from the request
 * `slice`: from the request
 * `app`: from the request
 * `class`: from the `class` field of the ruleset being executed
 * `workflow`: from the request
-* `step`: the value of the `nextstep` property in the `actionset` returned
-* `done`: set to `false` here
+* `step`: the value of one of the tasks returned in the `tasks` array of `actionset`. If only one task is returned in this array, then one record will be created. If multiple tasks were returned in the `tasks` array, then the corresponding number of records will be created, one for each task.
+* `nextstep`: the value of the `nextstep` attribute in the `properties` object in `actionset`. If only one task was returned in `tasks`, then the value of `nextstep` will be equal to that task name. If multiple tasks were returned, then `nextstep` will have some other name which may have no connection with the tasks listed.
+* `doneat`: set to `null`
+* `parent`: will be set to `null`, thereby indicating that this workflow instance is not a sub-workflow of any other workflow.
 
-It will then look up the `stepworkflow` table to see if the `step` values obtained from `actionset.properties.tasks` are specified in `stepworkflow`. (There could be multiple values in the `tasks` set.) The `stepworkflow` table specifies if one of the steps, say `S1`, returned by workflow `X` is itself to be executed by traversing another multi-step workflow, *e.g.* workflow `Y`. In that case, the name `Y` is specified in `stepworkflow` against step `S1`. If this is the case, then XXXXXXXXXXXXXX
+It will then look up the `stepworkflow` table to see if any of the `task` values obtained from `actionset.properties.tasks` are specified in `stepworkflow`. (There could be multiple values in the `tasks` set.) The `stepworkflow` table specifies if one of the steps, say `S1`, returned by workflow `X` is itself to be executed by traversing another multi-step workflow, *e.g.* workflow `Y`. In that case, the name `Y` is specified in `stepworkflow` against step `S1`. If this is the case, then this information needs to be returned to the caller.
 
 **Response**
 
+If all goes well, the response will be of the form:
+
 ``` json
 {
-    "
+    "id": 8942,
+    "tasks": [ "passportchk", "degreechk", "updategeneralregister" ],
+    "nextstep": "step2done",
+    "loggedat": "2025-09-04T19:05:34Z",
+    "subflows": {
+        "passportchk": "dopassportworkflow"
+    }
 }
 ```
+where everything will be mandatory and present, other than
+* `subflows`: which will specify the workflow name to call to execute the step called `passportchk`. The `subflows` block will only be present if the 
 
 ## `WFinstanceMarkDone()`
 
