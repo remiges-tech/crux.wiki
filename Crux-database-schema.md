@@ -140,7 +140,7 @@ The table will contain
 * `nextstep`: mandatory, string, the name of the step which will be submitted to the matching engine for the next lookup, after this step is completed. This value only really has significance if multiple concurrent steps are currently being executed for this instance.
 * `parent`: the ID of the row which is the parent of this step
 
-## `stepworkflow`
+## `stepworkflow` for when steps are themselves workflows
 
 This table will contain a record only if a step which emerges out of a workflow is itself supposed to be executed in the form of a sequence of steps of a sub-workflow. Hence the name `stepworkflow` specifies those `steps` which are themselves implemented as `workflows`.
 
