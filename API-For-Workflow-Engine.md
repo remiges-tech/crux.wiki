@@ -451,7 +451,7 @@ Then it will call `doMatch()` with:
 
 When `doMatch()` returns, the call will check whether there is a critical error. If yes, then it send a response to the client with the appropriate details. If there is no critical error, then it will inspect the `tasks` and `properties` of the `actionset` returned. The `properties` object of `actionset` must always contain either an attribute called `done` or an attribute called `nextstep`. If neither is present, or if a third attribute is present, then the call must log a critical error and return this error in its response. If all this is ok, then it will insert records in the `wfinstance` table as per the following scheme:
 
-* if there is an attribute `done` in `properties of `actionset`, this means that the workflow has been traversed to its end, and nothing needs to be done. In that case, no record will be inserted in `wfinstance`.
+* if there is an attribute `done` in `properties` of `actionset`, this means that the workflow has been traversed to its end, and nothing needs to be done. In that case, no record will be inserted in `wfinstance`.
 * If there is only one name in `tasks`, then there is at this point only one step to be performed. Therefore, one record will be entered into the table, as detailed below.
 * if the `actionset.tasks` contains multiple step names, then this means that these steps may be executed concurrently. In that case, multiple records will be inserted, one for each task.
 
