@@ -416,7 +416,7 @@ This creates a new instance of a workflow. This is called when one entity (*i.e.
 ```
 where all parameters are mandatory:
 * `slice`: integer, specifies a realm-slice in whose context the workflow engine must operate
-* `entityid`: mandatory, string, a unique ID for this specific entity instance which is about to start its workflow traversal
+* `entityid`: mandatory, string, a unique ID for this specific entity instance which is about to start its workflow traversal. Note that Crux will not ensure the uniqueness of this value in its own tables -- this value is for the application code, and is supposed to help it map the entity with the workflow traversal stages it is going through.
 * `entity`: a JSON object with a set of fields and values. These fields must have names defined in the workflow schema and the values are the ones which the workflow engine will use to traverse the workflow.
 * `app`: the application ID to which this workflow belongs
 * `workflow`: the name of the workflow where the workflow engine will start the traversal
@@ -470,7 +470,20 @@ It will then look up the `stepworkflow` table to see if any of the `task` values
 
 **Response**
 
-If all goes well, the response will be of the form:
+If all goes well, and it is a simple case where there is just one next step to be executed, the response will be:
+``` json
+{
+    "id": 8942,
+    "tasks": [ "passportchk" ],
+    "loggedat": "2025-09-04T19:05:34Z",
+    "subflows": {
+        "passportchk": "dopassportworkflow"
+    }
+}
+```
+where everything is mandatory other than `subflows`. The `id` refers to the internally generated unique ID which Crux has assigned to this entry.
+
+If the workflow has thrown up a set of concurrent steps which need to be performed, the response will be of the form:
 
 ``` json
 {
@@ -483,8 +496,11 @@ If all goes well, the response will be of the form:
     }
 }
 ```
-where everything will be mandatory and present, other than
-* `subflows`: which will specify the workflow name to call to execute the step called `passportchk`. The `subflows` block will only be present if the 
+where everything will be mandatory and present, other than `subflows`. The `nextstep` member will not be present when the `tasks` array has just one next step.
+
+The `subflows` object, which may appear for a single next step or multiple concurrent next steps, here is shown specifying the workflow name to call to execute the step called `passportchk`. The `subflows` block will only be present if there is a record for `passportchk` in the `stepworkflow` table.
+
+It is expected that the application code will take note of this sub-workflow indication and will trigger a separate workflow for this entity for the `dopassportworkflow` by making a separate call to `WFinstanceNew()` and using the same instance ID which it had used before.
 
 ## `WFinstanceMarkDone()`
 
