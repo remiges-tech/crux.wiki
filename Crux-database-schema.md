@@ -135,4 +135,5 @@ The table will contain
 * `class`: mandatory, the name of the workflow process this entity will execute
 * `workflow`: mandatory, the name of the workflow definition, *i.e.* the ruleset name, which this instance will step through
 * `step`: mandatory, string, will have one of the values listed in the `actionschema.tasks` of the `class` named in the record
-* `done`: mandatory, boolean, indicating whether the step 
+* `done`: mandatory, boolean, indicating whether the step
+* `parent`: the ID of the row which is the parent of this step
