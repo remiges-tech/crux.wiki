@@ -135,6 +135,7 @@ The table will contain
 * `class`: mandatory, the name of the workflow process this entity will execute
 * `workflow`: mandatory, the name of the workflow definition, *i.e.* the ruleset name, which this instance will step through
 * `step`: mandatory, string, will have one of the values listed in the `actionschema.tasks` of the `class` named in the record. This specifies the current step being executed for the entity or instance in the current workflow.
+* `loggedat`: timestamp, mandatory, will specify the timestamp at which this record was inserted
 * `doneat`: timestamp; will be `null` initially, will carry the timestamp of completion when the step completes
 * `nextstep`: mandatory, string, the name of the step which will be submitted to the matching engine for the next lookup, after this step is completed. This value only really has significance if multiple concurrent steps are currently being executed for this instance.
 * `parent`: the ID of the row which is the parent of this step
