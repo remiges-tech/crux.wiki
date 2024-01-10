@@ -449,7 +449,10 @@ Then it will call `doMatch()`, the internal matching engine of Crux with:
 * `seenruleset`: an empty array
 * `trace`: integer, as supplied in the request
 
-When `doMatch()` returns, the call will check whether there is a critical error. If yes, then it send a response to the client with the appropriate details. If there is no critical error, then it will inspect the `properties` of the `actionset` returned and note the value of the `nextstep` property.
+When `doMatch()` returns, the call will check whether there is a critical error. If yes, then it send a response to the client with the appropriate details. If there is no critical error, then it will inspect the `tasks` and `properties` of the `actionset` returned. It will then insert records in the `wfinstance` table as per the following scheme
+
+* If there is only one name in `tasks`, then there is at this point only one step to be performed. Therefore, one record will be entered into the table, as detailed below.
+* if the `actionset.tasks` contains multiple step names, then this means that these steps may be executed concurrently. In that case, multiple records will be inserted, one for each task.
 
 The call will then create a new record in the `wfinstance` table with the following values
 * `instanceid`: the `entityid` from the request
@@ -460,7 +463,15 @@ The call will then create a new record in the `wfinstance` table with the follow
 * `step`: the value of the `nextstep` property in the `actionset` returned
 * `done`: set to `false` here
 
+It will then look up the `stepworkflow` table to see if the `step` values obtained from `actionset.properties.tasks` are specified in `stepworkflow`. (There could be multiple values in the `tasks` set.) The `stepworkflow` table specifies if one of the steps, say `S1`, returned by workflow `X` is itself to be executed by traversing another multi-step workflow, *e.g.* workflow `Y`. In that case, the name `Y` is specified in `stepworkflow` against step `S1`. If this is the case, then XXXXXXXXXXXXXX
+
 **Response**
+
+``` json
+{
+    "
+}
+```
 
 ## `WFinstanceMarkDone()`
 
