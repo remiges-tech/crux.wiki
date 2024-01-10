@@ -548,6 +548,8 @@ This matching engine will be able to traverse all rulesets, make "subroutine cal
 
 The outermost calling code which calls the outermost layer of `doMatch()` for a given entity will initialise an empty `actionset` and pass it in. After all the ruleset traversals, `doMatch()` will return with a loaded `actionset`, which will then be returned to the client of the BRE.
 
+Since the engine is coded in Go, the Go data structures for the parameters are in https://github.com/remiges-tech/crux/blob/matching-engine/data_structures.go for reference.
+
 ## Operations supported by the BRE
 
 The details of the actual web service interface are [in this page](API-For-Business-Rules-Engine)
