@@ -434,7 +434,7 @@ The call will verify
 * the value of `app` specified in the request matches the app ID with which this `workflow` is associated
 * the workflow named has `is_active == true` and `internal == false`
 * the `class` of the workflow must match that of `entity`
-* there is no record in the `wfinstance` table with `instanceid` equal to `entityid` supplied
+* there is no record in the `wfinstance` table with the same values for the tuple `(slice,app,workflow,entityid)`. One entity cannot traverse one workflow multiple times in parallel -- it's a logical inconsistency.
 
 Then it will add an attribute to the `entity` object:
 ```
