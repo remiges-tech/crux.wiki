@@ -449,7 +449,7 @@ Then it will call `doMatch()` with:
 * `seenruleset`: an empty array
 * `trace`: integer, as supplied in the request
 
-When `doMatch()` returns, the call will check whether there is a critical error. If yes, then it send a response to the client with the appropriate details. If there is no critical error, then it will inspect the `tasks` and `properties` of the `actionset` returned. The `properties` object of `actionset` must always contain either an attribute called `done` or an attribute called `nextstep`. If neither is present, or if a third attribute is present, then the call must log a critical error and return this error in its response. If all this is ok, then it will insert records in the `wfinstance` table as per the following scheme:
+When `doMatch()` returns, the call will check whether `doMatch()` has returned with a critical error. If yes, then it sends an error response to the client with the appropriate details. If there is no critical error, then it will inspect the `tasks` and `properties` of the `actionset` returned. The `properties` object of `actionset` must always contain either an attribute called `done` or an attribute called `nextstep`. If neither is present, or if a third attribute is present, then the call must log a critical error and return this error in its response. If all this is ok, then it will insert records in the `wfinstance` table as per the following scheme:
 
 * if there is an attribute `done` in `properties` of `actionset`, this means that the workflow has been traversed to its end, and nothing needs to be done. In that case, no record will be inserted in `wfinstance`.
 * If there is only one name in `tasks`, then there is at this point only one step to be performed. Therefore, one record will be entered into the table, as detailed below.
@@ -478,10 +478,11 @@ If all goes well, and it is a simple case where there is just one next step to b
     "loggedat": "2025-09-04T19:05:34Z",
     "subflows": {
         "passportchk": "dopassportworkflow"
-    }
+    },
+    "tracedata": "{}"
 }
 ```
-where everything is mandatory other than `subflows`. The `id` refers to the internally generated unique ID which Crux has assigned to this entry.
+where everything is mandatory other than `subflows` and `tracedata`. The `id` refers to the internally generated unique ID which Crux has assigned to this entry. Trace data will only be present, in the form of a large JSON block, if it has been requested.
 
 If the workflow has thrown up a set of concurrent steps which need to be performed, the response will be of the form:
 
@@ -496,11 +497,11 @@ If the workflow has thrown up a set of concurrent steps which need to be perform
     }
 }
 ```
-where everything will be mandatory and present, other than `subflows`. The `nextstep` member will not be present when the `tasks` array has just one next step.
+where everything will be mandatory and present, other than `subflows` and `tracedata`. The `nextstep` member will not be present when the `tasks` array has just one next step.
 
-The `subflows` object, which may appear for a single next step or multiple concurrent next steps, here is shown specifying the workflow name to call to execute the step called `passportchk`. The `subflows` block will only be present if there is a record for `passportchk` in the `stepworkflow` table.
+The `subflows` object here is shown specifying the workflow name to call to execute the step called `passportchk`. The `subflows` block will only be present if there is a record for `passportchk` in the `stepworkflow` table. This attribute has no connection with whether `tasks` specifies one or multiple next steps.
 
-It is expected that the application code will take note of this sub-workflow indication and will trigger a separate workflow for this entity for the `dopassportworkflow` by making a separate call to `WFinstanceNew()` and using the same instance ID which it had used before.
+It is expected that the application code will take note of this sub-workflow indication and will trigger a separate workflow for this entity for `dopassportworkflow` by making a separate call to `WFinstanceNew()` and using the same instance ID which it had used before.
 
 ## `WFinstanceMarkDone()`
 
