@@ -409,6 +409,7 @@ This creates a new instance of a workflow. This is called when one entity (*i.e.
     "slice": 7,
     "entityid": "0eb8da50-aece-11ee-b168-3b192f7cd2b6",
     "entity": {},
+    "app": "retailsales",
     "workflow": "customeronboarding",
     "trace": 0
 }
@@ -417,6 +418,7 @@ where all parameters are mandatory:
 * `slice`: integer, specifies a realm-slice in whose context the workflow engine must operate
 * `entityid`: mandatory, string, a unique ID for this specific entity instance which is about to start its workflow traversal
 * `entity`: a JSON object with a set of fields and values. These fields must have names defined in the workflow schema and the values are the ones which the workflow engine will use to traverse the workflow.
+* `app`: the application ID to which this workflow belongs
 * `workflow`: the name of the workflow where the workflow engine will start the traversal
 * `trace`: integer, `0` means no trace, `1` means high level trace, and `2` means detailed trace of the workflow engine's processing
 
@@ -429,6 +431,7 @@ The call will verify
 * all the members of `entity` match the schema
 * no attributes are missing which are defined in the schema
 * all values conform to the type of the attribute as specified in the schema
+* the value of `app` specified in the request matches the app ID with which this workflow is associated
 * the workflow named has `is_active == true` and `internal == false`
 * the `class` of the workflow must match that of `entity`
 * there is no record in the `wfinstance` table with `id` equal to `entityid` supplied
@@ -437,12 +440,25 @@ Then it will add an attribute to the `entity` object:
 ```
 "step": "START"
 ```
-and then call `doMatch()`, the internal matching engine of Crux with this entity
+Then it will check whether all the rulesets and schema belonging to the `slice` specified in the request are loaded into the in-memory cache. If they are not present, the call will load them.
 
+Then it will call `doMatch()`, the internal matching engine of Crux with:
+* `entity`: the entity submitted in the request
+* `ruleset`: a pointer to the in-cache data structure holding the workflow
+* `actionset`: an empty action set data structure
+* `seenruleset`: an empty array
+* `trace`: integer, as supplied in the request
 
-When `doMatch()` returns, it will insert a new record in the `wfinstance` table where:
+When `doMatch()` returns, the call will check whether there is a critical error. If yes, then it send a response to the client with the appropriate details. If there is no critical error, then it will inspect the `properties` of the `actionset` returned and note the value of the `nextstep` property.
 
-Hellow!!!
+The call will then create a new record in the `wfinstance` table with the following values
+* `instanceid`: the `entityid` from the request
+* `slice`: from the request
+* `app`: from the request
+* `class`: from the `class` field of the ruleset being executed
+* `workflow`: from the request
+* `step`: the value of the `nextstep` property in the `actionset` returned
+* `done`: set to `false` here
 
 **Response**
 
