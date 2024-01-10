@@ -139,3 +139,13 @@ The table will contain
 * `doneat`: timestamp; will be `null` initially, will carry the timestamp of completion when the step completes
 * `nextstep`: mandatory, string, the name of the step which will be submitted to the matching engine for the next lookup, after this step is completed. This value only really has significance if multiple concurrent steps are currently being executed for this instance.
 * `parent`: the ID of the row which is the parent of this step
+
+## `stepworkflow`
+
+This table will contain a record only if a step which emerges out of a workflow is itself supposed to be executed in the form of a sequence of steps of a sub-workflow. Hence the name `stepworkflow` specifies those `steps` which are themselves implemented as `workflows`.
+
+The table will contain
+* `slice`: mandatory: the usual
+* `app`: the app ID to which these workflows belong
+* `step`: the name of the step which emerges from certain workflows of this app, *e.g.* `"aadhaarchk"` or `"bankclearance"`
+* `workflow`: the name of the workflow to be traversed to execute the step named above
