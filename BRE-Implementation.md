@@ -448,25 +448,16 @@ The matching engine matches all the rules of a ruleset against one instance of a
 ``` json
 "inputentity": {
     "class": "inventoryitems",
-    "attrs": [{
-        "name": "cat",
-        "val": "refbook"
-    },{
-        "name": "mrp",
-        "val": "1350"
-    },{
-        "name": "fullname",
-        "val": "Advanced Level Physics, 2/ed"
-    },{
-        "name": "ageinstock",
-        "val": "20"
-    },{
-        "name": "inventoryqty",
-        "val": "540"
-    }]
+    "cat": "refbook",
+    "mrp": "1350",
+    "fullname": "Advanced Level Physics 2/ed",
+    "ageinstock": "20",
+    "inventoryqty": "540
 }
 ```
 As this example highlights, all the values supplied are of type string, so that they may be converted from strings to their respective types later. This allows the data structure for specifying an object instance to be strongly typed and still allow attributes of all types to be captured. One more point illustrated is that **all attributes in the `patternschema` of the class must be present** in each object instance of that class.
+
+Note the special attribute of the entity: `class`. Each and every entity must carry its `class` specification. This must match the `class` of any ruleset applied to it, and rulesets are all identified by the `class` of their schema. Therefore, `class` is a mandatory and reserved attribute.
 
 This is the form in which the entity will be submitted to the matching engine for processing.
 
