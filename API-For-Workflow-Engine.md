@@ -637,10 +637,10 @@ In Case 2, the response will be of the following type:
 ``` json
 {
     "id": 9854,
-    "loggedat": "2025-09-04T19:05:34Z",
+    "doneat": "2025-09-04T19:05:34Z",
 }
 ```
-where `id` is the same number which was supplied in the request. In effect, this response just acknowledges that the step has been marked done.
+where `id` is the same number which was supplied in the request. In effect, this response just acknowledges that the step has been marked done, and the `doneat` timestamp indicates the time at which the system logged this event.
 
 In Case 3 again, there can be two types of responses, depending on whether the next step is a single step or a set of concurrent steps. New IDs will be returned.
 
@@ -655,6 +655,61 @@ The exception case where a critical error is reported will have an empty data bl
 
 
 ## `WFinstanceList()`
+
+**Request**
+
+``` json
+{
+    "slice": 7,
+    "entityid": "0eb8da50-aece-11ee-b168-3b192f7cd2b6",
+    "app": "retailsales",
+    "workflow": "customeronboarding",
+    "parent": 952
+}
+```
+where all the parameters are optional.
+
+**Processing**
+
+The call will be open to any authenticated user from one of the whitelisted IP addresses. No specific capability is required.
+
+It is possible that multiple parameters may be specified in the request, and there may be no record matching all those parameters. Only records which match all search parameters will be returned.
+
+**Response**
+
+``` json
+{
+    "wfinstances": [{
+        "id": 8534,
+        "entityid": "b171e684-b076-11ee-acfd-57353b1989cb",
+        "slice": 21,
+        "app": "retailbroking",
+        "class": "billofmaterial",
+        "workflow": "bomcreationintl",
+        "step": "bomassembled",
+        "loggedat": "2024-03-09T05:05:13Z",
+        "doneat": "",
+        "nextstep": "bomassembled",
+        "parent": 243
+    }, {
+        "id": 9902,
+        "entityid": "0307f664-b077-11ee-9094-fb1893e66973",
+        "slice": 21,
+        "app": "retailbroking",
+        "class": "exportorder",
+        "workflow": "orderissue",
+        "step": "check1",
+        "loggedat": "2024-03-03T09:25:44Z",
+        "doneat": "",
+        "nextstep": "check1",
+    }]
+}
+```
+where `instances` is an array of active workflow instances, with the fields having the usual meanings as defined in the `wfinstance` table.
+
+The `parent` field will be omitted if no value has been set in a specific record. `doneat` will be empty if the step has not been marked done. The value of `nextstep` will be the same as the value of `step` for sequential steps, and may be different in case of the records of a concurrent set of steps.
+
+A specific entity (identified by the `entityid`) may have multiple workflows concurrently active -- Crux does not enforce any kind of restriction on this.
 
 ## `WFinstanceAbort()`
 
