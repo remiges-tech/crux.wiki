@@ -489,12 +489,14 @@ So, the `doMatch()` engine will work in the following way:
 ```
 function doMatch()
 input parameters: entity, ruleset, actionset, seenrulesets
-    returns actionset: ActionSet, willexit: boolean 
+returns actionset: ActionSet, willexit: boolean, error: string (optional)
 
 if ruleset.setname is in seenrulesets
-    log error with priority = CRITICAL: "ruleset has already been traversed"
+    return actionset, false, "Critical Error: ruleset has already been traversed"
 endif
+
 seenrulesets.add(ruleset.setname)
+
 for each rule in ruleset do
     # Initialize willexit
     willexit = false
@@ -504,44 +506,35 @@ for each rule in ruleset do
         if rule.ruleactions.thencall is not null then
             settocall = rulesets[rule.ruleactions.thencall]
             if settocall.class != entity.class then
-                log error with priority = CRITICAL: 
-                    "system inconsistency with BRE rule terms, attempting to call ", settocall.setname, " from ", ruleset.setname, "!"
+                return actionset, false, "Critical Error: system inconsistency with BRE rule terms, attempting to call " + settocall.setname + " from " + ruleset.setname + "!"
             endif
-            actionset, willexit = doMatch(entity, settocall, actionset, seenrulesets)
+            actionset, willexit, error = doMatch(entity, settocall, actionset, seenrulesets)
+            if error is not null then
+                return actionset, willexit, error
+            endif
         endif
-        #
-        # If the called ruleset has set EXIT to true, or if the current ruleactions has an EXIT,
-        # then we need to exit, and our caller too needs to exit, ad infinitum
-        #
         if willexit OR rule.ruleactions.willexit then
-            return actionset, true
+            return actionset, true, null
         endif
-        #
-        # If there is no EXIT in ruleactions, check if there is a RETURN instruction
-        #
         if rule.ruleactions.willreturn then
             seenrulesets.delete(ruleset.setname)
-            return actionset, false
+            return actionset, false, null
         endif
     else if rule.ruleactions.elsecall is not null
         settocall = rulesets[rule.ruleactions.elsecall]
         if settocall.class != entity.class then
-            log error with priority = CRITICAL: 
-                "system inconsistency with BRE rule terms, attempting to call ", settocall.setname, " from ", ruleset.setname, "!"
+            return actionset, false, "Critical Error: system inconsistency with BRE rule terms, attempting to call " + settocall.setname + " from " + ruleset.setname + "!"
         endif
-        actionset, willexit = doMatch(entity, settocall, actionset, seenrulesets)
-        if willexit then
-            return actionset, true
+        actionset, willexit, error = doMatch(entity, settocall, actionset, seenrulesets)
+        if error is not null then
+            return actionset, willexit, error
         endif
     endif
-    #
-    # We come here because we've done one rule and we've neither been thrown
-    # out by an EXIT nor a RETURN clause. So we now loop to the next rule in
-    # our ruleset.
-    #
 endfor
+
 seenrulesets.delete(ruleset.setname)
-return actionset, false
+return actionset, false, null
+
 ```
 
 This matching engine will be able to traverse all rulesets, make "subroutine calls" from one ruleset to another, and finally come up with a consolidated `actionset`.
