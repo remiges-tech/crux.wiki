@@ -550,21 +550,11 @@ The call will first check the following:
 * all values of `entity` match types of the attribute as specified in the schema
 * the `step` given in the request matches that stored in `wfinstance`
 
-Then the call will check how many records are there in `wfinstance` with the same values of the tuple `(slice,app,workflow,entityid`)`. If there is only one record, then the call will set the attribute called `step` in the `entity` to the value of `step` received in the request, and call `doMatch()` with the following:
-* entity: the object received in the request
-* ruleset: the ruleset whose name is in the `wfinstance` record
-* actionset: an empty action set data structure
-* seenruleset: an empty array
-* trace: the parameter received in the request
-
-It will check the response from `doMatch()`:
-```
-```
-If the check for the count of records in `wfinstance` indicates that there is more than one record, then the call will set the current record's `doneat` field to the current timestamp, and then 
+Then the call will do the following:
 
 ```
-check count(select all records from wfinstance with matching tuple (slice,app,workflow,entityid))
-if count == 1 then
+recordcount = count_of(select records from wfinstance with matching tuple (slice,app,workflow,entityid))
+if recordcount == 1 then
     set entity.step == the step supplied in the request
     invoke doMatch() with
             entity = the object received
@@ -624,6 +614,29 @@ endif
 ```
 
 **Response**
+
+There are three types of responses for the three scenarios where workflow traversal is progressing correctly:
+1. the current step which was done was the only step, not a member of a concurrent set, and now the workflow engine returns telling the caller the next step to be executed
+1. the current step is a member of a concurrent set, and though it is done, other members of the set are still in progress, in which case the call will give a muted "ok, mark-done noted" response
+1. the current step is a member of a concurrent set, and it was the last member to complete, which means that the entire concurrent set has just completed, which means that the workflow must now move to the next step. In that case, the call will return with a response indicating what is the next step or set of concurrent next steps.
+
+In addition, there are two exception steps:
+* the marking-done comes back saying that the entire workflow is now done, and the caller may deem the traversal complete
+* the processing threw up a critical error, in which case the caller is in deep trouble and must scream loudly
+
+In Case 1, the response will be very similar to the two possible responses returned by `WFinstanceNew()`, depending on whether the next step is a single step or a set of concurrent steps.
+
+In Case 2, the response will be of the following type:
+``` json
+{
+    "id": 9854,
+    "loggedat": "2025-09-04T19:05:34Z",
+}
+```
+where `id` is the same number which was supplied in the request.
+
+In Case 3 again, there can be two types of responses, depending on whether the next step is a single step or a set of concurrent steps.
+
 
 ## `WFinstanceList()`
 
