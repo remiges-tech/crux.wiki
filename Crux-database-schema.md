@@ -129,7 +129,7 @@ For instance, if bank account creation is a multi-step workflow process, then ea
 
 The table will contain
 * `id`: internal auto-incrementing integer, globally unique
-* `instanceid`: mandatory, integer, identifies uniquely the entity which is walking through the workflow process. For instance, if bank account creation requires a workflow, then each half-created bank account application will have its own unique ID in this column.
+* `entityid`: mandatory, integer, identifies uniquely the entity which is walking through the workflow process. For instance, if bank account creation requires a workflow, then each half-created bank account application will have its own unique ID in this column.
 * `slice`: mandatory, the realmslice to which this workflow belongs
 * `app`: mandatory, the app under to which this workflow belongs
 * `class`: mandatory, the name of the workflow process this entity will execute
