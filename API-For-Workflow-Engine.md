@@ -427,7 +427,7 @@ where:
 * `app`: the application ID to which this workflow belongs
 * `workflow`: the name of the workflow where the workflow engine will start the traversal
 * `trace`: optional, integer, `0` means no trace, `1` means high level trace, and `2` means detailed trace of the workflow engine's processing. If the parameter is omitted, it means the caller wants no trace (`trace = 0`).
-* `parent`: optional, integer, an ID of some other workflow instance, returned from an earlier call to`WFinstanceNew()`. If the request includes this, it is indicating to Crux that this new instance is a child of an earlier instance, *i.e.* this instance is being initiated because another instance indicated that one of its steps was in fact a sub-workflow (see [the step-workflow table](Crux-database-schema#stepworkflow-for-when-steps-are-themselves-workflows)
+* `parent`: optional, integer, an ID of some other workflow instance, returned from an earlier call to`WFinstanceNew()`. If the request includes this, it is indicating to Crux that this new instance is a child of an earlier instance, *i.e.* this instance is being initiated because another instance indicated that one of its steps was in fact a sub-workflow (see [the stepworkflow table](Crux-database-schema#stepworkflow-for-when-steps-are-themselves-workflows)).
 
 **Processing**
 
