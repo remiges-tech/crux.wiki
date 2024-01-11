@@ -675,6 +675,8 @@ The call will be open to any authenticated user from one of the whitelisted IP a
 
 It is possible that multiple parameters may be specified in the request, and there may be no record matching all those parameters. Only records which match all search parameters will be returned.
 
+All records matching the specified parameters will be returned in the response. All records whose `parent` field specifies one of the records in the result set will also be returned, and this tree traversal will be done till all descendant nodes are included.
+
 **Response**
 
 ``` json
@@ -713,7 +715,26 @@ A specific entity (identified by the `entityid`) may have multiple workflows con
 
 ## `WFinstanceAbort()`
 
-## `WFinstanceGet()`
+**Request**
+``` json
+{
+    "id": 853
+    "entityid": "6cf3093c-b078-11ee-bc69-13755d95865a"
+}
+```
+where **any one, but not both** of these parameters will be present.
+
+**Processing**
+
+The call will be open to any authenticated user from one of the whitelisted IP addresses. No specific capability is required.
+
+All records matching the specified parameter will be deleted from `wfinstance`. All records whose `parent` field matches one of the records being deleted will also be deleted.
+
+This call is useful when a workflow traversal needs to be aborted, either because the entity itself is being purged from the application, or because the traversal needs to be restarted for some reason with a fresh call to `WFinstanceNew()`.
+
+**Response**
+
+The data block in the response will be an empty block if the call is successful.
 
 ## `WFsimpleInstanceNew()`
 
