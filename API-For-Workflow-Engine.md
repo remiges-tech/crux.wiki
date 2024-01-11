@@ -436,8 +436,8 @@ Any authenticated user may make this call, from one of the permitted IP addresse
 The call will verify
 * the entity must conform to the structure given in [this section](BRE-Implementation#representing-one-entity)
 * all attributes of `entity` match the names in the schema
-* no attributes are missing
-* all values match types of the attribute as specified in the schema
+* no attributes are missing from `entity`
+* all values of the fields in `entity` match types of the attributes as specified in the schema
 * the value of `app` specified in the request matches the app ID with which this `workflow` is associated
 * the workflow named has `is_active == true` and `internal == false`
 * the `class` of the workflow must match that of `entity`
@@ -469,7 +469,7 @@ New records in the `wfinstance` table will have the following values
 * `class`: from the `class` field of the ruleset being executed
 * `workflow`: from the request
 * `step`: the value of one of the tasks returned in the `tasks` array of `actionset`. If only one task is returned in this array, then one record will be created. If multiple tasks were returned in the `tasks` array, then the corresponding number of records will be created, one for each task.
-* `nextstep`: the value of the `nextstep` attribute in the `properties` object in `actionset`. If only one task was returned in `tasks`, then the value of `nextstep` will be equal to that task name. If multiple tasks were returned, then `nextstep` will have some other name which may have no connection with the tasks listed.
+* `nextstep`: the value of the `nextstep` attribute in the `properties` object in `actionset`. If only one task was returned in `tasks`, then the value of `nextstep` will be equal to that task name. If multiple tasks were returned, then `nextstep` will have some other name which may have no connection with the task names listed.
 * `doneat`: set to `null`
 * `parent`: will be set to `null`, thereby indicating that this workflow instance is not a sub-workflow of any other workflow.
 
@@ -480,8 +480,7 @@ It will then look up the `stepworkflow` table to see if any of the `task` values
 If all goes well, and it is a simple case where there is just one next step to be executed, the response will be:
 ``` json
 {
-    "id": 8942,
-    "tasks": [ "passportchk" ],
+    "tasks": [ {"passportchk": 8734} ],
     "loggedat": "2025-09-04T19:05:34Z",
     "subflows": {
         "passportchk": "dopassportworkflow"
@@ -490,14 +489,18 @@ If all goes well, and it is a simple case where there is just one next step to b
     "done": true
 }
 ```
-where everything is mandatory other than `subflows`, `done` and `tracedata`. The `id` refers to the internally generated unique ID which Crux has assigned to this entry. Trace data will only be present, in the form of a large JSON block, if it has been requested. If `done` is present, it will only have one boolean value, `true`. Else it will not be present. This parameter informs the caller that this entity has reached the last step in its workflow and there is nothing more to be done. It is rare in a real system for `WFinstanceNew()` to get a response of `"done": true`, since this call is just the start of a workflow traversal.
+where everything is mandatory other than `subflows`, `done` and `tracedata`. The `tasks` array will have a set of objects, one per next step. In this example, there is only one next step, therefore, there is just one object. The name of the attribute of that object is `passportchk`, which is the name of the step to execute, and the value is `8734`, which is the ID of the row in `wfinstances` corresponding to this entry.
+Trace data will only be present, in the form of a large JSON block, if it has been requested. If `done` is present, it will only have one boolean value, `true`. Else it will not be present. This parameter informs the caller that this entity has reached the last step in its workflow and there is nothing more to be done. It is rare in a real system for `WFinstanceNew()` to get a response of `"done": true`, since this call is just the start of a workflow traversal.
 
 If the workflow has thrown up a set of concurrent steps which need to be performed, the response will be of the form:
 
 ``` json
 {
-    "id": 8942,
-    "tasks": [ "passportchk", "degreechk", "updategeneralregister" ],
+    "tasks": [
+        {"passportchk": 8734},
+        {"degreechk": 8543},
+        {"updategeneralregister": 8611}
+    ],
     "nextstep": "step2done",
     "loggedat": "2025-09-04T19:05:34Z",
     "subflows": {
@@ -505,7 +508,7 @@ If the workflow has thrown up a set of concurrent steps which need to be perform
     }
 }
 ```
-where everything will be mandatory and present, other than `nextstep`, `subflows`, `done` and `tracedata`. The `nextstep` member will not be present when the `tasks` array has just one next step, and will always be present if `tasks` returns multiple steps.
+where everything will be mandatory and present, other than `subflows`, `done` and `tracedata`. The `nextstep` member will not be present when the `tasks` array has just one next step, and will always be present if `tasks` returns multiple steps. The `tasks` array has an ID against each next step.
 
 The `subflows` object here is shown specifying the workflow name to call to execute the step called `passportchk`. The `subflows` block will only be present if there is a record for `passportchk` in the `stepworkflow` table. This attribute has no connection with whether `tasks` specifies one or multiple next steps.
 
@@ -513,21 +516,112 @@ It is expected that the application code will take note of this sub-workflow ind
 
 ## `WFinstanceMarkDone()`
 
-This function will be used  by the application code to inform Crux that one of the steps in one of the active workflow instances has been completed, and the entity is now ready to move to the next step. Crux will then inform the application code, in its response, what the next step will be.
+This function will be used  by the application code to inform Crux that one of the steps in one of the active workflow instances has been completed, and the entity is now ready to move to the next step. In response, Crux will inform the application code what the next step will be.
 
 **Request**
 ``` json
 {
-    "slice": 7,
-    "entityid": "0eb8da50-aece-11ee-b168-3b192f7cd2b6",
-    "entity": {},
-    "app": "retailsales",
-    "workflow": "customeronboarding",
+    "id": 9854,
+    "entity": {
+        "class": "salesvoucher",
+        "voucherdate": "2024-05-20T00:00:00Z",
+        "branch": "belampally",
+        "voucheramt": "84213"
+    },
+    "step": "bankchk",
     "trace": 0
 }
 ```
+where
+* `id`: mandatory, an integer ID returned in the response of `WFinstanceNew()`
+* `entity`: the list of attributes and values, exactly the same meaning as given in `WFinstanceNew()`. Note that the values of attributes specified here *need not match* those given in `WFinstanceNew()`, but the value of `class` *must* match.
+* `step`: mandatory, the name of one of the steps returned from a previous call to `WFinstanceNew()` or `WFinstanceMarkDone()`
+* `trace`: optional, the same explanation as for `WFinstanceNew()`
 
 **Processing**
+
+Any authenticated user may make this call, from one of the permitted IP addresses.
+
+The call will first check the following:
+* the `id` actually refers to a record in the `wfinstance` table
+* the entity must conform to the structure given in [this section](BRE-Implementation#representing-one-entity)
+* all attributes of `entity` match the names in the schema
+* no attributes are missing from `entity`
+* all values of `entity` match types of the attribute as specified in the schema
+* the `step` given in the request matches that stored in `wfinstance`
+
+Then the call will check how many records are there in `wfinstance` with the same values of the tuple `(slice,app,workflow,entityid`)`. If there is only one record, then the call will set the attribute called `step` in the `entity` to the value of `step` received in the request, and call `doMatch()` with the following:
+* entity: the object received in the request
+* ruleset: the ruleset whose name is in the `wfinstance` record
+* actionset: an empty action set data structure
+* seenruleset: an empty array
+* trace: the parameter received in the request
+
+It will check the response from `doMatch()`:
+```
+```
+If the check for the count of records in `wfinstance` indicates that there is more than one record, then the call will set the current record's `doneat` field to the current timestamp, and then 
+
+```
+check count(select all records from wfinstance with matching tuple (slice,app,workflow,entityid))
+if count == 1 then
+    set entity.step == the step supplied in the request
+    invoke doMatch() with
+            entity = the object received
+            ruleset = the ruleset name retrieved from wfinstance
+            actionset = empty data structure
+            seenrulesets = empty array
+            trace = value received in request
+
+    if actionset.properties.done == true then
+        delete the wfinstance record
+        return specifying that the workflow is completed
+    endif
+    if doMatch() returns a critical error then
+        return with the critical error details
+    endif
+    if actionset.tasks has more than one task then
+        delete the old record from wfinstance and create fresh records, one per task
+        return the full set of tasks and their record IDs
+    else
+        update the old record in wfinstance to set the value of "step" to the task returned
+        return the task and other data in response
+    endif
+else (this means count > 1)
+    set the doneat field in the current wfinstance record to the current timestamp
+    look through all the other wfinstance records which have matching tuple (slice,app,workflow,entityid)
+    if all of them have doneat set      // this means they are all complete
+        set entity.step = the value of "nextstep" from the current wfinstance record
+        invoke doMatch() with
+                entity = the object received
+                ruleset = the ruleset name retrieved from wfinstance
+                actionset = empty data structure
+                seenrulesets = empty array
+                trace = value received in request
+        if doMatch() returns with a critical error then
+            return with error details
+        endif
+        if actionset.properties.done == true then
+            delete all wfinstance records with tuple matching (slice,app,workflow,entityid)
+            return specifying that the workflow is completed
+        endif
+        if actionset.tasks has more than one task then
+            delete the old record from wfinstance and create fresh records, one per task
+            return the full set of tasks and their record IDs
+        else
+            update the old record in wfinstance to set the value of "step" to the task returned
+            return the task and other data in response
+        endif
+    else
+        // we come here when our current step is one of a set of concurrent steps
+        // and one or more of the other concurrent steps is yet to complete. In that
+        // we have nothing else to do other than mark the current step complete and
+        // return to the caller saying "We have marked it done, there is nothing more
+        // to do till one more of the other concurrent steps completes. Keep walking."
+        return with details of success of mark-done.
+    endif
+endif
+```
 
 **Response**
 
