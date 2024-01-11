@@ -408,7 +408,12 @@ This creates a new instance of a workflow. This is called when one entity (*i.e.
 {
     "slice": 7,
     "entityid": "0eb8da50-aece-11ee-b168-3b192f7cd2b6",
-    "entity": {},
+    "entity": {
+        "class": "salesvoucher",
+        "voucherdate": "2024-05-20T00:00:00Z",
+        "branch": "belampally",
+        "voucheramt": "84213"
+    },
     "app": "retailsales",
     "workflow": "customeronboarding",
     "trace": 0
@@ -417,7 +422,7 @@ This creates a new instance of a workflow. This is called when one entity (*i.e.
 where all parameters are mandatory:
 * `slice`: integer, specifies a realm-slice in whose context the workflow engine must operate
 * `entityid`: mandatory, string, a unique ID for this specific entity instance which is about to start its workflow traversal. Note that Crux will not ensure the uniqueness of this value in its own tables -- this value is for the application code, and is supposed to help it map the entity with the workflow traversal stages it is going through.
-* `entity`: a JSON object with a set of fields and values. These fields must have names defined in the workflow schema and the values are the ones which the workflow engine will use to traverse the workflow.
+* `entity`: a JSON object with a set of fields and values. These fields must have names defined in the workflow schema and the values are the ones which the workflow engine will use to traverse the workflow. All the fields shown above are purely examples -- they are not specs of Crux. They illustrate how a sample entity's attributes may be specified. The names of the fields, like `voucherdate`, `branch`, *etc* must match the attributes in the for this class. One field is mandatory and reserved: the `class`. The value of `class` here must match the value of `class` of the workflow specified.
 * `app`: the application ID to which this workflow belongs
 * `workflow`: the name of the workflow where the workflow engine will start the traversal
 * `trace`: integer, `0` means no trace, `1` means high level trace, and `2` means detailed trace of the workflow engine's processing
