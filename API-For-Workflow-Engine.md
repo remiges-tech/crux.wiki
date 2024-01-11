@@ -485,12 +485,19 @@ If all goes well, and it is a simple case where there is just one next step to b
     "subflows": {
         "passportchk": "dopassportworkflow"
     },
-    "tracedata": "{}",
-    "done": true
+    "tracedata": "{...}"
 }
 ```
 where everything is mandatory other than `subflows`, `done` and `tracedata`. The `tasks` array will have a set of objects, one per next step. In this example, there is only one next step, therefore, there is just one object. The name of the attribute of that object is `passportchk`, which is the name of the step to execute, and the value is `8734`, which is the ID of the row in `wfinstances` corresponding to this entry.
-Trace data will only be present, in the form of a large JSON block, if it has been requested. If `done` is present, it will only have one boolean value, `true`. Else it will not be present. This parameter informs the caller that this entity has reached the last step in its workflow and there is nothing more to be done. It is rare in a real system for `WFinstanceNew()` to get a response of `"done": true`, since this call is just the start of a workflow traversal.
+Trace data will only be present, in the form of a large JSON block, if it has been requested.
+
+It is possible that the call returns with the indication that the workflow traversal has been completed. In this case, the response will only contain:
+``` json
+{
+    "done": true
+}
+```
+This parameter informs the caller that this entity has reached the last step in its workflow and there is nothing more to be done. It is rare in a real system for `WFinstanceNew()` to get a response of `"done": true`, since this call is just the start of a workflow traversal. In cases when `done = true` is being returned, `tracedata` may optionally be returned too, to indicate the matching engine's process to arrive at this conclusion.
 
 If the workflow has thrown up a set of concurrent steps which need to be performed, the response will be of the form:
 
@@ -624,7 +631,7 @@ In addition, there are two exception steps:
 * the marking-done comes back saying that the entire workflow is now done, and the caller may deem the traversal complete
 * the processing threw up a critical error, in which case the caller is in deep trouble and must scream loudly
 
-In Case 1, the response will be very similar to the two possible responses returned by `WFinstanceNew()`, depending on whether the next step is a single step or a set of concurrent steps.
+In Case 1, the response will be very similar to the two possible responses returned by `WFinstanceNew()`, depending on whether the next step is a single step or a set of concurrent steps. If it is a single next step, then the old record in `wfinstance` is updated, therefore the `id` returned is the same as the `id` in the request. If there is a set of concurrent next steps, then a whole set of new IDs will be generated and returned.
 
 In Case 2, the response will be of the following type:
 ``` json
@@ -633,9 +640,18 @@ In Case 2, the response will be of the following type:
     "loggedat": "2025-09-04T19:05:34Z",
 }
 ```
-where `id` is the same number which was supplied in the request.
+where `id` is the same number which was supplied in the request. In effect, this response just acknowledges that the step has been marked done.
 
-In Case 3 again, there can be two types of responses, depending on whether the next step is a single step or a set of concurrent steps.
+In Case 3 again, there can be two types of responses, depending on whether the next step is a single step or a set of concurrent steps. New IDs will be returned.
+
+The exception case where the workflow has completed will be indicated with a response like
+``` json
+{
+    "done": true
+}
+```
+
+The exception case where a critical error is reported will have an empty data block and a suitable error report in the messages block.
 
 
 ## `WFinstanceList()`
