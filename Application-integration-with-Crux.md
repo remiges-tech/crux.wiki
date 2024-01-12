@@ -40,27 +40,68 @@ In these examples, each "vendor" or "customer" is a "case" or "situation" which 
     * as of date which are more than 90 days old
 * what percentage of our total business did we get from the customer in the last 12 months?
 
-If these questions are to be studied carefully, many things become clear to a sharp business mind:
+These questions offer the following insights:
 * These questions are all independent of each other. None of these answers can be derived from other answers.
 * All of these questions cast some light on the credit-worthiness of the customer or on our business need to indulge the customer and take some risks with the outstandings
 * There is no way that Crux can know these answers -- it's a mere external consultant. Only the business application can know these answers.
 
-The application therefore creates an "entity" object, pulls out the values of various attributes as needed to enable Crux to provide good answers, and then submits this data-laden entity to Crux. Crux works *solely* based on the details given in the entity and the rules in its rulesets. It has no independent sources of information.
+The application therefore creates an "entity" object, pulls out from its databases the values of various attributes as needed to enable Crux to provide good answers, and then submits this data-laden entity to Crux. Crux works *solely* based on the details given in the entity and the rules in its rulesets. It has no independent sources of information.
 
 When we get into rulesets and their definition (not covered here) we encounter the term "schema". A "schema" is a specification of the attributes of an entity. It may say something like this:
 * A customer is an entity which can have the following attributes:
-  * percentagetotalbiz: a numerical attribute which specifies the percentage of total business we got from this customer
-  * totaloutstandings: a numerical attribute which specifies the total absolute receivables outstanding against this customer
+  * `percentagetotalbiz`: a numerical attribute which specifies the percentage of total business we got from this customer
+  * `totaloutstandings`: a numerical attribute which specifies the total absolute receivables outstanding against this customer
 
-And so on. It lists the exact attribute names and their types. XXXXX
+And so on. It lists the exact attribute names and their types. And when the application submits an "entity" object to Crux, the attributes of this "entity" are checked against the schema.
 
 ## The "questions"
 
 If we revisit the three example questions given above, we see that they are very specific. None of them are vague like "What should we do?" They are specific, like "What maximum discount percentage can we offer the customer?" or "What credit exposure cap must we impose on this customer account?"
 
-Therefore, the application may have many questions which it asks about one "entity", but each question must be asked separately. This is where the "rulesets" come in. In Crux, the application may load different rulesets which are designed to answer different questions, even if they are about the same "entity".
+Therefore, the application may have many questions which it asks about one "entity", but each question must be asked separately and must be very specific. This is where the "rulesets" come in. In Crux, the application may define different rulesets which are designed to answer different questions, even if they are about the same "entity".
 
 Therefore, in the second of the three examples, Crux may be set up with a ruleset called "maxdiscount", which looks at various details about the "entity" and comes up with a discount limit. In the third example, Crux may be set up with another ruleset, called "creditcap", which looks at the same entity and arrives at a numerical value of the maximum credit risk the application can take with this customer.
 
-Therefore, one can say that "a ruleset in Crux is designed to answer a question" about an entity.
+Therefore, one can say that a ruleset in Crux is designed to answer a question about an entity.
 
+## The "app"
+
+Rulesets in Crux belong to an application. Crux has been designed to serve multiple applications, each with its own team of managers and operators, hence the "app" or application in Crux defines a namespace for rulesets and allows multiple teams to use Crux without stepping on each other's toes. The "maxcredit" ruleset under App A will be totally different from another ruleset with the same name under App B. Therefore when the application queries Crux, it must specify the "app" the ruleset belongs to.
+
+## The "slice"
+
+The realm-slice is another device to provide a namespace such that an application team can have different versions of their rulesets. Old versions and new versions can coexist, so that new versions of rulesets may be tested while old versions are in operational use, and so on.
+
+All rulesets belong to one realm-slice or other. Therefore when the application code queries Crux, it must specify the "slice" to pick the ruleset from. If there is no ruleset of the given name in the realm-slice, an error is triggered.
+
+## The query-trace feature
+
+This feature tells Crux to generate detailed step-by-step trace information about how it is matching various rules in rulesets and building up the final result set which it returns. This is very useful to allow a rule manager to test a ruleset. She can submit a hypothetical "entity" to a ruleset or workflow and ask for a trace while Crux traverses the ruleset or workflow. This is the only way to test rulesets.
+
+This is also one of the important situations where realm-slices are used. A realm-slice may be created by copying the rulesets from an earlier slice. Then the rulesets in the new slice may be modified and tested *ad infinitum* while the rulesets in the old slice continue to be used for business operations. The combination of the trace facility and slices makes safe and robust testing possible. The new slice becomes a sandbox environment for testing till the application code is re-configured to access the new slice for actual operations.
+
+Application code is not expected to enable the trace feature in normal use.
+
+## The response from the Crux BRE
+
+The response will normally contain
+* a set of tasks
+* a set of properties with their values
+
+A "task" is just a word. These words are specified in rules when defining rulesets. The meaning of a "task" is known to the application designer; they do not mean anything to Crux. Therefore, the application designer decides which words imply what processing, and design the rules accordingly to return the appropriate words from Crux. Then the application code interprets each word as per the pre-decided processing the designer had decided to associate with each word.
+
+For instance, a call to the Crux BRE about a customer "entity" may return a "task" called "specialyearenddiscount". The application designer may have decided that Crux will have rulesets which will examine each customer entity and decide whether special year-end discounts may be offered to that customer or not. Therefore, when the application code submits a customer entity to Crux and invokes a ruleset which evaluates the discount policies for customers, then Crux may respond with a "task" called "specialyearenddiscount". This will make the application code to the appropriate things to offer this discount to this customer.
+
+Thus, the application code may feed a thousand customer entities to this ruleset of Crux one by one, and in each case Crux will return the appropriate decision. In some cases, it will return with the "specialyearenddiscount" task, and in other cases, it will not. Therefore, the list of "tasks" is the most important language in which the Crux BRE informs the application code of its decisions. A call to the BRE returns with a set of one or more tasks.
+
+In the language of Crux, these words are called "tasks" because they make the application code "do something". They could also have been named "decisions".
+
+The second set is a set of properties and their values. For instance, Crux may return
+``` json
+    "specialdiscount": 22
+```
+indicating that special discount to be offered is 22%. As before, the property name `specialdiscount` does not mean anything to Crux, nor  does it process its value. This property and its value is expected to be specified as the output of a rule in a ruleset, and if Crux finds that the rule applies to the "entity" specified, the property and its value is returned. As with tasks, it is up to the application code to decide what `specialdiscount` means, how and where it is to be applied, and so on. It may even choose to ignore the property.
+
+Therefore, properties have values, while tasks have just their names. This is the only difference between the two as far as Crux is concerned. All property values are strings, and may be interpreted as numbers or names or anything else by the application code. Property values are not numbers for Crux; Crux cannot arrive at the value `22` by performing any arithmetic. For Crux, `22` is a string.
+
+# Engaging with the Crux WFE
