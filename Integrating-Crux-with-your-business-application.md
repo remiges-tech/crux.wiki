@@ -122,10 +122,29 @@ Therefore, there is only one key call in the BRE API, `BREapplyRules()`. The app
 
 The second key difference relates to concurrent steps. In the case of the BRE, when a query response contains a set of five tasks, the application is permitted to process those in any manner it sees fit. In some sense, the BRE does not distinguish between a response with one task and a response with five. But in the case of the WFE, there is a temporal aspect to the semantics. When the WFE responds with one next step, it means that the entity must traverse that step and nothing else, and then revert to the WFE with a call to `WFinstanceMarkDone()`. But when the WFE response contains a set of steps, then the entity is free to execute all of them in any order it sees fit, but the WFE will not disclose to the application code what is to be done next till all of the steps are completed. Therefore, a response with a set of steps is treated as a *concurrent set of steps*, which may be executed asynchronously, but which must all complete before the next step in the workflow may be attempted. The WFE remembers and tracks the set of concurrent steps, and informs the application code of the next step only when the full set is complete.
 
-So, if an application queries the WFE thrice and the WFE responds with
+So, if an application queries the WFE thrice, the request-response exchange may be:
 ```
-   StepA --> StepB --> Step C
+   WFinstanceNew()-->StepA
+   WFinstanceMarkDone(StepA) --> StepB
+   WfinstanceMarkDone(StepB) --> StepC
 ```
-the application code is expected to first execute Step A, then Step B, then Step C. But in some cases, the WFE may respond with a *concurrent set of steps* in the form of `(StepB1, StepB2, StepB3)` instead of just `StepB`. In that case, the application code must report completion of `StepB1`, `StepB2` and `StepB3` in any order, but the WFE code will merely note the completion notifications in its database, without revealing what the application is supposed to do. Only when the WFE notes that all three steps have been completed and notified will it respond with `StepC`, thus allowing the application code to proceed to the next stage.
+the application code is expected to first execute Step A, then Step B, then Step C. But in some cases, the WFE may respond with a *concurrent set of steps* in the form of `(StepB1, StepB2, StepB3)` instead of just `StepB`:
+```
+   WFinstanceNew()-->StepA
+   WFinstanceMarkDone(StepA) --> (StepB1,StepB2,StepB3)
+```
 
-Thus, the WFE supports the semantics of a concurrent set of steps, and the idea of sequencing, which has no parallel in the BRE.
+In that case, the application code must report completion of `StepB1`, `StepB2` and `StepB3` in any order, but the WFE code will merely note the completion notifications in its database, without revealing what the application is supposed to do. Only when the WFE notes that all three steps have been completed and notified will it respond with `StepC`, thus allowing the application code to proceed to the next stage. So the exchange between the application code and the WFE may be:
+```
+   WFinstanceNew()            --> StepA
+   WFinstanceMarkDone(StepA)  --> (StepB1,StepB2,StepB3)
+   WFinstanceMarkDone(StepB2) --> "OK, carry on"
+   WFinstanceMarkDone(StepB3) --> "OK, carry on"
+   WFinstanceMarkDone(StepB1) --> StepC
+```
+
+Thus, the WFE supports the semantics of a concurrent set of steps and the idea of sequencing, which has no parallel in the BRE.
+
+The fourth key difference is that there are no properties in a WFE response, the way there are sometimes in BRE responses.
+
+The fifth difference is the idea of `stepfailed`. The application code may revert to the WFE saying *"The previous step which you had asked me to do failed. What should I do next?"* This is indicated by setting the attribute `stepfailed` to `true` in the `entity` before calling `WFinstanceMarkDone()`.
