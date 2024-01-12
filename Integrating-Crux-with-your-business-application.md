@@ -23,6 +23,8 @@ This is the basic model in which a business application engages with Crux.
 
 # Engaging with the Crux BRE
 
+This section focuses on the use of Crux as a business rules engine. Even if the application only intends to engage with the workflow engine, a study of the BRE interface provides a good foundation for using the WFE.
+
 When the BRE is being used, the application's pattern of engagement with Crux is by asking questions to Crux, *e.g.* *"I have this situation, what should I do?"* Some realistic examples:
 * **Question 1**: "I have this vendor -- what volume of business should I give them?"
 * **Question 2**: "I have this customer -- what discount percentage am I justified in offering them?"
@@ -104,4 +106,26 @@ indicating that special discount to be offered is 22%. As before, the property n
 
 Therefore, properties have values, while tasks have just their names. This is the only difference between the two as far as Crux is concerned. All property values are strings, and may be interpreted as numbers or names or anything else by the application code. Property values are not numbers for Crux; Crux cannot arrive at the value `22` by performing any arithmetic. For Crux, `22` is a string.
 
+## Some finer points
+
+It is important to note that the business rules engine is stateless. This means that if an application submits an entity to the BRE ten times and names the same ruleset every time, the BRE will return the same set of tasks and properties. Therefore, in theory, this makes the BRE query interface a good candidate for cacheing, but in real life, rarely does an application query the BRE for the same entity and ruleset hundreds of times.
+
 # Engaging with the Crux WFE
+
+When an application engages with the workflow engine, it offers a "situation" or "case" to the WFE and asks *"what is the next step I need to perform?"*
+
+The starting point is an "entity", which is very similar to that for the BRE. The "ruleset" is replaced here with "workflow". A workflow has a name by which the application refers to it. The concepts of "app" and "slice" are identical in the BRE and WFE.
+
+The first key difference between the BRE and the WFE is that the WFE interface is not stateless. The WFE remembers where each entity was the last time it stepped through a specific workflow, and when the application code reports that the previous step is now complete, the workflow engine checks the workflow definition and responds with the next step.
+
+Therefore, there is only one key call in the BRE API, `BREapplyRules()`. The application code can make this call any number of times specifying the same entity and the same ruleset, and the BRE will respond with the same response. But in the case of the WFE, the application code begins one entity's traversal of a workflow by making a call to `WFinstanceNew()`, and later, after each step, it returns to the WFE with the call `WFinstanceMarkDone()` to inform the WFE that the previous step may be marked as "done". In response, the WFE responds with the next step for the entity to execute.
+
+The second key difference relates to concurrent steps. In the case of the BRE, when a query response contains a set of five tasks, the application is permitted to process those in any manner it sees fit. In some sense, the BRE does not distinguish between a response with one task and a response with five. But in the case of the WFE, there is a temporal aspect to the semantics. When the WFE responds with one next step, it means that the entity must traverse that step and nothing else, and then revert to the WFE with a call to `WFinstanceMarkDone()`. But when the WFE response contains a set of steps, then the entity is free to execute all of them in any order it sees fit, but the WFE will not disclose to the application code what is to be done next till all of the steps are completed. Therefore, a response with a set of steps is treated as a *concurrent set of steps*, which may be executed asynchronously, but which must all complete before the next step in the workflow may be attempted. The WFE remembers and tracks the set of concurrent steps, and informs the application code of the next step only when the full set is complete.
+
+So, if an application queries the WFE thrice and the WFE responds with
+```
+   StepA --> StepB --> Step C
+```
+the application code is expected to first execute Step A, then Step B, then Step C. But in some cases, the WFE may respond with a *concurrent set of steps* in the form of `(StepB1, StepB2, StepB3)` instead of just `StepB`. In that case, the application code must report completion of `StepB1`, `StepB2` and `StepB3` in any order, but the WFE code will merely note the completion notifications in its database, without revealing what the application is supposed to do. Only when the WFE notes that all three steps have been completed and notified will it respond with `StepC`, thus allowing the application code to proceed to the next stage.
+
+Thus, the WFE supports the semantics of a concurrent set of steps, and the idea of sequencing, which has no parallel in the BRE.
