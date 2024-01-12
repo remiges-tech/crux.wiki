@@ -23,7 +23,7 @@ This is the basic model in which a business application engages with Crux.
 
 # Engaging with the Crux BRE
 
-When the BRE is being used, the application's pattern of engagement with Crux is "I have this situation, what should I do?" This becomes clearer with some realistic examples:
+When the BRE is being used, the application's pattern of engagement with Crux is by asking questions to Crux, *e.g.* *"I have this situation, what should I do?"* Some realistic examples:
 * **Question 1**: "I have this vendor -- what volume of business should I give them?"
 * **Question 2**: "I have this customer -- what discount percentage am I justified in offering them?"
 * **Question 3**: "I have this customer who has some outstanding payments -- how much credit can I extend to them before I stop accepting their orders?"
