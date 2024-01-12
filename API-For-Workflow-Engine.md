@@ -443,9 +443,10 @@ The call will verify
 * the `class` of the workflow must match that of `entity`
 * there is no record in the `wfinstance` table with the same values for the tuple `(slice,app,workflow,entityid)`. One entity cannot traverse one workflow multiple times in parallel -- it's a logical inconsistency.
 
-If any of these conditions fail, the call will return with a suitable error immediately. Else it will add an attribute to the `entity` object:
+If any of these conditions fail, the call will return with a suitable error immediately. Else it will add two attributes to the `entity` object:
 ```
-"step": "START"
+"step": "START",
+"stepfailed": false
 ```
 Then it will check whether all the rulesets and schema belonging to the `slice` specified in the request are loaded into the in-memory cache. If they are not present, the call will load them.
 
@@ -536,13 +537,15 @@ This function will be used  by the application code to inform Crux that one of t
         "voucheramt": "84213"
     },
     "step": "bankchk",
+    "stepfailed": false,
     "trace": 0
 }
 ```
 where
 * `id`: mandatory, an integer ID returned in the response of `WFinstanceNew()`
 * `entity`: the list of attributes and values, exactly the same meaning as given in `WFinstanceNew()`. Note that the values of attributes specified here *need not match* those given in `WFinstanceNew()`, but the value of `class` *must* match.
-* `step`: mandatory, the name of one of the steps returned from a previous call to `WFinstanceNew()` or `WFinstanceMarkDone()`
+* `step`: mandatory, the name of one of the steps returned from a previous call to `WFinstanceNew()` or `WFinstanceMarkDone()`, which has now been completed by the application code
+* `stepfailed`: boolean, mandatory, indicating whether the previous step failed or succeeded
 * `trace`: optional, the same explanation as for `WFinstanceNew()`
 
 **Processing**
