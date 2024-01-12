@@ -2,7 +2,7 @@ There are two sides to an application's integration with Crux. One is the defini
 
 This page will not go into details of rulesets and their schema. That's a separate subject which has been discussed in the pages which have discussed the BRE and WFE at a conceptual level. This page will focus on how an application actually uses the rules engine after the rulesets and workflows have been defined and loaded into Crux.
 
-# A consultant, not a project executive
+# A consultant, not an executive
 
 Crux is like a consultant to the business application, not a project manager or executive. In other words, Crox does not take responsibility for *executing* anything. It only provides consultancy, or guidance, to the application about what to do and what not to do (in the case of the BRE) or about what to do next (in the case of the workflow engine).
 
