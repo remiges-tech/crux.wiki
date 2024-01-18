@@ -147,7 +147,7 @@ The call returns some of the key fields of all matching schema records, but not 
     }, {
         "slice": 4,
         "app": "forex",
-        "class": "domesticrouting",
+        "class": "nationalrouting",
         "createdby": "jacknick@frappe.cn",
         "createdat": "2024-01-03T04:51:31Z",
         "editedby": "jillconti@frappe.cn",
@@ -178,9 +178,9 @@ The tuple `(slice,app,class)` will be unique in a realm.
 
 ``` json
 {
-    "slice": 4,
-    "app": "accountsHO",
-    "class": "mis"
+    "slice": 6,
+    "app": "retailBANK",
+    "class": "custonboarding"
 }
 ```
 all three parameters are mandatory. This combination will identify a unique schema in the realm of the user.
