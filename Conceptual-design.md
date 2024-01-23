@@ -154,4 +154,4 @@ If multiple actions emerge from the flow engine, in some cases a special attribu
 
 ## Implementation
 
-The detailed software design is discussed in [[the algorithms and data structures page|Conceptual-Design]].
+The detailed software design is discussed in [[the algorithms and data structures page|BRE-implementation]].
