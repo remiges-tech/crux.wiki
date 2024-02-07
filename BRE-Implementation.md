@@ -666,13 +666,49 @@ var cacheLock sync.RWMutex
 
 var rulesetCacheStatsSince time.Time
 
-func load(realm realm_t, app app_t, slice slice_t) 
+func loadInternal(realm realm_t, app app_t, slice slice_t, brwf brwf_t) error
 
-func purge(realm realm_t, app app_t, slice slice_t) 
+func purgeInternal(realm realm_t, app app_t, slice slice_t, brwf brwf_t) error
 
-func getStats(realm realm_t, app app_t, slice slice_t) (stats rulesetStats_t, rulesetCacheStatsSince time.Time)
+func load(realm realm_t, app app_t, slice slice_t, brwf brwf_t) error {
+	cacheLock.Lock()
+	defer cacheLock.Unlock()
+	err := loadInternal(realm, app, slice, brwf)
+	if err != nil {
+		log critical and return
+	}	
+}
+
+func purge(realm realm_t, app app_t, slice slice_t, brwf brwf_t) error {
+	cacheLock.Lock()
+	defer cacheLock.Unlock()
+	cacheLock.Lock()
+	defer cacheLock.Unlock()
+	err := loadInternal(realm, app, slice, brwf)
+	if err != nil {
+		log critical and return
+	}	
+}
+
+func reload(realm realm_t, app app_t, slice slice_t, brwf brwf_t) error {
+	check whether realm, app, slice exist in the rulesets table
+	cacheLock.Lock()
+	defer cacheLock.Unlock()
+	err := purgeInternal(realm, app, slice, brwf)
+	if err != nil {
+		log critical and return
+	}	
+	err := loadInternal(realm, app, slice, brwf)
+	if err != nil {
+		log critical and return
+	}	
+}
+
+
+func getStats(realm realm_t, app app_t, slice slice_t) (stats rulesetStats_t, rulesetCacheStatsSince time.Time, error)
 
 ```
+
 
 
 ## Operations supported by the BRE
