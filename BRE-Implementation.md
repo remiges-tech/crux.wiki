@@ -670,7 +670,7 @@ func loadInternal(realm realm_t, app app_t, slice slice_t, brwf brwf_t) error
 
 func purgeInternal(realm realm_t, app app_t, slice slice_t, brwf brwf_t) error
 
-func load(realm realm_t, app app_t, slice slice_t, brwf brwf_t) error {
+func Load(realm realm_t, app app_t, slice slice_t, brwf brwf_t) error {
 	cacheLock.Lock()
 	defer cacheLock.Unlock()
 	err := loadInternal(realm, app, slice, brwf)
@@ -679,7 +679,7 @@ func load(realm realm_t, app app_t, slice slice_t, brwf brwf_t) error {
 	}	
 }
 
-func purge(realm realm_t, app app_t, slice slice_t, brwf brwf_t) error {
+func Purge(realm realm_t, app app_t, slice slice_t, brwf brwf_t) error {
 	cacheLock.Lock()
 	defer cacheLock.Unlock()
 	err := purgeInternal(realm, app, slice, brwf)
@@ -688,7 +688,7 @@ func purge(realm realm_t, app app_t, slice slice_t, brwf brwf_t) error {
 	}	
 }
 
-func reload(realm realm_t, app app_t, slice slice_t, brwf brwf_t) error {
+func Reload(realm realm_t, app app_t, slice slice_t, brwf brwf_t) error {
 	check whether realm, app, slice exist in the rulesets table
 	cacheLock.Lock()
 	defer cacheLock.Unlock()
