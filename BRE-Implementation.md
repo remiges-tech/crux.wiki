@@ -533,6 +533,148 @@ The outermost calling code which calls the outermost layer of `doMatch()` for a 
 
 Since the engine is coded in Go, the Go data structures for the parameters are in https://github.com/remiges-tech/crux/blob/matching-engine/data_structures.go for reference.
 
+## Rulesets Cache
+
+Following types will be used to implement rulesets cache which will be used by doMatch().
+
+```go
+
+type realm = string
+type app_t = string
+type slice_t = int
+type className_t = string
+
+// stats
+
+type rulesetStats_t map[realm_t]statsPerRealm_t
+
+type statsPerRealm_t map[app_t]statsPerApp_t
+
+type statsPerApp_t map[slice_t]statsPerSlice_t
+
+type statsPerSlice_t struct {
+	loadedAt 	time.Time
+	BRSchema 	map[className_t]statsSchema_t	
+	BRRulesets 	map[className_t][]statsRuleset_t
+	WFSchema 	map[className_t]statsSchema_t
+	Workflows 	map[className_t][]statsRuleset_t
+}
+
+type statsSchema_t struct {
+	nChecked	int
+}
+
+type statsRuleset_t struct {
+	nCalled		int
+	rulesStats	[]statsRule_t
+}
+
+type statusRule_t struct {
+	nMatched	int
+	nFailed		int
+}
+
+// rulesets
+
+type rulesetCache_t map[realm_t]perRealm_t
+
+type perRealm_t map[app_t]perApp_t
+
+type perApp_t map[slice_t]perSlice_t
+
+type perSlice_t struct {
+	loadedAt 	time.Time
+	BRSchema 	map[className_t]schema_t	
+	BRRulesets 	map[className_t][]Ruleset_t
+	WFSchema 	map[className_t]schema_t
+	Workflows 	map[className_t][]Ruleset_t
+}
+
+type schema_t struct {
+	class         	string
+	patternSchema 	[]patternSchema_t
+	actionSchema  	actionSchema_t
+	nChecked	int
+}
+
+type valType_t int 
+const (
+	valInt valType_t = iota
+	valFloat
+	valString
+	valBool
+	valTimestamp
+	valEnum
+)
+
+type patternSchema_t struct {
+	attr    	string
+	valType 	valType_t
+	enumVals    	map[string]struct{}
+	valMin  	float64
+	valMax  	float64
+	lenMin  	int
+	lenMax  	int
+}
+
+type actionSchema_t {
+	tasks      []string
+	properties []string
+}
+
+type ruleOp_t int
+const (
+	ruleOpEQ ruleOp = iota 	// Equal to
+	ruleOpNE 		// Not equal to
+	ruleOpGT 		// Greater than
+	ruleOpGE 		// Greater than or equal to
+	ruleOpLT 		// Less than 
+	ruleOpLE 		// Less than or equal to
+)
+
+type rulePatternBlock_t struct {
+	attr 	string
+	op	ruleOp_t
+	val	string
+}
+
+type ruleActionBlock_t struct {
+	task 			[]string
+	properties 		map[string]string
+	thenCall, elseCall 	*BRRuleset_t
+	doReturn, doExit	bool
+}
+
+type rule_t struct {
+	rulePatterns 	[]rulePatternBlock_t
+	ruleActions  	ruleActionBlock_t
+	nMatched	int
+	nFailed		int
+}
+
+type Ruleset_t struct {
+	id		int
+	class 		string
+	name		string
+	rules		[]rule_t
+	nCalled		int
+}
+
+var rulesetCache rulesetCache_t
+
+var cacheLock sync.RWMutex
+
+var rulesetCacheStatsSince time.Time
+
+func load(realm realm_t, app app_t, slice slice_t) 
+
+func purge(realm realm_t, app app_t, slice slice_t) 
+
+func getStats(realm realm_t, app app_t, slice slice_t) (stats rulesetStats_t, rulesetCacheStatsSince time.Time)
+
+```
+
+
 ## Operations supported by the BRE
 
 The details of the actual web service interface are [in this page](API-For-Business-Rules-Engine)
