@@ -260,7 +260,6 @@ Rules are organised in sequences called **rulesets**. A ruleset has a globally u
 An array of such structures is a set of rules, and will be traversed in the order in which the rules appear in the array. Named rulesets will be represented thus:
 ``` json
 "ruleset": {
-    "id": 562,
     "class": "inventoryitems",
     "setname": "overseaspo",
     "rules": [{
