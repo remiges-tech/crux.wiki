@@ -563,22 +563,50 @@ The call will first check the following:
 Then the call will do the following:
 
 ```
-recordcount = count_of(select records from wfinstance with matching tuple (slice,app,workflow,entityid))
-if recordcount == 1 then
-    set entity.step == the step supplied in the request
+//
+// we first check to see if the previous step failed. If yes, we ask the ruleset
+// what to do next -- typically expecting an alternate step or remedial step
+//
+if stepfailed == true then
+    set entity.step = the step supplied in the request
     invoke doMatch() with
-            entity = the object received
-            ruleset = the ruleset name retrieved from wfinstance
-            actionset = empty data structure
-            seenrulesets = empty array
-            trace = value received in request
-
+		entity = the object received
+		ruleset = the ruleset name retrieved from wfinstance
+		actionset and seenruleset = empty array
+    if doMatch() returns a critical error then
+        return with the critical error details
+    endif
     if actionset.properties.done == true then
         delete the wfinstance record
         return specifying that the workflow is completed
     endif
+    if actionset.tasks has more than one task then
+        delete the old record from wfinstance and create fresh records, one per task
+        return the full set of tasks and their record IDs
+    else
+        update the old record in wfinstance to set the value of "step" = the task returned
+        return the task and other data in response
+    endif
+endif
+
+//
+// we come here knowing that the previous step didn't fail. We can now proceed
+// to the next step; the previous step was successful
+//
+recordcount = count_of(SELECT from wfinstance with matching tuple (slice,app,workflow,entityid))
+if recordcount == 1 then
+    set entity.step = the step supplied in the request
+    invoke doMatch() with
+            entity = the object received
+            ruleset = the ruleset name retrieved from wfinstance
+            actionset and seenrulesets: empty
+
     if doMatch() returns a critical error then
         return with the critical error details
+    endif
+    if actionset.properties.done == true then
+        delete the wfinstance record
+        return specifying that the workflow is completed
     endif
     if actionset.tasks has more than one task then
         delete the old record from wfinstance and create fresh records, one per task
@@ -588,6 +616,20 @@ if recordcount == 1 then
         return the task and other data in response
     endif
 else (this means count > 1)
+    //
+    // at this point, we have found multiple records with the same entity ID and
+    // workflow, which means they differ only in the value of "step", i.e. the last
+    // step done. These records represent multiple asynchronous steps which were being
+    // executed in parallel by the application on one entity as part of one workflow.
+    //
+    // Which of these multiple wfinstances represents my current call to MarkDone()? This can
+    // be identified by matching the "step" value in the input with that in the record.
+    // Other records refer to other asynchronous steps.
+    //
+    // When we complete one step out of a set of asynchronous steps, we log this completion
+    // and see if there is a next step which we can start right away, or we need to wait for
+    // other asynchronous steps to complete.
+    //
     set the doneat field in the current wfinstance record to the current timestamp
     look through all the other wfinstance records which have matching tuple (slice,app,workflow,entityid)
     if all of them have doneat set      // this means they are all complete
@@ -595,9 +637,7 @@ else (this means count > 1)
         invoke doMatch() with
                 entity = the object received
                 ruleset = the ruleset name retrieved from wfinstance
-                actionset = empty data structure
-                seenrulesets = empty array
-                trace = value received in request
+                actionset and seenrulesets: empty
         if doMatch() returns with a critical error then
             return with error details
         endif
