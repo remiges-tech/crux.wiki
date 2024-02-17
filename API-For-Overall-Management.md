@@ -136,18 +136,20 @@ A realm slice has the following attributes:
 
 (There are other attributes, which are all housekeeping fields.)
 
+The user interface needs to know the apps of the source slice so that it may display them and let the operator pick which of the apps are to be copied into the newly created slice. Therefore, typically, the user interface will call `realmsliceApps()` just before it calls this web service.
+
 **Request**
 
 ``` json
 {
-    "copy": 3,
+    "copyof": 3,
     "descr": "Rules post rationalisation before COFEPOSA, 10 Feb 23",
     "app": [ "retailsales", "accounts" ]
 }
 ```
 
 where
-* `copy` is the ID of another slice, which will be replicated to create the realm. Optional parameter. If omitted, then the new realm will have no config parameters, no schema and no rulesets.
+* `copyof` is the ID of another slice, which will be replicated to create the realm. Optional parameter. If omitted, then the new realm will have no config parameters, no schema and no rulesets.
 * `descr`: optional string parameter, which will be recorded against the slice for future reference
 * `app`: optional, a list of app names. If specified, then only the listed apps will be copied to the new realmslice. This parameter is ignored unless `copy` is specified too.
 
@@ -277,7 +279,7 @@ The array elements have the following fields:
 
 ## `realmsliceApps()`
 
-This call gets all the apps present in a realmslice. It is used by the admin interface to let the operator decide which apps to replicate from an existing slice to a new one when a new slice is about to be created.
+This call gets all the apps present in a realmslice. It is used by the admin interface to let the operator decide which apps to replicate from an existing slice to a new one when a new slice is about to be created. Therefore this web service is very useful for the UI to get a list of apps of one slice, just before it creates a new slice using `realmsliceNew()`.
 
 **Request**
 
