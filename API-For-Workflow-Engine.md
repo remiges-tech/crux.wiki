@@ -696,6 +696,11 @@ The exception case where the workflow has completed will be indicated with a res
 
 The exception case where a critical error is reported will have an empty data block and a suitable error report in the messages block.
 
+## `WFinstanceTry()`
+
+This web service call will take parameters similar to `WFinstanceNew()` but will normally expect a `trace` parameter, and will invoke `doMatch()` internally without making any entries in the `wfinstance` table.
+
+**DETAILS TO BE WRITTEN**
 
 ## `WFinstanceList()`
 
