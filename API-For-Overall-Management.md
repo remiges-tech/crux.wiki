@@ -299,10 +299,19 @@ The call will work on active or inactive slices.
 
 ``` json
 {
-    "apps": [ "retailbanking", "mutualfunds", "compliance" ]
+    "apps": [{
+        "name: "retailbanking",
+        "descr": "Retail Banking"
+    },{
+        "name": "mutualfunds",
+        "descr": "Mutual Funds Business Unit"
+    },{
+        "name": "compliance",
+        "descr": "Compliance and Regulatory Unit"
+    }]
 }
 ```
-where `apps` is a list of zero or more words, each word being the name of an app. An array of zero elements is a valid response.
+where `apps` is a list of zero or more objects, each carrying the name and description of an application. An array of zero elements is a valid response.
 
 ## `realmslicePurge()`
 
