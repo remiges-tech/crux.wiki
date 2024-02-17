@@ -275,6 +275,35 @@ The array elements have the following fields:
 * `createdat`: timestamp indicating when the slice was created
 * `createdby`: a string indicating the user ID of the user who made the `realslice_new()` call. The string will have the value `"SYSTEM"` if it was created from the back-end without any call from any user, typically only for the initial slice.
 
+## `realmsliceApps()`
+
+This call gets all the apps present in a realmslice. It is used by the admin interface to let the operator decide which apps to replicate from an existing slice to a new one when a new slice is about to be created.
+
+**Request**
+
+``` json
+{
+    "id": 50,
+}
+```
+where
+* `id` is the mandatory parameter which specifies the slice whose apps are being looked up
+
+**Processing**
+
+The calling user must have `root` capabilities and must belong to the realm to which this slice belongs.
+
+The call will work on active or inactive slices.
+
+**Response**
+
+``` json
+{
+    "apps": [ "retailbanking", "mutualfunds", "compliance" ]
+}
+```
+where `apps` is a list of zero or more words, each word being the name of an app. An array of zero elements is a valid response.
+
 ## `realmslicePurge()`
 
 **Request**
