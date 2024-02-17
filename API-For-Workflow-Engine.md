@@ -423,7 +423,7 @@ This creates a new instance of a workflow. This is called when one entity (*i.e.
 where:
 * `slice`: integer, specifies a realm-slice in whose context the workflow engine must operate
 * `entityid`: mandatory, string, a unique ID for this specific entity instance which is about to start its workflow traversal. Note that Crux will not ensure the uniqueness of this value in its own tables -- this value is for the application code, and is supposed to help it map the entity with the workflow traversal stages it is going through.
-* `entity`: a JSON object with a set of fields and values. These fields must have names defined in the workflow schema and the values are the ones which the workflow engine will use to traverse the workflow. All the fields shown above are purely examples -- they are not specs of Crux. They illustrate how a sample entity's attributes may be specified. The names of the fields, like `voucherdate`, `branch`, *etc* must match the attributes in the for this class. One field is mandatory and reserved: the `class`. The value of `class` here must match the value of `class` of the workflow specified. [Here are more details](BRE-Implementation#representing-one-entity) of how an entity is represented.
+* `entity`: a JSON object with a set of fields and values. These fields must have names defined in the workflow schema and the values are the ones which the workflow engine will use to traverse the workflow. All the fields shown above are purely examples -- they are not specs of Crux. They illustrate how a sample entity's attributes may be specified. The names of the fields, like `voucherdate`, `branch`, *etc* must match the attributes for this class. One field is mandatory and reserved: the `class`. The value of `class` here must match the value of `class` of the workflow specified. [Here are more details](BRE-Implementation#representing-one-entity) of how an entity is represented.
 * `app`: the application ID to which this workflow belongs
 * `workflow`: the name of the workflow where the workflow engine will start the traversal
 * `trace`: optional, integer, `0` means no trace, `1` means high level trace, and `2` means detailed trace of the workflow engine's processing. If the parameter is omitted, it means the caller wants no trace (`trace = 0`).
@@ -700,7 +700,97 @@ The exception case where a critical error is reported will have an empty data bl
 
 This web service call will take parameters similar to `WFinstanceNew()` but will normally expect a `trace` parameter, and will invoke `doMatch()` internally without making any entries in the `wfinstance` table.
 
-**DETAILS TO BE WRITTEN**
+**Request**
+
+``` json
+{
+    "slice": 7,
+    "entity": {
+        "class": "salesvoucher",
+        "voucherdate": "2024-05-20T00:00:00Z",
+        "branch": "belampally",
+        "voucheramt": "84213"
+    },
+    "app": "retailsales",
+    "workflow": "customeronboarding",
+    "step": "basicchk",
+    "stepfailed": false,
+    "trace": 1,
+}
+```
+where
+* `slice`: integer, specifies a realm-slice in whose context the workflow engine must operate
+* `entity`: a JSON object with a set of fields and values. These fields must have names defined in the workflow schema and the values are the ones which the workflow engine will use to traverse the workflow. All the fields shown above are purely examples -- they are not specs of Crux. They illustrate how a sample entity's attributes may be specified. The names of the fields, like `voucherdate`, `branch`, *etc* must match the attributes for this class. One field is mandatory and reserved: the `class`. The value of `class` here must match the value of `class` of the workflow specified. [Here are more details](BRE-Implementation#representing-one-entity) of how an entity is represented.
+* `app`: the application ID to which this workflow belongs
+* `workflow`: the name of the workflow where the workflow engine will start the traversal
+* `step`: mandatory, the current step at which this entity is supposed to be, based on which the workflow engine is supposed to specify the next step(s)
+* `stepfailed`: mandatory, either `true` or `false`
+* `trace`: optional, integer, `0` means no trace, `1` means high level trace, and `2` means detailed trace of the workflow engine's processing. If the parameter is omitted, it means the caller wants no trace (`trace = 0`).
+
+**Processing**
+
+Any authenticated user may make this call, from one of the permitted IP addresses.
+
+The call will verify
+* the entity must conform to the structure given in [this section](BRE-Implementation#representing-one-entity)
+* all attributes of `entity` match the names in the schema, and no attributes are missing
+* all values of the fields in `entity` match types of the attributes as specified in the schema
+* the value of `step` in the request matches one of the steps defined for this class in its schema
+* the value of `app` specified in the request matches the app ID with which this `workflow` is associated
+* the `class` of the workflow must match that of `entity`
+
+If any of these conditions fail, the call will return with a suitable error immediately. Else it will check whether all the rulesets and schema belonging to the `slice` specified in the request are loaded into the in-memory cache. If they are not present, the call will load them.
+
+Then it will call `doMatch()` with:
+* `entity`: the entity submitted in the request
+* `ruleset`: a pointer to the in-cache data structure holding the workflow
+* `actionset`: an empty action set data structure
+* `seenruleset`: an empty array
+* `trace`: integer, as supplied in the request
+
+When `doMatch()` returns, the call will check whether `doMatch()` has returned with a critical error. If yes, then it sends an error response to the client with the appropriate details. If there is no critical error, then it will inspect the `tasks` and `properties` of the `actionset` returned. The `properties` object of `actionset` must always contain either an attribute called `done` or an attribute called `nextstep`. If neither is present, or if a third attribute is present, then the call must log a critical error and return this error in its response.
+
+It will then look up the `stepworkflow` table to see if any of the `task` values obtained from `actionset.properties.tasks` are specified in `stepworkflow`. (There could be multiple values in the `tasks` set.) The `stepworkflow` table specifies if one of the steps, say `S1`, returned by workflow `X` is itself to be executed by traversing another multi-step workflow, *e.g.* workflow `Y`. In that case, the name `Y` is specified in `stepworkflow` against step `S1`. If this is the case, then this information is returned to the caller.
+
+**Response**
+
+If all goes well, and it is a simple case where there is just one next step to be executed, the response will be:
+``` json
+{
+    "tasks": [ "passportchk" ],
+    "subflows": {
+        "passportchk": "dopassportworkflow"
+    },
+    "tracedata": "{...}"
+}
+```
+where `tasks` is mandatory. The `tasks` array will have a set of words, one per next step. In this example, there is only one next step, therefore, there is just one word. Trace data will only be present, in the form of a large JSON block, if it has been requested.
+
+It is possible that the call returns with the indication that the workflow traversal has been completed. In this case, the response will only contain:
+``` json
+{
+    "done": true
+}
+```
+This parameter informs the caller that this entity has reached the last step in its workflow and there is nothing more to be done.
+
+If the workflow has thrown up a set of concurrent steps which need to be performed, the response will be of the form:
+
+``` json
+{
+    "tasks": [ "passportchk", "degreechk", "updategeneralregister" ],
+    "nextstep": "step2done",
+    "loggedat": "2025-09-04T19:05:34Z",
+    "subflows": {
+        "passportchk": "dopassportworkflow"
+    }
+}
+```
+where everything will be mandatory and present, other than `subflows`, `done` and `tracedata`. The `nextstep` member will not be present when the `tasks` array has just one next step, and will always be present if `tasks` returns multiple steps.
+
+The `subflows` object here is shown specifying the workflow name to call to execute the step called `passportchk`. The `subflows` block will only be present if there is a record for `passportchk` in the `stepworkflow` table. This attribute has no connection with whether `tasks` specifies one or multiple next steps.
+
+Three response structures have been described above; `tracedata` is an optional JSON block in any of these structures.
 
 ## `WFinstanceList()`
 
