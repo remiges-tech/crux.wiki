@@ -193,6 +193,8 @@ This trace block does not have any `actionset` object. This is because there is 
 
 # Go data structures
 
+The JSON data structures are returned in the WSC responses, but this data comes from a call to `doMatch()`, which returns this trace data in a Go data structure. This data type is `Trace_t` shown below. All the sub-types which make a big `Trace+_t` data object are defined above it. Sub-objects of type `TraceDataRuleL2_t` and `TraceDataRuleL2Pattern_t` are only present in the data object if Level 2 trace has been generated.
+
 ``` golang
 type TraceDataRuleL2Pattern_t struct {
     attr        string
@@ -226,7 +228,7 @@ type TraceData_t struct {
     rules       []TraceDataRule_t
 }
 
-type Crux.Trace struct {
+type Trace_t struct {
     start, end          time.Time
     realm, app          string
     entryRulesetID      int
