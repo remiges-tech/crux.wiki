@@ -22,7 +22,7 @@ All trace data starts with a header portion as shown.
     }
 }
 ```
-The overall trace data is in the `trace` block, and the details of the actual execution trace are in `trace.tracedata`. Everything above this point is part of the header. This portion has the following fields:
+The overall trace data is in the `trace` block, and the details of the actual execution trace are in `trace.tracedata`. Everything above this point (*i.e.* above the `tracedata` object) is part of the header. This header has the following fields:
 * `start`: the timestamp at which the execution started
 * `end`: the timestamp at which it completed
 * `realm`: the realm within which this execution took place
