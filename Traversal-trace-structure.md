@@ -42,33 +42,44 @@ This is an example of a level 1 trace:
         "id": 43,
         "setname": "domesticremittance",
         "rules": [{
-            "0": "+"
+            "r": 0,
+            "res": "+"
         }, {
-            "1": "+"
+            "r": 1,
+            "res": "+"
         }, {
-            "2": { "+c", 353 }
+            "r": 2,
+            "res": "+c",
+            "nextset": 353
         }]
     }, {
         "id": 353,
         "setname": "domesticwired",
         "rules": [{
-            "0": "+"
+            "r": 0,
+            "res": "+"
         }, {
-            "1": "-"
+            "r": 1,
+            "res": "-"
         }, {
-            "2": "+"
+            "r": 2,
+            "res": "+"
         }, {
-            "3": "<"
+            "r": 3,
+            "res": "<"
         }]
     }, {
         "id": 43,
         "setname": "domesticremittance",
         "rules": [{
-            "3": "+"
+            "r": 3,
+            "res": "+"
         }, {
-            "4": "-"
+            "r": 4,
+            "res": "-"
         }, {
-            "5": "-"
+            "r": 5,
+            "res": "-"
         }]
     }]
 }
@@ -77,12 +88,12 @@ This is an example of a level 1 trace:
 * The individual rules in the ruleset were traversed:
   * Rule 0, the first rule, was matched, as indicated by the "+"
   * Rule 1, the second rule, was also matched
-  * Rule 2, the third rule, was matched and had a `thenCall` action to another ruleset, ID 353. The status code "+c" indicates that the rule was matched and another ruleset was called from it, therefore it has to be a `thenCall` action, not an `elseCall`.
+  * Rule 2, the third rule, was matched and had a `thenCall` action to another ruleset, ID 353. The status code "+c" indicates that the rule was matched and another ruleset was called from it, therefore it has to be a `thenCall` action, not an `elseCall`. And `elseCall` would have been indicated by `"res": "-c"`.
 * The ruleset 353 has a name `domesticwired`, and traversal began with its first rule.
   * Rule 0 was matched
   * Rule 1 did not match
   * Rule 2 matched
-  * Rule 3 reports the status code "<", which indicates that the rule matched and it had a `return` action. Therefore, the traversal exited from ruleset 353, `domesticwired`, and resumed in ruleset 43, `domesticremittance, at rule 3, the fourth rule.
+  * Rule 3 reports the status code "<", which indicates that the rule matched and it had a `return` action. Therefore, the traversal exited from ruleset 353, `domesticwired`, and resumed in ruleset 43, `domesticremittance`, at rule 3, the fourth rule.
 * In ruleset 43, `domesticremittance`, now:
   * rule 3 matched
   * rule 4 did not match
@@ -93,11 +104,10 @@ In traces, the following notation is used:
 * a rule in a ruleset is indicated by its position. The first rule in a ruleset is labelled `0`.
 * the matching of the rule's pattern with the entity supplied in the call can result in a match or a failure. A match is indicated by a `+` and a mismatch by a `-`.
 * If a rule matches, its action may contain tasks and properties, both of which are not reported in a level 1 trace.
-* If a rule matches, it may have a `thenCall` term, which will trigger a subroutine-call to another ruleset. This is indicated by a `+c` marker, followed by the target ruleset name.
-* If a rule does not match, it may have an `elseCall` term, which will trigger a subroutine-call to another ruleset. This is indicated by a `-c` marker followed by the target ruleset name.
+* If a rule matches, it may have a `thenCall` term, which will trigger a subroutine-call to another ruleset. This is indicated by a `"res": "+c"` and the target ruleset ID is reported.
+* If a rule does not match, it may have an `elseCall` term, which will trigger a subroutine-call to another ruleset. This is indicated by `"res": "-c"` marker followed by the target ruleset ID.
 * If a ruleset returns to its caller using a `return` action, it is indicated by a `<` marker.
 * If a ruleset exits the entire traversal with an `exit` action, it is indicated by a `<<` marker.
-* If a ruleset has an `elseCall` action and it does not match the entity, then the `elseCall` action is triggered. In that case, it is indicated by a `-c` marker, followed by the target ruleset name.
 * If the trace ends without a `<` or `<<` marker, it indicates that the ruleset which started the traversal has reached its natural end after the last rule has been processed.
 
 ## Trace level 2
