@@ -190,3 +190,47 @@ The third term was `prioritysector`, and the value in the pattern was `true` in 
 Thus, Level 2 traces carry term-by-term details of both patterns and actions. Pattern terms are listed when the pattern fails to match, to indicate which term in the pattern triggered the failure. Tasks and properties are listed when the pattern matches, to indicate what is being contributed to the actionset.
 
 This trace block does not have any `actionset` object. This is because there is no change to the actionset collected; whatever was the state before is the current state, since the rule didn't match.
+
+# Go data structures
+
+``` golang
+type TraceDataRuleL2Pattern_t struct {
+    attr        string
+    entityval   string
+    op          ruleOp_t                // see wiki page "BRE-Implementation"
+    ruleval     string
+    match       bool
+}
+
+type TraceDataRuleL2_t struct {
+    pattern     []TraceDataRuleL2Pattern_t
+    tasks       []string
+    properties  map[string]string
+    nextset     int
+    actionset   struct {
+        tasks           []string
+        properties      map[string]string
+    }
+}
+
+type TraceDataRule_t struct {
+    ruleno      int
+    res         string
+    nextset     int
+    L2data      TraceDataRuleL2_t       // will be nil for L1 trace
+}
+
+type TraceData_t struct {
+    setID       int
+    setName     string
+    rules       []TraceDataRule_t
+}
+
+type Crux.Trace struct {
+    start, end          time.Time
+    realm, app          string
+    entryRulesetID      int
+    entryRulesetName    string
+    tracedata           []TraceData_t
+}
+```
