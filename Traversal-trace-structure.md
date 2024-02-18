@@ -46,7 +46,7 @@ This is an example of a level 1 trace:
         }, {
             "1": "+"
         }, {
-            "2": [ "+c", 353 ]
+            "2": { "+c", 353 }
         }]
     }, {
         "id": 353,
