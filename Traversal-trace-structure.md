@@ -116,58 +116,72 @@ A deeper trace indicates which terms of the pattern of each rule matched and did
 
 In the Level 1 trace above, we had this line:
 ``` json
-            "0": "+"
+        {
+            "r": 0,
+            "res": "+"
+        }
 ```
 If the trace was Level 2, this may be an example of what emerges:
 ``` json
-            "0": [
-                {"res": "+"},
-                {"tasks": [ "totempole", "smallsector"]},
-                {"properties": []},
-                {"actionset":
-                    "tasks": [ "priorityprofile", "totempole", "smallsector" ],
-                    "properties": []
-                }
-            ]
+        {
+            "r": "0",
+            "res": "+",
+            "tasks": [ "totempole", "smallsector"],
+            "properties": [],
+            "actionset": {
+                "tasks": [ "priorityprofile", "totempole", "smallsector" ],
+                "properties": []
+            }
+        }
 ```
-In the block above, rule `0` has matched, and therefore two action terms, `totempole` and `smallsector`, have been added to the action set. No properties were found, so none were added. The `res` member indicates the result of the pattern matching -- `res` is an abbreviation of "result".
+In the block above, rule `0` has matched, and therefore two action terms, `totempole` and `smallsector`, have been added to the action set. No properties were found, so none were added.
 
 After the `"res"`, `"tasks"`, and `"properties"`, there is an element which contains an object named `"actionset"`. This shows the actionset which has been accumulated after this rule matched. In this action set, we can see that three tasks are now present, `priorityprofile`, `totempole`, and `smallsector`. Presumably, only `priorityprofile` was present before, and `totempole` and `smallsector` have been added just now after the current rule. `actionset` also contains a `properties` array, which is empty. So this means that there were no properties till now, and of course none have been contributed by the current rule as we can see, therefore it remains empty.
 
-The `res` term here has a scalar value, the string `"+"`. It may have had an array value, as has been shown in the Level 1 trace example above. Arrays show up when there is a call to another ruleset.
+The `res` term is a string. The `nextset` term is absent -- it would have been present if this rule resulted in a call to another ruleset.
 
 Another fragment from the Level 1 trace:
 ``` json
-            "1": "+"
+        {
+            "r": "1",
+            "res": "+"
+        }
 ```
 If this were Level 2, the following may have been reported:
 ``` json
-            "1": [
-                {"res": "+"},
-                {"tasks": []},
-                {"properties": [ {"microfinance": "true"} ]},
-                {"actionset": 
-                    "tasks": [ "priorityprofile", "totempole", "smallsector" ],
-                    "properties": [{"microfinance": "true"}]
-                }
-            ]
+        {
+            "r": "1",
+            "res": "+",
+            "tasks": [],
+            "properties": [{"microfinance": "true"}],
+            "actionset": 
+                "tasks": [ "priorityprofile", "totempole", "smallsector" ],
+                "properties": [{"microfinance": "true"}]
+            }
+        }
 ```
 In this one, the rule `1` of the ruleset has matched, and the rule had no `task` terms, and one `property`. This property was added to the actionset. So, the trace tells us once again what tasks and properties the rule contributed, and the state of the final actionset. Here we see that the actionset has three tasks, `priorityprofile`, `totempole`, `smallsector`, and one property, `microfinance`.
 
 Taking an example of a rule which failed to match:
 ``` json
-            "1": "-"
+        {
+            "r": "1",
+            "res": "-"
+        }
 ```
 The Level 2 output may be something like this:
 ``` json
-            "1": [
-                {"accttype": ["savings", "eq", "savings", "+"]},
+        {
+            "r": "1",
+            "res": "-",
+            "pattern": [
+                { "accttype": ["savings", "eq", "savings", "+"]},
                 {"acctregion": ["rural", "eq", "rural", "+"]},
-                {"prioritysector": ["true", "eq", "false", "-"]},
-                {"res": "-"}
+                {"prioritysector": ["true", "eq", "false", "-"]}
             ]
+        }
 ```
-The block above is an example of the failure of a rule's pattern to match the entity. Therefore `res` is `-`. The reason for the match failure is given in the earlier elements of the array. The first element is `"accttype": [ "savings", "eq", "savings", "+"]`. This indicates that there was an attribute in the entity called `accttype` whose value in the pattern was `savings` (the first element of the array), and value in the entity was also `savings` (the second element), an equal-to operation was attempted and resulted in a match, giving the result `+`. The term-level matching result is the fourth element in the array.
+The block above is an example of the failure of a rule's pattern to match the entity. Therefore `res` is `-`. The reason for the match failure is given in the term-by-term matching trace in the `pattern` object. The first element is `"accttype": [ "savings", "eq", "savings", "+"]`. This indicates that there was an attribute in the entity called `accttype` whose value in the pattern was `savings` (the first element of the array), and value in the entity was also `savings` (the third element), an equal-to operation was attempted and resulted in a match, giving the result `+`. The term-level matching result is the fourth element in the array.
 
 The second term in the pattern was `acctregion` which too matched, resulting in a `+`. 
 
