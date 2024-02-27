@@ -302,7 +302,7 @@ The call will work on active or inactive slices.
 ``` json
 {
     "apps": [{
-        "name: "retailbanking",
+        "name": "retailbanking",
         "descr": "Retail Banking"
     },{
         "name": "mutualfunds",
@@ -409,6 +409,7 @@ This call grants a capability or multiple capabilities to a user.
 All capability handling code in Crux which translates from internal enums to external JSON variables carrying strings, will have the benefit of two source-level constants, which will be Go arrays of strings:
 * `CAPLIST_REALMLEVEL`
 * `CAPLIST_APPLEVEL`
+
 These strings will be the reference strings to compare and validate JSON values against.
 
 
