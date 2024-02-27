@@ -204,20 +204,33 @@ type TraceDataRuleL2Pattern_t struct {
     match       bool
 }
 
+type ActionSet_t struct {
+	Tasks      []string          
+	Properties map[string]string 
+}
+
 type TraceDataRuleL2_t struct {
     pattern     []TraceDataRuleL2Pattern_t
     tasks       []string
-    properties  map[string]string
+    properties  []map[string]string
     nextset     int
-    actionset   struct {
-        tasks           []string
-        properties      map[string]string
-    }
+    actionset   ActionSet_t
 }
+
+type ResCode_t int
+
+const (
+	Match ResCode_t = iota   // "+"
+	Mismatch                 // "-"
+	ThenCall                 // "+c"
+	ElseCall                 // "-c"
+	Return                   // "<"
+	Exit                     // "<<"
+)
 
 type TraceDataRule_t struct {
     ruleno      int
-    res         string
+    res         ResCode_t
     nextset     int
     L2data      TraceDataRuleL2_t       // will be nil for L1 trace
 }
