@@ -348,10 +348,12 @@ One of the things to understand about our current model of `configSet()` is that
 ``` json
 {
     "attr": "LOG_EXPIRY_DAYS",
-    "val": "10"
+    "val": "10",
+    "slice":"1",
+    "descr":"Expiry days for log"
 }
 ```
-Both the parameters are mandatory. The first parameter names a configuration attribute and the second supplies a value.
+attr,val and slice parameters are mandatory. The first parameter names a configuration attribute and the second supplies a value.
 
 **Processing**
 
