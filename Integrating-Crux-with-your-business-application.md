@@ -148,3 +148,20 @@ Thus, the WFE supports the semantics of a concurrent set of steps and the idea o
 The fourth key difference is that there are no properties in a WFE response, the way there are sometimes in BRE responses.
 
 The fifth difference is the idea of `stepfailed`. The application code may revert to the WFE saying *"The previous step which you had asked me to do failed. What should I do next?"* This is indicated by setting the attribute `stepfailed` to `true` in the `entity` before calling `WFinstanceMarkDone()`.
+
+## Workflow tasks management
+
+In addition to the `wfinstance` table in the Crux database that tracks the state of workflow instances, the business application also needs to maintain its own `wfinstances` table. This table serves the purpose of mapping the workflow tasks to the users who are authorized to perform them.
+
+The `wfinstances` table in the business application database should contain the following columns:
+- `wfinstanceid`: the unique identifier of the workflow instance, which matches the `id` in the Crux `wfinstance` table
+- `entityid`: the unique identifier of the entity within the business application's domain
+- `class`: the class of the entity undergoing the workflow
+- `step`: the current step of the workflow instance
+- `workflow`: the name of the workflow being executed
+- `nextstep`: the next step to be performed in the workflow
+- `caplist`: A JSON object specifying the capabilities required to access this task. This will include a caps field containing an array of string labels representing the necessary capabilities. For example, a task requiring both "pancheck" and "customerdata" capabilities for the "retailbanking" app might have a caplist value of `{"caps": ["pancheck, "curstomerdata"]}`
+
+By maintaining this `wfinstances` table, the business application can query and determine the tasks that can be performed by a specific user based on their assigned capabilities. For example, when the user logs in, the application can retrieve the list of tasks available to them by matching the user's capabilities with the `caplist` field in the `wfinstances` table and show them on the application dashboard.
+
+The business application can extend the `wfinstances` table with additional columns to store custom information and provide more context about the workflow tasks. For example, it might include a "status" column to track the progress of each task, with values like "new", "inprogress", "failed", or "completed". Other custom columns can be added based on the application's specific requirements, such as "assignee", "note", etc. They can be used to query, filter, and display relevant information in the user interface
