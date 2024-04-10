@@ -160,7 +160,7 @@ The `wfinstances` table in the business application database should contain the 
 - `step`: the current step of the workflow instance
 - `workflow`: the name of the workflow being executed
 - `nextstep`: the next step to be performed in the workflow
-- `caplist`: A JSON object specifying the capabilities required to access this task. This will include a caps field containing an array of string labels representing the necessary capabilities. For example, a task requiring both "pancheck" and "customerdata" capabilities for the "retailbanking" app might have a caplist value of `{"caps": ["pancheck, "curstomerdata"]}`
+- `caplist`: A JSON object specifying the capabilities required to access this task. This will include a caps field containing an array of string labels representing the necessary capabilities. For example, a task requiring both "pancheck" and "customerdata" capabilities for the "retailbanking" app might have a caplist value of `{"caps": ["pancheck, "curstomerdata"]}`
 
 By maintaining this `wfinstances` table, the business application can query and determine the tasks that can be performed by a specific user based on their assigned capabilities. For example, when the user logs in, the application can retrieve the list of tasks available to them by matching the user's capabilities with the `caplist` field in the `wfinstances` table and show them on the application dashboard.
 
