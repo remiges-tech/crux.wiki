@@ -658,6 +658,7 @@ type Ruleset_t struct {
 	name		string
 	rules		[]rule_t
 	nCalled		int
+        isActive        bool
 }
 
 var rulesetCache rulesetCache_t
