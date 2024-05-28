@@ -207,7 +207,7 @@ type TraceDataRuleL2_t struct {
     tasks       []string
     properties  []map[string]string
     nextset     int
-    actionset   ActionSet_t
+    actionset   *ActionSet_t
 }
 
 type ResCode_t int
@@ -225,7 +225,7 @@ type TraceDataRule_t struct {
     ruleno      int
     res         ResCode_t
     nextset     int
-    L2data      TraceDataRuleL2_t       // will be nil for L1 trace
+   TraceDataRuleL2_t       // will be nil for L1 trace
 }
 
 type TraceData_t struct {
@@ -235,10 +235,12 @@ type TraceData_t struct {
 }
 
 type Trace_t struct {
-    start, end          time.Time
-    realm, app          string
-    entryRulesetID      int
-    entryRulesetName    string
-    tracedata           []TraceData_t
+	Start            *time.Time    `json:"start"`
+	End              time.Time     `json:"end"`
+	Realm            string        `json:"realm"`
+	App              string        `json:"app"`
+	EntryRulesetID   int           `json:"entryRulesetID"`
+	EntryRulesetName string        `json:"entryRulesetName"`
+	TraceData        []TraceData_t `json:"tracedata"`
 }
 ```
